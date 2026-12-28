@@ -1,0 +1,176 @@
+/* Vela UI · input-feedback
+   Dependencies: tokens only. Variants: default */
+
+.v-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+  width: min(360px, 82vw);
+  font-family: inherit;
+}
+
+.v-field__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  height: 46px;
+  padding: 0 var(--v-s-4);
+  border-radius: var(--v-r-2);
+  border: 1px solid var(--v-border);
+  background: var(--v-surface);
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-field__box:focus-within {
+  border-color: var(--v-border-strong);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v-accent) 16%, transparent);
+}
+
+.v-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.v-field__input::placeholder {
+  color: var(--v-muted);
+}
+
+.v-field__submit {
+  flex: none;
+  border: 0;
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background var(--v-dur-2) var(--v-ease-out), transform var(--v-dur-1) var(--v-ease-out);
+}
+
+.v-field__submit:hover {
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+}
+
+.v-field__submit:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-field__submit:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-field__mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 2px;
+  border-radius: var(--v-r-full);
+  background: var(--v-success);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-3) var(--v-ease-spring);
+}
+
+.v-field__mark svg {
+  width: 12px;
+  height: 12px;
+}
+
+.v-field__mark path {
+  fill: none;
+  stroke: var(--v-accent-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-field__hint {
+  min-height: 18px;
+  margin: 0;
+  padding-left: 2px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--v-muted);
+  transition:
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-out);
+}
+
+/* error */
+.v-field[data-state='error'] .v-field__box {
+  border-color: var(--v-danger);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v-danger) 14%, transparent);
+}
+
+.v-field[data-state='error'] .v-field__hint {
+  color: var(--v-danger);
+}
+
+.v-field[data-state='error'] .v-field__box.is-shaking {
+  animation: v-field-shake var(--v-dur-3) var(--v-ease-out);
+}
+
+/* success */
+.v-field[data-state='success'] .v-field__box {
+  border-color: var(--v-success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v-success) 14%, transparent);
+}
+
+.v-field[data-state='success'] .v-field__mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.v-field[data-state='success'] .v-field__hint {
+  color: var(--v-success);
+}
+
+@keyframes v-field-shake {
+  10%,
+  90% {
+    transform: translateX(calc(var(--v-dist-1) * -0.5));
+  }
+  20%,
+  80% {
+    transform: translateX(var(--v-dist-1));
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(calc(var(--v-dist-1) * -2));
+  }
+  40%,
+  60% {
+    transform: translateX(calc(var(--v-dist-1) * 2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-field__box,
+  .v-field__submit,
+  .v-field__mark,
+  .v-field__hint {
+    transition-duration: 1ms;
+  }
+
+  .v-field[data-state='error'] .v-field__box.is-shaking {
+    animation: none;
+  }
+}

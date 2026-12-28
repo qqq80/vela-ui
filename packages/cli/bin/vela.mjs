@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+// Vela UI CLI — zero-dependency. Reads registry items (local apps/docs/r or remote) and copies source into your project.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const VERSION = '0.1.0';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const LOCAL_REG = join(HERE, '..', '..', '..', 'apps', 'docs', 'r');
+const REMOTE_REG = 'https://vela-ui.dev/r';
+
+const args = process.argv.slice(2);
+const flags = {};
+const positional = [];
+for (let i = 0; i < args.length; i += 1) {
+  const arg = args[i];
+  if (arg.startsWith('--')) {
+    const key = arg.slice(2);
+    const next = args[i + 1];
+    if (next && !next.startsWith('--')) {
+      flags[key] = next;
+      i += 1;
+    } else {
+      flags[key] = true;
+    }
+  } else {
+    positional.push(arg);
+  }
+}
+
+const registry = flags.registry || process.env.VELA_REGISTRY || (existsSync(LOCAL_REG) ? LOCAL_REG : REMOTE_REG);
+const isRemote = /^https?:\/\//.test(registry);
+
+const color = process.stdout.isTTY && !process.env.NO_COLOR;
+const c = {
+  dim: (s) => (color ? `\x1b[2m${s}\x1b[0m` : s),
+  bold: (s) => (color ? `\x1b[1m${s}\x1b[0m` : s),
+  green: (s) => (color ? `\x1b[32m${s}\x1b[0m` : s),
+  red: (s) => (color ? `\x1b[31m${s}\x1b[0m` : s),
+  accent: (s) => (color ? `\x1b[38;5;191m${s}\x1b[0m` : s),
+};
+
+async function readJson(path) {
+  if (isRemote) {
+    const res = await fetch(`${registry}/${path}`);
+    if (!res.ok) throw new Error(`registry responded ${res.status} for ${path}`);
+    return res.json();
+  }
+  return JSON.parse(readFileSync(join(registry, path), 'utf8'));
+}
+
+async function readText(path) {
+  if (isRemote) {
+    const res = await fetch(`${registry}/${path}`);
+    if (!res.ok) throw new Error(`registry responded ${res.status} for ${path}`);
+    return res.text();
+  }
+  return readFileSync(join(registry, path), 'utf8');
+}
+
+function kb(n) {
+  return `${(n / 1024).toFixed(1)} KB`;
+}
+
+function help() {
+  console.log(`
+${c.accent('Vela UI')} ${c.dim(`v${VERSION}`)} — copy the source, keep the tokens
+
+${c.bold('Usage')}
+  vela <command> [options]
+
+${c.bold('Commands')}
+  list                         List all components
+  search <query>               Search by name, title, description or tag
+  add <name...>                Copy component source into your project
+  add --all                    Copy every component
+  tokens                       Write tokens.css into your project
+
+${c.bold('Options')}
+  --dir <path>                 Base directory (default: src/components)
+  --css-only                   Skip the React wrapper
+  --force                      Overwrite existing files
+  --registry <url|dir>         Override registry location
+  -h, --help                   Show this help
+  -v, --version                Print version
+
+${c.bold('Examples')}
+  npx @vela-ui/cli add toggle-switch
+  npx @vela-ui/cli add spotlight-card tilt-card --dir app/components
+  npx @vela-ui/cli add --all --css-only
+`);
+}
+
+async function list(query) {
+  const index = await readJson('index.json');
+  const q = (query || '').toLowerCase();
+  const items = index.items.filter((item) => {
+    if (!q) return true;
+    return [item.name, item.title, item.titleZh, item.description, item.descriptionEn, ...(item.tags || [])]
+      .join(' ')
+      .toLowerCase()
+      .includes(q);
+  });
+
+  if (!items.length) {
+    console.log(c.red(`No components match "${query}".`));
+    return 1;
+  }
+
+  const pad = (s, n) => String(s).padEnd(n);
+  console.log(`\n  ${pad('name', 18)} ${pad('category', 9)} ${pad('css gzip', 9)}  description`);
+  console.log(`  ${'-'.repeat(78)}`);
+  for (const item of items) {
+    console.log(`  ${c.accent(pad(item.name, 18))} ${pad(item.category, 9)} ${pad(kb(item.cssGzip), 9)}  ${item.titleZh} · ${item.description.slice(0, 42)}…`);
+  }
+  console.log(`\n  ${items.length} of ${index.count} components · install: ${c.dim('npx @vela-ui/cli add <name>')}\n`);
+  return 0;
+}
+
+async function add(names) {
+  const index = await readJson('index.json');
+  const known = new Set(index.items.map((item) => item.name));
+  const targets = names.includes('--all') || flags.all ? index.items.map((item) => item.name) : names;
+
+  if (!targets.length) {
+    console.log(c.red('Specify at least one component, or use --all.'));
+    return 1;
+  }
+
+  const unknown = targets.filter((name) => !known.has(name));
+  if (unknown.length) {
+    console.log(c.red(`Unknown component(s): ${unknown.join(', ')}`));
+    console.log(c.dim('Run `vela list` to see what is available.'));
+    return 1;
+  }
+
+  const baseDir = flags.dir || 'src/components';
+  const cssOnly = Boolean(flags['css-only']);
+  const force = Boolean(flags.force);
+  let written = 0;
+  let skipped = 0;
+
+  for (const name of targets) {
+    const item = await readJson(`${name}.json`);
+    for (const file of item.files) {
+      if (cssOnly && file.path.endsWith('.jsx')) continue;
+      const dest = join(baseDir, file.target);
+      if (existsSync(dest) && !force) {
+        console.log(`  ${c.dim('skip')}  ${dest} ${c.dim('(exists, use --force)')}`);
+        skipped += 1;
+        continue;
+      }
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, file.content);
+      console.log(`  ${c.green('add')}   ${dest} ${c.dim(`${kb(Buffer.byteLength(file.content))}`)}`);
+      written += 1;
+    }
+    if (item.dependencies && item.dependencies.length) {
+      console.log(`  ${c.dim('note')}  ${name} expects peer deps: ${item.dependencies.join(', ')}`);
+    }
+  }
+
+  const tokensDest = join(baseDir, 'vela', 'vela-tokens.css');
+  if (!existsSync(tokensDest) || force) {
+    try {
+      const tokens = await readText('tokens.css');
+      mkdirSync(dirname(tokensDest), { recursive: true });
+      writeFileSync(tokensDest, tokens);
+      console.log(`  ${c.green('add')}   ${tokensDest}`);
+      written += 1;
+    } catch (error) {
+      console.log(`  ${c.dim('note')}  could not write tokens.css (${error.message})`);
+    }
+  }
+
+  console.log(`\n  ${c.green(`${written} file(s) written`)}, ${skipped} skipped.`);
+  console.log(`  ${c.dim('Import tokens once in your global stylesheet:')} @import './vela/vela-tokens.css';`);
+  console.log(`  ${c.dim('Docs:')} https://vela-ui.dev/components/${targets[0]}.html\n`);
+  return 0;
+}
+
+async function tokens() {
+  const baseDir = flags.dir || 'src/components';
+  const dest = join(baseDir, 'vela', 'vela-tokens.css');
+  if (existsSync(dest) && !flags.force) {
+    console.log(`  ${c.dim('skip')}  ${dest} exists (use --force)`);
+    return 0;
+  }
+  const content = await readText('tokens.css');
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, content);
+  console.log(`  ${c.green('add')}   ${dest}`);
+  return 0;
+}
+
+async function main() {
+  const command = positional[0];
+  if (flags.help || command === 'help' || (!command && !flags.version)) {
+    help();
+    return 0;
+  }
+  if (flags.version || command === '--version') {
+    console.log(VERSION);
+    return 0;
+  }
+  const rest = positional.slice(1);
+  switch (command) {
+    case 'list':
+      return list(rest[0]);
+    case 'search':
+      if (!rest[0]) {
+        console.log(c.red('Usage: vela search <query>'));
+        return 1;
+      }
+      return list(rest.join(' '));
+    case 'add':
+      return add(rest);
+    case 'tokens':
+      return tokens();
+    default:
+      console.log(c.red(`Unknown command: ${command}`));
+      help();
+      return 1;
+  }
+}
+
+main()
+  .then((code) => process.exit(code))
+  .catch((error) => {
+    console.error(c.red(`error: ${error.message}`));
+    process.exit(1);
+  });

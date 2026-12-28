@@ -1,0 +1,166 @@
+# Vela UI
+
+**Copy the source. Keep the tokens.**
+
+框架无关、令牌驱动、源码可拷的动效 UI 组件库。组件只有一份纯 CSS + 少量渐进增强脚本 + 一层 React 薄封装，可以运行在 React / Vue / Svelte / 纯 HTML 里；所有时长、缓动、位移、模糊、缩放只从 `tokens.css` 取值。
+
+[![ci](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml)
+![components](https://img.shields.io/badge/components-13%20%2F%204%20categories-c8f751)
+![deps](https://img.shields.io/badge/runtime%20deps-0-c8f751)
+![license](https://img.shields.io/badge/license-MIT-c8f751)
+
+![Vela UI 首页（深色）](docs/screenshots/home-dark.png)
+
+## 为什么是另一个组件库
+
+同类项目各占一角：Uiverse 有量没体系，Transitions.dev 有动效体系没组件，React Bits 绑定 React，Magic UI 绑定 shadcn + Tailwind，Aceternity 视觉强但授权封闭。Vela 选了这四个之外的位置：
+
+| 维度 | 常见做法 | Vela 的做法 |
+|---|---|---|
+| 卸载成本 | lock-in 到运行时包 | **复制源码**，一个组件 = 1 个 CSS + 1 个 JSX，随便改 |
+| 动效风格 | 每个组件各写各的 `300ms ease` | **只认令牌**：`--v-dur-3`、`--v-ease-spring`… 改一处，全站跟着变 |
+| 框架绑定 | React only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React/Vue 只是薄壳 |
+| 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫 |
+| 质量 | 靠人工 review | **CI 门禁**：裸时长、缺守卫、超体积直接挂 |
+
+## 快速开始
+
+```bash
+# 复制组件到 src/components/vela/<name>/（零依赖 CLI）
+npx @vela-ui/cli add toggle-switch
+
+# 一次拿全部，只要 CSS（不要 React 封装）
+npx @vela-ui/cli add --all --css-only
+
+# 兼容 shadcn registry 协议，不用我们的 CLI 也行
+npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
+```
+
+全局引入一次令牌：
+
+```css
+@import './vela/vela-tokens.css';
+```
+
+React 中使用：
+
+```jsx
+import ToggleSwitch from './vela/toggle-switch/toggle-switch.jsx';
+
+<ToggleSwitch label="无损解码" defaultChecked />;
+```
+
+纯 HTML 中使用（不需要任何 JS 框架）：
+
+```html
+<label class="v-toggle">
+  <input type="checkbox" role="switch" checked />
+  <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+  <span class="v-toggle__label">无损解码</span>
+</label>
+```
+
+## 组件目录（13 个 / 4 类）
+
+| 类别 | 组件 | 一句话 |
+|---|---|---|
+| **micro** 微交互 | `toggle-switch` | 按压时滑块被拉长，松手弹性归位 |
+| | `check-draw` | SVG 路径逐帧描出对勾，方框同时弹一下 |
+| | `input-feedback` | 校验失败立方贝塞尔抖动，成功转绿 + 对勾弹入 |
+| | `tabs-slide` | 胶囊指示条随选中标签滑动并改变宽度 |
+| **text** 文本与数字 | `text-reveal` | 标题按行从遮罩下升起，stagger 令牌错开 |
+| | `shimmer-text` | 背景裁剪流光，不复制文本节点 |
+| | `digit-roll` | 每位数字一列滚轮，按位独立滚动 |
+| **overlay** 浮层与折叠 | `modal-scale` | 关闭动画结束后才真正隐藏，避免闪断 |
+| | `toast-stack` | 旧通知缩小后退形成堆叠，进度条计时 |
+| | `accordion-morph` | `grid-template-rows: 0fr → 1fr`，不测量像素 |
+| **surface** 背景与卡片 | `aurora-bg` | 三团模糊色斑不同周期漂移，纯 CSS |
+| | `spotlight-card` | 指针聚光同时点亮填充与 1px 描边（mask 合成） |
+| | `tilt-card` | 3D 倾斜，内容层 `translateZ` 浮起 + 高光跟随 |
+
+每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS / HTML / React 三段源码、用到的令牌清单、无障碍说明、gzip 体积。
+
+![组件详情页（浅色）](docs/screenshots/detail-light.png)
+
+## 设计令牌
+
+`packages/tokens/tokens.json` 是唯一数据源，`npm run build:tokens` 生成三份产物：
+
+- `dist/tokens.css` — CSS 变量（默认深色，`[data-theme="light"]` 覆盖为浅色）
+- `dist/tailwind.css` — Tailwind CSS v4 `@theme` 桥接
+- `dist/tokens.flat.json` — 扁平表，供设计工具消费
+
+| 组 | 令牌 |
+|---|---|
+| duration | `--v-dur-1..4`（120 / 220 / 380 / 620ms）、`--v-stagger`（70ms） |
+| easing | `--v-ease-out` `--v-ease-spring` `--v-ease-in-out` `--v-ease-in` |
+| distance / blur / scale | `--v-dist-1..4` `--v-blur-1..3` `--v-scale-1..3` |
+| color | `--v-bg` `--v-surface` `--v-surface-2` `--v-border` `--v-text` `--v-muted` `--v-accent` `--v-accent-ink` `--v-accent-2` `--v-success` `--v-danger` `--v-warning` |
+| radius / space / shadow | `--v-r-1..4` `--v-r-full` `--v-s-1..7` `--v-shadow-1..3` |
+
+**减弱动效只写一次**：
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  :root { --v-dur-1: 1ms; --v-dur-2: 1ms; /* … 全部时长压到 1ms */ }
+}
+```
+
+任何只用 `--v-dur-*` 写过渡的组件都会自动安静下来；每个组件文件里仍保留显式 `@media (prefers-reduced-motion: reduce)` 守卫，防止有人把 CSS 抠出去单独用时丢失降级。
+
+![令牌 Playground](docs/screenshots/playground.png)
+
+## 仓库结构
+
+```
+packages/
+  tokens/        tokens.json 单一数据源 + 零依赖构建脚本
+  cli/           @vela-ui/cli（list / search / add / tokens）
+registry/        唯一组件数据源，每个组件一个目录
+  <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx
+  _shared/       预览页共用样式与主题桥接
+scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · serve.mjs
+apps/docs/       构建产物：index / 13 个组件页 / playground / r/*.json / llms.txt
+skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
+.github/         CI：build + check
+```
+
+构建产物同时提供：`apps/docs/r/index.json` 全量索引、`apps/docs/r/<slug>.json` shadcn 兼容 registry item（内嵌文件内容，可直接 `fetch` 后落盘）、`apps/docs/llms.txt` 给编码代理的机器可读目录。
+
+## 质量门禁
+
+`npm run check`（CI 与本地同一份）：
+
+1. **元数据完整** — name / title / titleZh / description / category / variants / deps / a11y 必填，slug 必须等于目录名
+2. **令牌合规** — 去掉注释与 reduced-motion 块后，不允许出现裸的 `\d+ms` 或 `cubic-bezier(`
+3. **降级守卫** — 必须有 `prefers-reduced-motion: reduce` 块
+4. **焦点可见** — 交互组件（含 `cursor: pointer`）必须有 `:focus-visible` / `:focus-within`
+5. **体积预算** — 单组件 CSS gzip ≤ 1.5 KB，React 封装 gzip ≤ 1.5 KB
+6. **Demo 完整** — 必须链接 tokens / bridge / 自身 CSS，且具备 landmark 或 ARIA 语义
+7. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
+
+当前 13 个组件 CSS 合计 **10.7 KB (gzip)**，单件最大 1130 B，运行时依赖 **0**。
+
+## 本地运行
+
+```bash
+npm run build    # tokens → docs → registry（纯 Node，无 npm install）
+npm run check    # 质量门禁
+npm run dev      # http://127.0.0.1:4173/index.html
+```
+
+## 路线图
+
+- [ ] Vue / Svelte 薄封装（内核已框架无关，只差 wrapper 模板）
+- [ ] 视觉回归（Playwright 截图：明 / 暗 / reduced-motion 三套）
+- [ ] 组件提案与投稿审核流程（模板 + 审核 SLA + 贡献者墙）
+- [ ] 自定义域名与 npm scope 上线（`@vela-ui/cli`）
+- [ ] Pro 层：整页 blocks 与模板
+
+## 许可
+
+MIT。可以自由商用、修改、再分发。参考项目的设计理念可以借鉴，**但本仓库所有代码均为重写**，未复制 Aceternity / React Bits / Transitions.dev / Uiverse 的源码（其许可也禁止再分发组件本身）。
+
+---
+
+<sub>暂定名 Vela UI，仓库路径 / npm scope / 域名集中在 `scripts/build-site.mjs` 顶部与各 `package.json`，可一处替换。</sub>

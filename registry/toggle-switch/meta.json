@@ -1,0 +1,13 @@
+{
+  "name": "toggle-switch",
+  "title": "Toggle Switch",
+  "titleZh": "滑动开关",
+  "category": "micro",
+  "order": 1,
+  "description": "带挤压回弹的开关。滑块在按压时被拉长，松手后以弹性曲线归位，适合设置项与即时生效的布尔状态。",
+  "descriptionEn": "A switch with a squish-and-spring thumb for settings that apply instantly.",
+  "variants": ["default", "sm"],
+  "deps": [],
+  "tags": ["form", "state", "switch"],
+  "a11y": "基于原生 checkbox 并声明 role=\"switch\"，Space 可切换；focus-visible 描边落在轨道上；关闭状态用 1.5px 边框而非仅靠颜色区分。"
+}

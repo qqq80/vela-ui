@@ -1,0 +1,14 @@
+{
+  "name": "@vela-ui/cli",
+  "version": "0.1.0",
+  "description": "Copy Vela UI components into your project — zero dependencies.",
+  "type": "module",
+  "bin": {
+    "vela": "./bin/vela.mjs"
+  },
+  "files": ["bin"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

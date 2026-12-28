@@ -1,0 +1,129 @@
+/* Vela UI · toggle-switch
+   Dependencies: tokens only. Variants: default | sm */
+
+.v-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-3);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.v-toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.v-toggle__track {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  border: 1.5px solid var(--v-border-strong);
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: var(--v-r-full);
+  background: var(--v-muted);
+  box-shadow: var(--v-shadow-1);
+  transition:
+    transform var(--v-dur-2) var(--v-ease-spring),
+    width var(--v-dur-1) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+/* checked */
+.v-toggle input:checked + .v-toggle__track {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+}
+
+.v-toggle input:checked + .v-toggle__track .v-toggle__knob {
+  transform: translateX(22px);
+  background: var(--v-accent-ink);
+}
+
+/* press: thumb squishes toward the direction of travel */
+.v-toggle input:active + .v-toggle__track .v-toggle__knob {
+  width: 26px;
+}
+
+.v-toggle input:checked:active + .v-toggle__track .v-toggle__knob {
+  transform: translateX(17px);
+}
+
+/* focus: ring on the visible track, offset so it never clips */
+.v-toggle input:focus-visible + .v-toggle__track {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.v-toggle input:disabled + .v-toggle__track {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v-toggle input:disabled ~ .v-toggle__label {
+  color: var(--v-muted);
+}
+
+.v-toggle__label {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  color: var(--v-text);
+}
+
+/* size variant */
+.v-toggle[data-size='sm'] .v-toggle__track {
+  width: 40px;
+  height: 24px;
+}
+
+.v-toggle[data-size='sm'] .v-toggle__knob {
+  width: 16px;
+  height: 16px;
+  top: 2.5px;
+  left: 2.5px;
+}
+
+.v-toggle[data-size='sm'] input:checked + .v-toggle__track .v-toggle__knob {
+  transform: translateX(16px);
+}
+
+.v-toggle[data-size='sm'] input:active + .v-toggle__track .v-toggle__knob {
+  width: 20px;
+}
+
+.v-toggle[data-size='sm'] input:checked:active + .v-toggle__track .v-toggle__knob {
+  transform: translateX(12px);
+}
+
+.v-toggle[data-size='sm'] .v-toggle__label {
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-toggle__track,
+  .v-toggle__knob {
+    transition-duration: 1ms;
+  }
+}

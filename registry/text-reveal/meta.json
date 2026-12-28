@@ -1,0 +1,13 @@
+{
+  "name": "text-reveal",
+  "title": "Text Reveal",
+  "titleZh": "逐行揭示",
+  "category": "text",
+  "order": 5,
+  "description": "标题按行从遮罩下方升起并带轻微旋转，行与行之间用 stagger 令牌错开。适合首屏大标题与章节开场。",
+  "descriptionEn": "Headline lines rise out of a mask with a subtle tilt, staggered by a single token.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["headline", "entrance", "stagger"],
+  "a11y": "动画只作用于装饰性的 transform/opacity，文本始终在 DOM 中可被读屏读取；reduced-motion 下直接静态呈现，不隐藏内容。"
+}

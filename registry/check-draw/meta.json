@@ -1,0 +1,13 @@
+{
+  "name": "check-draw",
+  "title": "Check Draw",
+  "titleZh": "描边勾选",
+  "category": "micro",
+  "order": 2,
+  "description": "勾选时对勾以 SVG 路径描边逐帧画出，方框同时弹一下。适合待办、多选列表与协议确认。",
+  "descriptionEn": "A checkbox whose tick is drawn stroke-by-stroke, with a small box pop on check.",
+  "variants": ["default", "sm"],
+  "deps": [],
+  "tags": ["form", "multiselect", "svg"],
+  "a11y": "原生 checkbox 驱动，勾选态由填充色 + 对勾双重表达，不依赖颜色单一通道；focus-visible 有外描边。"
+}

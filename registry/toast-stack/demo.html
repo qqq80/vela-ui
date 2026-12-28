@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>toast-stack · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./toast-stack.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <button class="demo-btn demo-btn--accent" type="button" data-toast="success">成功通知</button>
+        <button class="demo-btn" type="button" data-toast="error">失败通知</button>
+        <button class="demo-btn" type="button" data-toast="info">信息通知</button>
+      </div>
+      <p class="demo-note">连续点击看堆叠效果</p>
+    </main>
+
+    <div class="v-toasts" id="toasts" role="region" aria-label="通知" aria-live="polite"></div>
+
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var host = document.getElementById('toasts');
+        var presets = {
+          success: ['已加入播放队列', '下一首将播放：夜航星'],
+          error: ['导出失败', '目标目录没有写入权限'],
+          info: ['正在扫描音乐库', '已处理 2,480 / 12,480 个文件']
+        };
+        var timers = new Set();
+
+        function dismiss(node) {
+          if (!node || node.classList.contains('is-leaving')) return;
+          node.classList.add('is-leaving');
+          setTimeout(function () {
+            node.remove();
+          }, 240);
+        }
+
+        function push(variant) {
+          while (host.children.length >= 3) {
+            host.firstElementChild.remove();
+          }
+          var copy = presets[variant] || presets.info;
+          var node = document.createElement('div');
+          node.className = 'v-toast is-entering';
+          node.dataset.variant = variant;
+          node.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+          node.innerHTML =
+            '<span class="v-toast__dot" aria-hidden="true"></span>' +
+            '<div class="v-toast__text">' +
+            '<p class="v-toast__title"></p>' +
+            '<p class="v-toast__desc"></p>' +
+            '</div>' +
+            '<button class="v-toast__close" type="button" aria-label="关闭通知">×</button>' +
+            '<span class="v-toast__timer" aria-hidden="true"></span>';
+          node.querySelector('.v-toast__title').textContent = copy[0];
+          node.querySelector('.v-toast__desc').textContent = copy[1];
+          node.querySelector('.v-toast__close').addEventListener('click', function () {
+            dismiss(node);
+          });
+          host.appendChild(node);
+          requestAnimationFrame(function () {
+            node.classList.remove('is-entering');
+          });
+          var timer = setTimeout(function () {
+            dismiss(node);
+          }, 3720);
+          timers.add(timer);
+        }
+
+        document.querySelectorAll('[data-toast]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            push(button.dataset.toast);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

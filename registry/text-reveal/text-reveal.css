@@ -1,0 +1,60 @@
+/* Vela UI · text-reveal
+   Dependencies: tokens only. Variants: default
+   Each line is masked by .v-reveal__unit; add --i on each inner span for stagger order. */
+
+.v-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.04em;
+  margin: 0;
+  font-family: ui-serif, Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  font-size: clamp(28px, 6.4vw, 46px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--v-text);
+  text-wrap: balance;
+}
+
+.v-reveal__unit {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.v-reveal__inner {
+  display: inline-block;
+  transform: translateY(112%) rotate(3deg);
+  transform-origin: left bottom;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.v-reveal__inner em {
+  font-style: italic;
+  color: var(--v-accent);
+}
+
+.v-reveal.is-run .v-reveal__inner {
+  animation: v-reveal-in var(--v-dur-4) var(--v-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--v-stagger));
+}
+
+@keyframes v-reveal-in {
+  to {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-reveal__inner {
+    transform: none;
+    opacity: 1;
+  }
+
+  .v-reveal.is-run .v-reveal__inner {
+    animation: none;
+  }
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>digit-roll · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./digit-roll.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <p class="demo-note">今日播放次数</p>
+      <div class="v-digits" id="counter" aria-live="polite" aria-label="0"></div>
+      <button class="demo-btn" type="button" id="bump">加 137</button>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var host = document.getElementById('counter');
+        var strips = [];
+        var value = 48120;
+
+        function build() {
+          var text = String(value);
+          host.innerHTML = '';
+          strips = [];
+          for (var i = 0; i < text.length; i++) {
+            if (text[i] === ',') {
+              var sep = document.createElement('span');
+              sep.className = 'v-digits__sep';
+              sep.textContent = ',';
+              host.appendChild(sep);
+              continue;
+            }
+            var col = document.createElement('span');
+            col.className = 'v-digits__col';
+            col.setAttribute('aria-hidden', 'true');
+            var strip = document.createElement('span');
+            strip.className = 'v-digits__strip';
+            for (var d = 0; d < 10; d++) {
+              var cell = document.createElement('span');
+              cell.textContent = d;
+              strip.appendChild(cell);
+            }
+            col.appendChild(strip);
+            host.appendChild(col);
+            strips.push({ strip: strip, index: i });
+          }
+          var unit = document.createElement('span');
+          unit.className = 'v-digits__unit';
+          unit.textContent = '次';
+          host.appendChild(unit);
+        }
+
+        function paint() {
+          var text = String(value);
+          var digits = text.split('').filter(function (ch) { return ch !== ','; });
+          digits.forEach(function (ch, i) {
+            if (strips[i]) strips[i].strip.style.setProperty('--d', ch);
+          });
+          host.setAttribute('aria-label', text + ' 次');
+        }
+
+        build();
+        /* start from 0 so the entrance rolls in */
+        requestAnimationFrame(function () {
+          strips.forEach(function (item) {
+            item.strip.style.setProperty('--d', '0');
+          });
+          requestAnimationFrame(paint);
+        });
+
+        document.getElementById('bump').addEventListener('click', function () {
+          value += 137;
+          if (String(value).length !== strips.length) build();
+          paint();
+        });
+      })();
+    </script>
+  </body>
+</html>

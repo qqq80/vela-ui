@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>check-draw · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./check-draw.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <label class="v-check">
+          <input type="checkbox" checked />
+          <span class="v-check__box">
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M2.2 7.4 L5.6 10.8 L11.8 3.4" />
+            </svg>
+          </span>
+          <span class="v-check__label">跟随系统深浅色</span>
+        </label>
+        <label class="v-check">
+          <input type="checkbox" />
+          <span class="v-check__box">
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M2.2 7.4 L5.6 10.8 L11.8 3.4" />
+            </svg>
+          </span>
+          <span class="v-check__label">记住播放进度</span>
+        </label>
+        <label class="v-check" data-size="sm">
+          <input type="checkbox" />
+          <span class="v-check__box">
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M2.2 7.4 L5.6 10.8 L11.8 3.4" />
+            </svg>
+          </span>
+          <span class="v-check__label">仅列出本地文件（小尺寸）</span>
+        </label>
+      </div>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

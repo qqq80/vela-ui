@@ -1,0 +1,13 @@
+{
+  "name": "spotlight-card",
+  "title": "Spotlight Card",
+  "titleZh": "聚光卡片",
+  "category": "surface",
+  "order": 12,
+  "description": "指针移动时，卡片内部与 1px 边框同时出现跟随指针的聚光。用径向渐变加 mask 合成描边，不额外嵌套 DOM。",
+  "descriptionEn": "A pointer-following spotlight that lights both the card fill and its 1px border.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["card", "pointer", "border"],
+  "a11y": "纯悬停增强，键盘用户看到的卡片信息完整；卡片本身可聚焦时保留 focus-visible 描边，聚光不作唯一反馈。"
+}

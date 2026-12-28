@@ -1,0 +1,119 @@
+/* Vela UI · aurora-bg
+   Dependencies: tokens only. Variants: default | subtle (data-variant) */
+
+.v-aurora {
+  position: relative;
+  display: grid;
+  min-height: 260px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--v-r-3);
+  border: 1px solid var(--v-border);
+  background: var(--v-bg);
+  font-family: inherit;
+}
+
+.v-aurora__field {
+  position: absolute;
+  inset: -35%;
+  z-index: 0;
+  filter: blur(calc(var(--v-blur-3) * 4));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.v-aurora__blob {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  mix-blend-mode: screen;
+  opacity: 0.62;
+  will-change: transform;
+}
+
+.v-aurora[data-variant='subtle'] .v-aurora__blob {
+  opacity: 0.34;
+}
+
+.v-aurora[data-variant='subtle'] .v-aurora__field {
+  opacity: 0.7;
+}
+
+.v-aurora__blob--a {
+  top: 8%;
+  left: 4%;
+  width: 46%;
+  background: radial-gradient(circle at 35% 35%, var(--v-accent), transparent 68%);
+  animation: v-aurora-a calc(var(--v-dur-4) * 16) var(--v-ease-in-out) infinite alternate;
+}
+
+.v-aurora__blob--b {
+  top: 22%;
+  right: 2%;
+  width: 52%;
+  background: radial-gradient(circle at 60% 40%, var(--v-accent-2), transparent 66%);
+  animation: v-aurora-b calc(var(--v-dur-4) * 19) var(--v-ease-in-out) infinite alternate;
+}
+
+.v-aurora__blob--c {
+  bottom: -12%;
+  left: 30%;
+  width: 44%;
+  background: radial-gradient(circle at 50% 50%, var(--v-danger), transparent 70%);
+  opacity: 0.32;
+  animation: v-aurora-c calc(var(--v-dur-4) * 23) var(--v-ease-in-out) infinite alternate;
+}
+
+@keyframes v-aurora-a {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(18%, 12%, 0) scale(1.18);
+  }
+}
+
+@keyframes v-aurora-b {
+  from {
+    transform: translate3d(8%, 6%, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-14%, -10%, 0) scale(0.9);
+  }
+}
+
+@keyframes v-aurora-c {
+  from {
+    transform: translate3d(-10%, 8%, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(12%, -12%, 0) scale(1.15);
+  }
+}
+
+.v-aurora__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--v-s-2);
+  padding: var(--v-s-6);
+  color: var(--v-text);
+}
+
+/* on light backgrounds screening washes out — multiply keeps the pigment */
+[data-theme='light'] .v-aurora__blob {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+[data-theme='light'] .v-aurora[data-variant='subtle'] .v-aurora__blob {
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-aurora__blob {
+    animation: none;
+  }
+}

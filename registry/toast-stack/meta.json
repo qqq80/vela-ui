@@ -1,0 +1,13 @@
+{
+  "name": "toast-stack",
+  "title": "Toast Stack",
+  "titleZh": "堆叠通知",
+  "category": "overlay",
+  "order": 9,
+  "description": "新通知从下方弹入，旧通知自动缩小后退并降低不透明度形成堆叠感；底部进度条随时间耗尽，支持点击立即关闭。",
+  "descriptionEn": "Toasts spring in from below while older ones shrink back into a stack.",
+  "variants": ["success", "error", "info"],
+  "deps": [],
+  "tags": ["toast", "notification", "stack"],
+  "a11y": "容器 role=\"region\" + aria-live=\"polite\"，错误通知改用 role=\"alert\"；关闭按钮有独立可读名称，不自动消失的可通过按钮关闭。"
+}

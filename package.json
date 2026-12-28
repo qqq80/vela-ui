@@ -1,0 +1,19 @@
+{
+  "name": "vela-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-agnostic, token-driven motion UI kit. Copy the source, keep the tokens.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:tokens": "node packages/tokens/build.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build": "npm run build:tokens && npm run build:site",
+    "check": "node scripts/check.mjs",
+    "dev": "node scripts/serve.mjs",
+    "verify": "npm run build && npm run check"
+  }
+}

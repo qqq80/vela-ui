@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>input-feedback · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./input-feedback.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <form class="v-field" id="field" novalidate>
+        <div class="v-field__box">
+          <input
+            class="v-field__input"
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            aria-describedby="email-hint"
+          />
+          <span class="v-field__mark" aria-hidden="true">
+            <svg viewBox="0 0 12 12">
+              <path d="M2 6.2 L4.8 9 L10 3" />
+            </svg>
+          </span>
+          <button class="v-field__submit" type="submit">检查</button>
+        </div>
+        <p class="v-field__hint" id="email-hint" role="status" aria-live="polite">输入邮箱后点击「检查」</p>
+      </form>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var field = document.getElementById('field');
+        var input = document.getElementById('email');
+        var box = field.querySelector('.v-field__box');
+        var hint = document.getElementById('email-hint');
+        var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        field.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var value = input.value.trim();
+          box.classList.remove('is-shaking');
+
+          if (valid.test(value)) {
+            field.dataset.state = 'success';
+            hint.textContent = '看起来不错，可以继续';
+          } else {
+            field.dataset.state = 'error';
+            hint.textContent = value ? '邮箱格式不太对，检查一下 @ 和域名' : '请先填写邮箱地址';
+            void box.offsetWidth; /* restart the shake */
+            box.classList.add('is-shaking');
+          }
+        });
+
+        input.addEventListener('input', function () {
+          delete field.dataset.state;
+          hint.textContent = '输入邮箱后点击「检查」';
+        });
+      })();
+    </script>
+  </body>
+</html>

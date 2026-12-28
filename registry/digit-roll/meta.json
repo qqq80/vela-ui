@@ -1,0 +1,13 @@
+{
+  "name": "digit-roll",
+  "title": "Digit Roll",
+  "titleZh": "数字滚动",
+  "category": "text",
+  "order": 7,
+  "description": "每一位数字是一列滚轮，数值变化时按位独立滚动，带轻微回弹。适合计数器、统计数字与实时指标。",
+  "descriptionEn": "Per-digit odometer columns that roll with a spring when the number changes.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["number", "counter", "odometer"],
+  "a11y": "数字列对读屏隐藏，容器用 aria-label 暴露完整数值并随更新同步；变化不依赖颜色传达。"
+}

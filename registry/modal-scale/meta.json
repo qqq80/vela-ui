@@ -1,0 +1,13 @@
+{
+  "name": "modal-scale",
+  "title": "Modal Scale",
+  "titleZh": "缩放弹窗",
+  "category": "overlay",
+  "order": 8,
+  "description": "遮罩淡入、面板自下方轻微缩放弹出，关闭时反向收回。弹窗在关闭动画结束后才真正隐藏，避免闪断。",
+  "descriptionEn": "A dialog that scales up from below with a fading scrim and exits in reverse.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["dialog", "overlay", "focus"],
+  "a11y": "role=\"dialog\" + aria-modal + aria-labelledby，打开时焦点移入面板、Esc 关闭、关闭后焦点归还触发按钮，打开期间锁定背景滚动。"
+}

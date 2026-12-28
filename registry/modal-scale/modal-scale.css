@@ -1,0 +1,113 @@
+/* Vela UI · modal-scale
+   Dependencies: tokens only. Variants: default
+   State: [hidden] when closed, .is-open while open. JS delays hiding until the exit transition ends. */
+
+.v-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--v-s-5);
+  font-family: inherit;
+}
+
+.v-modal[hidden] {
+  display: none;
+}
+
+.v-modal__scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #000 58%, transparent);
+  opacity: 0;
+  transition: opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-modal__panel {
+  position: relative;
+  width: min(420px, 100%);
+  padding: var(--v-s-5);
+  border-radius: var(--v-r-3);
+  border: 1px solid var(--v-border);
+  background: var(--v-surface);
+  color: var(--v-text);
+  box-shadow: var(--v-shadow-3);
+  opacity: 0;
+  transform: translateY(var(--v-dist-3)) scale(var(--v-scale-2));
+  transition:
+    transform var(--v-dur-3) var(--v-ease-spring),
+    opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-modal.is-open .v-modal__scrim {
+  opacity: 1;
+}
+
+.v-modal.is-open .v-modal__panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.v-modal__title {
+  margin: 0 0 var(--v-s-2);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.v-modal__body {
+  margin: 0 0 var(--v-s-5);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--v-muted);
+}
+
+.v-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--v-s-2);
+}
+
+.v-modal__btn {
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 18px;
+  cursor: pointer;
+  transition:
+    transform var(--v-dur-1) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-modal__btn:hover {
+  border-color: var(--v-border-strong);
+}
+
+.v-modal__btn:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-modal__btn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-modal__btn--accent {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+  color: var(--v-accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-modal__scrim,
+  .v-modal__panel,
+  .v-modal__btn {
+    transition-duration: 1ms;
+  }
+}

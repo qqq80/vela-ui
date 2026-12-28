@@ -1,0 +1,130 @@
+/* Vela UI · check-draw
+   Dependencies: tokens only. Variants: default | sm */
+
+.v-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-3);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.v-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.v-check__box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--v-border-strong);
+  background: var(--v-surface);
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-spring);
+}
+
+.v-check__box svg {
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}
+
+.v-check__box path {
+  fill: none;
+  stroke: var(--v-accent-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: stroke-dashoffset var(--v-dur-3) var(--v-ease-out) calc(var(--v-stagger) / 2);
+}
+
+.v-check input:checked + .v-check__box {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+  transform: scale(var(--v-scale-2));
+}
+
+.v-check input:checked + .v-check__box path {
+  stroke-dashoffset: 0;
+}
+
+/* settle back after the press pop */
+.v-check input:checked:not(:active) + .v-check__box {
+  animation: v-check-pop var(--v-dur-2) var(--v-ease-spring);
+}
+
+@keyframes v-check-pop {
+  from {
+    transform: scale(var(--v-scale-2));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.v-check input:focus-visible + .v-check__box {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.v-check input:disabled + .v-check__box {
+  opacity: 0.4;
+}
+
+.v-check__label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--v-text);
+  transition: color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-check input:checked ~ .v-check__label {
+  color: var(--v-text);
+}
+
+.v-check input:not(:checked) ~ .v-check__label {
+  color: var(--v-muted);
+}
+
+.v-check[data-size='sm'] .v-check__box {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+}
+
+.v-check[data-size='sm'] .v-check__box svg {
+  width: 11px;
+  height: 11px;
+}
+
+.v-check[data-size='sm'] .v-check__label {
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-check__box,
+  .v-check__box path,
+  .v-check__label {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+
+  .v-check input:checked:not(:active) + .v-check__box {
+    animation: none;
+  }
+}

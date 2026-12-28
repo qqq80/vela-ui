@@ -1,0 +1,95 @@
+# Vela UI · 方案与计划
+
+> 一句话：**框架无关、令牌驱动、源码可拷**的动效组件库 —— 一套 CSS 跑在 React / Vue / Svelte / 纯 HTML 里，动效不各写各的。
+
+## 1. 定位
+
+现有五个参考项目各占一角：Uiverse 有量没体系，Transitions.dev 有动效体系没组件，React Bits 绑定 React，Magic UI 绑定 shadcn/Tailwind，Aceternity 视觉强但授权封闭。Vela 的差异化锚点选**框架无关的动效内核**：
+
+- **一个组件 = 一份 CSS + 少量原生 JS**。变体用 `data-variant` / `data-size` 表达，不依赖任何运行时框架。
+- **所有时长、缓动、位移、模糊、缩放只允许取自令牌**（`--v-dur-*`、`--v-ease-*`、`--v-dist-*`、`--v-blur-*`、`--v-scale-*`）。改一个令牌，整站动效一起变。
+- **reduced-motion 由令牌层统一兜底**：`prefers-reduced-motion: reduce` 时所有 `--v-dur-*` 降为 `1ms`，组件无需逐个判断——同时每个组件仍保留显式守卫以防脱离令牌被复制。
+- **质量可验证**：每个组件在文档页上公开 gzip 体积、依赖数、无障碍说明；CI 卡体积预算与令牌合规。
+
+**非目标**（v0.1 明确不做）：不做整站模板/Blocks、不做 Figma 插件、不做 npm 运行时包（复制源码模式）、不做表单/表格类重型业务组件（交给 shadcn/ui）。
+
+## 2. 技术决策
+
+| 决策点 | 选择 | 理由 |
+|---|---|---|
+| 核心形态 | 纯 CSS + 渐进增强 JS（≤ 30 行/组件） | 框架无关的前提；CSS 变量 + `transition` 能覆盖 90% 动效 |
+| 变体机制 | `data-variant` / `data-size` / `data-state` 属性 | 无需条件渲染，SSR 友好，可被任意模板语言输出 |
+| 分发协议 | 兼容 shadcn registry JSON | 白拿一个成熟 CLI 和用户习惯：`npx shadcn@latest add <url>` |
+| 令牌源 | `packages/tokens/tokens.json` 单一数据源 | 同一份源生成 CSS 变量、Tailwind v4 `@theme`、交换 JSON |
+| 文档站 | 零依赖 Node 静态生成 + 手写 CSS/JS | 不引入构建工具链，构建即产物；每组件独立页面利于索引 |
+| 许可 | MIT（免费层） | 「集大成」靠社区供给，MIT 是企业与贡献者的最大公约数 |
+| 依赖 | 0 运行时依赖，0 devDependencies | `npm run build` 只需 Node ≥ 20；体积预算才有意义 |
+
+> 合规：参考项目的设计理念（如 Transitions.dev 的命名空间 + 令牌做法）可借鉴，**代码一律重写**，不搬运 Aceternity / React Bits / Transitions.dev / Uiverse 的任何源码。
+
+## 3. 仓库结构
+
+```
+vela-ui/
+├── packages/
+│   ├── tokens/            tokens.json + build.mjs → dist/{tokens.css, tailwind.css, tokens.flat.json}
+│   └── cli/               bin/vela.mjs  (list / search / add)
+├── registry/              唯一数据源：每个组件一个目录
+│   └── <slug>/            meta.json · <slug>.css · demo.html · <slug>.jsx
+│   └── _shared/demo.css   预览页共用布局（不进 registry 产物）
+├── scripts/               build-site.mjs · check.mjs · serve.mjs
+├── apps/docs/             产物：index.html · components/* · demos/* · playground.html · r/*.json · llms.txt
+├── skills/vela-ui/        可被 AI 编程助手加载的 SKILL.md
+└── .github/workflows/     CI：check + build
+```
+
+## 4. 组件清单（v0.1，13 个 / 4 类）
+
+| 类别 | 组件 | 说明 |
+|---|---|---|
+| micro 微交互 | `toggle-switch` `check-draw` `input-feedback` `tabs-slide` | 表单反馈与状态切换，日常使用频率最高 |
+| text 文本与数字 | `text-reveal` `shimmer-text` `digit-roll` | 标题入场、流光文字、数字滚动 |
+| overlay 浮层与折叠 | `modal-scale` `toast-stack` `accordion-morph` | 居中/底部浮层、堆叠通知、高度过渡 |
+| surface 背景与卡片 | `aurora-bg` `spotlight-card` `tilt-card` | 背景光晕、指针聚光卡片、3D 倾斜 |
+
+每个组件必交付四件套：`meta.json`（元数据 + 无障碍说明）、`<slug>.css`、`demo.html`（真实可交互）、`<slug>.jsx`（React 薄封装）。
+
+## 5. 质量门禁（`scripts/check.mjs`，CI 与本地共用）
+
+1. **元数据完整**：name/title/description/category/variants/a11y 必填，slug 与目录名一致。
+2. **令牌合规**：CSS 中不允许出现裸的 `\d+m?s` 时长与 `cubic-bezier(` 字面量（注释与令牌定义除外）。
+3. **降级守卫**：CSS 必须包含 `prefers-reduced-motion: reduce` 块。
+4. **体积预算**：单组件 CSS gzip ≤ 1.5 KB，JSX ≤ 1.5 KB；超限直接失败。
+5. **交互可达**：交互组件（含 `cursor: pointer`）必须有 `:focus-visible` / `:focus-within`，禁止 `outline: none` 无替代；demo 需有 landmark 或 ARIA 语义。
+6. **文档产物齐全**：构建后每个组件在 `apps/docs/components/`、`demos/`、`r/` 均有产物。
+
+## 6. 里程碑
+
+- **M0 脚手架 + 令牌**：仓库骨架、tokens.json、三份产物、reduced-motion 降级链。
+- **M1 前三个组件跑通全链路**：css / demo / jsx / meta → 文档详情页 → registry JSON → CLI 安装。
+- **M2 补齐 13 个组件**，全部过门禁。
+- **M3 文档站成形**：首页、搜索（⌘K）、明暗主题、预览工具栏（重播 / 减弱动效）、令牌 Playground、llms.txt、SKILL.md。
+- **M4 浏览器实测**：Chromium 截图核对明暗两套主题与每个组件的关键帧状态，修视觉缺陷。
+
+## 7. 验收标准
+
+- `npm run build && npm run check` 全绿，输出 13 个组件的产物与统计表。
+- 首页与 13 个详情页在 `file://` 与本地 HTTP 下都可打开：主题切换、搜索、代码标签、复制按钮、预览重播均工作。
+- 任一组件 CSS 独立复制进空白 HTML（只带 `tokens.css`）即可工作——这是「框架无关」的硬标准。
+- `node packages/cli/bin/vela.mjs add toggle-switch --dir /tmp/x` 能落盘并可被直接引入。
+
+## 8. 风险与取舍
+
+- **纯 CSS 动效的表达力边界**：3D 倾斜、指针聚光需要几行 JS；约定「JS 只做状态与坐标，不做动画曲线」，动画仍交给 CSS transition。
+- **静态站没有 SSR/SEO 后端**：用预生成静态页 + 内联索引替代；后续可平滑迁到 Astro。
+- **单页 iframe 预览在 file:// 下受同源策略限制**：主题/动效切换改用 `postMessage`，并对 `file:` 协议降级为 URL 参数重载。
+- **命名占用风险**：`Vela` 为暂定名，仓库路径与 npm scope 均可一键替换（集中在 `package.json` 与 `scripts/build-site.mjs` 顶部常量）。
+
+
+## 9. 交付状态（v0.1 已完成）
+
+- 13 个组件全部通过 `npm run check`，CSS 合计 10.7 KB（gzip），单件最大 1130 B，运行时依赖 0。
+- 文档站 15 个页面 + 13 个独立预览页 + `r/*.json`（含 `tokens.css` / `index.json`）+ `llms.txt` 均已生成。
+- CLI `list / search / add / tokens` 实测可用；`add toggle-switch` 落盘后仅带 `tokens.css` 即可独立运行（已用 Chromium 验证）。
+- 已用 Chromium 逐页核对明/暗主题、弹窗、通知堆叠、输入校验、标签滑动、数字滚动、Playground 令牌联动与 ⌘K 搜索。
+- 遗留：Vue/Svelte 封装、视觉回归基线、Pro 层尚未开始（见 README 路线图）。

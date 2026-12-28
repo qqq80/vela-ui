@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>modal-scale · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./modal-scale.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <button class="demo-btn demo-btn--accent" type="button" id="open">清空播放队列？</button>
+      <p class="demo-note">Esc 或点击遮罩也可关闭</p>
+
+      <div class="v-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+        <div class="v-modal__scrim" data-close></div>
+        <div class="v-modal__panel">
+          <h3 class="v-modal__title" id="modal-title">清空播放队列</h3>
+          <p class="v-modal__body">队列中的 128 首歌曲会被移除，本地文件不受影响，稍后可以重新添加。</p>
+          <div class="v-modal__actions">
+            <button class="v-modal__btn" type="button" data-close>取消</button>
+            <button class="v-modal__btn v-modal__btn--accent" type="button" data-close>确认清空</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var modal = document.getElementById('modal');
+        var trigger = document.getElementById('open');
+        var panel = modal.querySelector('.v-modal__panel');
+        var closing = null;
+
+        function open() {
+          modal.hidden = false;
+          requestAnimationFrame(function () {
+            modal.classList.add('is-open');
+          });
+          document.body.style.overflow = 'hidden';
+          var first = panel.querySelector('button');
+          if (first) first.focus();
+          document.addEventListener('keydown', onKey);
+        }
+
+        function close() {
+          modal.classList.remove('is-open');
+          document.body.style.overflow = '';
+          document.removeEventListener('keydown', onKey);
+          clearTimeout(closing);
+          closing = setTimeout(function () {
+            modal.hidden = true;
+          }, 420);
+          trigger.focus();
+        }
+
+        function onKey(event) {
+          if (event.key === 'Escape') close();
+        }
+
+        trigger.addEventListener('click', open);
+        modal.addEventListener('click', function (event) {
+          if (event.target.hasAttribute('data-close')) close();
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tilt-card · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./tilt-card.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-tilt" id="tilt">
+        <div class="v-tilt__inner">
+          <span class="v-tilt__glare" aria-hidden="true"></span>
+          <div class="v-tilt__content">
+            <p class="v-tilt__eyebrow">component 13 / 13</p>
+            <h3 class="v-tilt__title">Tilt Card</h3>
+            <p class="v-tilt__text">移动指针看看透视：内容层比卡面更高，离开后以弹性曲线回正。</p>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">指针移入卡片试试</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('tilt');
+        var inner = root.querySelector('.v-tilt__inner');
+
+        function reset() {
+          root.classList.remove('is-active');
+          inner.style.setProperty('--rx', '0deg');
+          inner.style.setProperty('--ry', '0deg');
+        }
+
+        root.addEventListener('pointermove', function (event) {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var box = inner.getBoundingClientRect();
+          var nx = (event.clientX - box.left) / box.width - 0.5;
+          var ny = (event.clientY - box.top) / box.height - 0.5;
+          root.classList.add('is-active');
+          inner.style.setProperty('--ry', (nx * 16).toFixed(2) + 'deg');
+          inner.style.setProperty('--rx', (-ny * 12).toFixed(2) + 'deg');
+          inner.style.setProperty('--gx', event.clientX - box.left + 'px');
+          inner.style.setProperty('--gy', event.clientY - box.top + 'px');
+        });
+
+        root.addEventListener('pointerleave', reset);
+      })();
+    </script>
+  </body>
+</html>

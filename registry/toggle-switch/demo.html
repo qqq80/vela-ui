@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>toggle-switch · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./toggle-switch.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <label class="v-toggle">
+          <input type="checkbox" role="switch" checked />
+          <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+          <span class="v-toggle__label">无损解码</span>
+        </label>
+        <label class="v-toggle" data-size="sm">
+          <input type="checkbox" role="switch" />
+          <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+          <span class="v-toggle__label">仅 Wi-Fi 下载</span>
+        </label>
+      </div>
+      <p class="demo-note">点击切换 · 按住看滑块挤压</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

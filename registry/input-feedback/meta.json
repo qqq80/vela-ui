@@ -1,0 +1,13 @@
+{
+  "name": "input-feedback",
+  "title": "Input Feedback",
+  "titleZh": "输入校验反馈",
+  "category": "micro",
+  "order": 3,
+  "description": "校验失败时输入框左右抖动并给出红色提示，通过时边框转绿、对勾弹入。适合邮箱、邀请码、表单内联校验。",
+  "descriptionEn": "Inline validation feedback: a cubic-bezier shake on error, a success tint with a popping check.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["form", "validation", "shake"],
+  "a11y": "提示文本通过 aria-live=\"polite\" 播报；错误态同时有颜色、抖动与文案三种信号；不使用 outline: none 去除焦点环。"
+}

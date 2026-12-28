@@ -1,0 +1,13 @@
+{
+  "name": "aurora-bg",
+  "title": "Aurora Background",
+  "titleZh": "极光背景",
+  "category": "surface",
+  "order": 11,
+  "description": "三团模糊色斑以不同周期缓慢漂移，叠出流动的极光。纯 CSS，无图片、无 Canvas，可承载任意前景内容。",
+  "descriptionEn": "Three blurred color blobs drifting on different cycles, composed with pure CSS.",
+  "variants": ["default", "subtle"],
+  "deps": [],
+  "tags": ["background", "gradient", "ambient"],
+  "a11y": "纯装饰背景设置 aria-hidden，不干扰读屏与点击；reduced-motion 下停止漂移并固定在一个构图，内容对比度不受影响。"
+}

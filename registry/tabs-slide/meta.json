@@ -1,0 +1,13 @@
+{
+  "name": "tabs-slide",
+  "title": "Tabs Slide",
+  "titleZh": "滑动标签",
+  "category": "micro",
+  "order": 4,
+  "description": "胶囊指示条跟随选中标签滑动，宽度同步变化；内容面板淡入切换。适合视图切换与筛选分组。",
+  "descriptionEn": "A pill indicator that slides and resizes between tabs, with a cross-faded panel.",
+  "variants": ["default", "sm"],
+  "deps": [],
+  "tags": ["navigation", "tabs", "indicator"],
+  "a11y": "使用 role=\"tablist\" / role=\"tab\" / role=\"tabpanel\"，aria-selected 与 aria-controls 完整；左右方向键可切换标签，焦点跟随。"
+}

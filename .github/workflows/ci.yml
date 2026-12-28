@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # No npm install: the toolchain is zero-dependency by design.
+      - name: Build tokens + docs + registry
+        run: npm run build
+
+      - name: Quality gates (metadata, tokens, a11y guards, size budget)
+        run: npm run check
+
+      - name: Upload docs build
+        uses: actions/upload-artifact@v4
+        with:
+          name: vela-docs
+          path: apps/docs
+          retention-days: 7

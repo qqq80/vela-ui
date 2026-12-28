@@ -1,0 +1,13 @@
+{
+  "name": "shimmer-text",
+  "title": "Shimmer Text",
+  "titleZh": "流光文字",
+  "category": "text",
+  "order": 6,
+  "description": "高光带以令牌节奏扫过文字，用背景裁剪实现，不复制文本节点。适合强调性标题与「处理中」状态。",
+  "descriptionEn": "A highlight band sweeps across text via background-clip, no duplicated text nodes.",
+  "variants": ["default", "mono"],
+  "deps": [],
+  "tags": ["text", "gradient", "loop"],
+  "a11y": "纯装饰性动画，文本可选中可朗读；reduced-motion 下停在静态渐变位置，文字依然可读。"
+}

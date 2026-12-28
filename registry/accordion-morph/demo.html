@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>accordion-morph · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./accordion-morph.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-accordion" id="accordion">
+        <div class="v-accordion__item is-open">
+          <button class="v-accordion__trigger" type="button" aria-expanded="true" aria-controls="acc-p1" id="acc-t1">
+            为什么不用 max-height 做展开？
+            <svg class="v-accordion__icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7 L9 12 L14 7" /></svg>
+          </button>
+          <div class="v-accordion__panel" id="acc-p1" role="region" aria-labelledby="acc-t1">
+            <div class="v-accordion__inner">
+              <p class="v-accordion__content">max-height 需要一个拍脑袋的魔法数字，内容变长会被截断，动画节奏也会失真；grid-template-rows 的 1fr 直接以内容真实高度为目标，过渡更自然。</p>
+            </div>
+          </div>
+        </div>
+        <div class="v-accordion__item">
+          <button class="v-accordion__trigger" type="button" aria-expanded="false" aria-controls="acc-p2" id="acc-t2">
+            展开高度变化会影响性能吗？
+            <svg class="v-accordion__icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7 L9 12 L14 7" /></svg>
+          </button>
+          <div class="v-accordion__panel" id="acc-p2" role="region" aria-labelledby="acc-t2">
+            <div class="v-accordion__inner">
+              <p class="v-accordion__content">会触发重排，但面板内通常只有几行文字，开销可以忽略。若内容包含大量列表或图片，建议改用固定高度容器配合内部滚动。</p>
+            </div>
+          </div>
+        </div>
+        <div class="v-accordion__item">
+          <button class="v-accordion__trigger" type="button" aria-expanded="false" aria-controls="acc-p3" id="acc-t3">
+            可以同时展开多项吗？
+            <svg class="v-accordion__icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7 L9 12 L14 7" /></svg>
+          </button>
+          <div class="v-accordion__panel" id="acc-p3" role="region" aria-labelledby="acc-t3">
+            <div class="v-accordion__inner">
+              <p class="v-accordion__content">可以，移除脚本里的互斥逻辑即可。示例采用手风琴常见的手动模式——展开一项时收起其余项，减少跳读成本。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('accordion');
+        var items = Array.prototype.slice.call(root.querySelectorAll('.v-accordion__item'));
+        items.forEach(function (item) {
+          var trigger = item.querySelector('.v-accordion__trigger');
+          trigger.addEventListener('click', function () {
+            var willOpen = !item.classList.contains('is-open');
+            items.forEach(function (other) {
+              other.classList.remove('is-open');
+              other.querySelector('.v-accordion__trigger').setAttribute('aria-expanded', 'false');
+            });
+            if (willOpen) {
+              item.classList.add('is-open');
+              trigger.setAttribute('aria-expanded', 'true');
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

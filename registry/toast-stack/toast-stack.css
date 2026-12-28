@@ -1,0 +1,151 @@
+/* Vela UI · toast-stack
+   Dependencies: tokens only. Variants: success | error | info (data-variant)
+   JS appends/removes .v-toast nodes; CSS owns entry, stack depth and exit. */
+
+.v-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: var(--v-s-5);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+  width: min(360px, 86vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: inherit;
+}
+
+.v-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--v-s-3);
+  padding: var(--v-s-3) var(--v-s-4) calc(var(--v-s-3) + 2px);
+  border-radius: var(--v-r-2);
+  border: 1px solid var(--v-border);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+  overflow: hidden;
+  pointer-events: auto;
+  transition:
+    transform var(--v-dur-3) var(--v-ease-spring),
+    opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+/* entry: JS adds .is-entering, then removes it on the next frame so it transitions in */
+.v-toast.is-entering {
+  opacity: 0;
+  transform: translateY(var(--v-dist-3)) scale(var(--v-scale-2));
+}
+
+/* stack depth: everything except the newest sinks back */
+.v-toasts .v-toast:not(:last-child) {
+  transform: translateY(calc(var(--v-dist-1) * -1)) scale(var(--v-scale-1));
+  opacity: 0.68;
+}
+
+.v-toasts .v-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(var(--v-dist-2)) scale(var(--v-scale-2));
+  transition:
+    transform var(--v-dur-2) var(--v-ease-out),
+    opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-toast__dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent-2);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--v-accent-2) 28%, transparent);
+}
+
+.v-toast[data-variant='success'] .v-toast__dot {
+  background: var(--v-success);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--v-success) 28%, transparent);
+}
+
+.v-toast[data-variant='error'] .v-toast__dot {
+  background: var(--v-danger);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--v-danger) 28%, transparent);
+}
+
+.v-toast[data-variant='error'] .v-toast__timer {
+  background: var(--v-danger);
+}
+
+.v-toast__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.v-toast__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--v-text);
+}
+
+.v-toast__desc {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--v-muted);
+}
+
+.v-toast__close {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--v-muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px;
+  border-radius: var(--v-r-1);
+  cursor: pointer;
+  transition: color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-toast__close:hover {
+  color: var(--v-text);
+}
+
+.v-toast__close:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 1px;
+}
+
+.v-toast__timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--v-accent);
+  transform-origin: left center;
+  animation: v-toast-timer calc(var(--v-dur-4) * 6) linear forwards;
+}
+
+@keyframes v-toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-toast,
+  .v-toasts .v-toast.is-leaving {
+    transition-duration: 1ms;
+  }
+
+  .v-toast__timer {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

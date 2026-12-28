@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>spotlight-card · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./spotlight-card.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <article class="v-spot" id="spot">
+        <p class="v-spot__eyebrow">component 12 / 13</p>
+        <h3 class="v-spot__title">Spotlight Card</h3>
+        <p class="v-spot__text">把指针停在卡片上：内部柔光与 1px 描边会一起跟过来，离开即熄灭。</p>
+        <a class="v-spot__link" href="#spot">查看源码 →</a>
+      </article>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var card = document.getElementById('spot');
+        card.addEventListener('pointermove', function (event) {
+          var box = card.getBoundingClientRect();
+          card.style.setProperty('--mx', event.clientX - box.left + 'px');
+          card.style.setProperty('--my', event.clientY - box.top + 'px');
+        });
+      })();
+    </script>
+  </body>
+</html>

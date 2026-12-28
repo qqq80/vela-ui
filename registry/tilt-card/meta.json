@@ -1,0 +1,13 @@
+{
+  "name": "tilt-card",
+  "title": "Tilt Card",
+  "titleZh": "3D 倾斜卡片",
+  "category": "surface",
+  "order": 13,
+  "description": "指针在卡片上移动时按位置做 3D 旋转，内容层随透视浮起，同时一道高光跟随指针。离开后弹性回正。",
+  "descriptionEn": "A card that tilts in 3D toward the pointer with a lifted content layer and a moving glare.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["card", "3d", "pointer"],
+  "a11y": "倾斜仅作悬停增强，键盘用户获得完整内容；卡片可聚焦时保留 focus-within 边框，reduced-motion 下不执行旋转。"
+}

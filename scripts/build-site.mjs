@@ -1,0 +1,670 @@
+#!/usr/bin/env node
+// Zero-dependency static site + registry builder for Vela UI.
+// Reads registry/* (the single source of truth) and emits:
+//   apps/docs/index.html, components/*.html, playground.html
+//   apps/docs/demos/*            standalone preview pages (iframe targets)
+//   apps/docs/r/*.json           shadcn-compatible registry items (with embedded content)
+//   apps/docs/llms.txt           machine-readable index for coding agents
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REG = join(ROOT, 'registry');
+const DOCS = join(ROOT, 'apps', 'docs');
+const OUT_R = join(DOCS, 'r');
+const OUT_D = join(DOCS, 'demos');
+const OUT_C = join(DOCS, 'components');
+
+const SITE = {
+  name: 'Vela UI',
+  version: '0.1.0',
+  tagline: 'Copy the source. Keep the tokens.',
+  repo: 'https://github.com/qqq80/vela-ui',
+  cliPkg: '@vela-ui/cli',
+};
+
+const CATEGORIES = {
+  micro: { zh: '微交互', en: 'Micro' },
+  text: { zh: '文本与数字', en: 'Text' },
+  overlay: { zh: '浮层与折叠', en: 'Overlay' },
+  surface: { zh: '背景与卡片', en: 'Surface' },
+};
+
+const PREVIEW_HEIGHT = { micro: 300, text: 340, overlay: 420, surface: 400 };
+
+/* ------------------------------------------------------------------ utils */
+
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const gz = (s) => gzipSync(Buffer.from(s, 'utf8')).length;
+const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+
+function highlight(code, lang) {
+  let s = esc(code);
+  if (lang === 'html') {
+    s = s.replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="tk-tag">$2</span>');
+    s = s.replace(/([\w-]+)(=)(&quot;[^&]*?&quot;)/g, '<span class="tk-attr">$1</span>$2<span class="tk-str">$3</span>');
+    return s;
+  }
+  const hold = [];
+  const put = (cls, text) => {
+    hold.push(`<span class="tk-${cls}">${text}</span>`);
+    return `\u0000${hold.length - 1}\u0000`;
+  };
+  s = s.replace(/\/\*[\s\S]*?\*\//g, (m) => put('com', m));
+  s = s.replace(/(&#39;[^\n]*?&#39;|&quot;[^\n]*?&quot;)/g, (m) => put('str', m));
+  if (lang === 'css') s = s.replace(/^(\s*)(--[\w-]+)(:)/gm, (m, a, b, c) => a + put('prop', b) + c);
+  s = s.replace(/\u0000(\d+)\u0000/g, (m, i) => hold[Number(i)]);
+  return s;
+}
+
+function extractMarkup(demo) {
+  const match = demo.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+  if (!match) return '';
+  return match[1]
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .trim();
+}
+
+/* ---------------------------------------------------------------- collect */
+
+const distCss = join(ROOT, 'packages', 'tokens', 'dist', 'tokens.css');
+if (!existsSync(distCss)) {
+  console.error('[build] packages/tokens/dist/tokens.css missing — run `npm run build:tokens` first.');
+  process.exit(1);
+}
+
+for (const dir of [OUT_R, OUT_D, OUT_C]) {
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+}
+mkdirSync(join(DOCS, 'assets'), { recursive: true });
+
+const components = readdirSync(REG, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+  .map((d) => d.name)
+  .map((slug) => {
+    const base = join(REG, slug);
+    const meta = JSON.parse(readFileSync(join(base, 'meta.json'), 'utf8'));
+    const css = readFileSync(join(base, `${slug}.css`), 'utf8');
+    const jsx = readFileSync(join(base, `${slug}.jsx`), 'utf8');
+    const demo = readFileSync(join(base, 'demo.html'), 'utf8');
+    const tokens = [...new Set([...css.matchAll(/var\((--v-[\w-]+)/g)].map((m) => m[1]))];
+    return {
+      slug,
+      meta,
+      css,
+      jsx,
+      demo,
+      markup: extractMarkup(demo),
+      tokens,
+      cssGzip: gz(css),
+      jsxGzip: gz(jsx),
+      cssRaw: Buffer.byteLength(css),
+    };
+  })
+  .sort((a, b) => (a.meta.order ?? 99) - (b.meta.order ?? 99));
+
+/* ------------------------------------------------------- registry + demos */
+
+writeFileSync(join(DOCS, 'assets', 'vela-tokens.css'), readFileSync(distCss, 'utf8'));
+writeFileSync(join(DOCS, 'r', 'tokens.css'), readFileSync(distCss, 'utf8'));
+if (existsSync(join(ROOT, 'packages', 'tokens', 'dist', 'tailwind.css'))) {
+  writeFileSync(join(DOCS, 'r', 'tokens.tailwind.css'), readFileSync(join(ROOT, 'packages', 'tokens', 'dist', 'tailwind.css'), 'utf8'));
+}
+
+writeFileSync(join(OUT_D, 'vela-tokens.css'), readFileSync(distCss, 'utf8'));
+
+for (const file of ['demo.css', 'bridge.js']) {
+  writeFileSync(join(OUT_D, file), readFileSync(join(REG, '_shared', file), 'utf8'));
+}
+
+const indexItems = [];
+
+for (const c of components) {
+  const { slug, meta } = c;
+
+  writeFileSync(join(OUT_D, `${slug}.css`), c.css);
+  writeFileSync(join(OUT_D, `${slug}.html`), c.demo);
+
+  const cssTarget = `vela/${slug}/${slug}.css`;
+  const jsxTarget = `vela/${slug}/${slug}.jsx`;
+
+  const item = {
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+    name: slug,
+    type: 'registry:ui',
+    title: meta.title,
+    description: meta.descriptionEn || meta.description,
+    dependencies: meta.deps || [],
+    registryDependencies: [],
+    files: [
+      { path: cssTarget, type: 'registry:style', target: cssTarget, content: c.css },
+      { path: jsxTarget, type: 'registry:component', target: jsxTarget, content: c.jsx },
+    ],
+    meta: {
+      titleZh: meta.titleZh,
+      category: meta.category,
+      variants: meta.variants,
+      tokens: c.tokens,
+      a11y: meta.a11y,
+      size: { cssGzip: c.cssGzip, jsxGzip: c.jsxGzip, cssRaw: c.cssRaw },
+      previewHeight: meta.previewHeight || PREVIEW_HEIGHT[meta.category] || 340,
+    },
+  };
+
+  writeFileSync(join(OUT_R, `${slug}.json`), JSON.stringify(item, null, 2));
+
+  indexItems.push({
+    name: slug,
+    title: meta.title,
+    titleZh: meta.titleZh,
+    category: meta.category,
+    description: meta.description,
+    descriptionEn: meta.descriptionEn,
+    variants: meta.variants,
+    tags: meta.tags || [],
+    cssGzip: c.cssGzip,
+    jsxGzip: c.jsxGzip,
+    deps: meta.deps || [],
+    tokens: c.tokens,
+  });
+}
+
+writeFileSync(
+  join(OUT_R, 'index.json'),
+  JSON.stringify(
+    {
+      name: 'vela-ui',
+      version: SITE.version,
+      generatedAt: new Date().toISOString(),
+      count: indexItems.length,
+      categories: CATEGORIES,
+      items: indexItems,
+    },
+    null,
+    2,
+  ),
+);
+
+/* ------------------------------------------------------------------ shell */
+
+function layout({ title, description, root, content, page = 'doc', scripts = '' }) {
+  const indexJson = JSON.stringify(
+    components.map((c) => ({
+      slug: c.slug,
+      title: c.meta.title,
+      zh: c.meta.titleZh,
+      category: c.meta.category,
+      catZh: CATEGORIES[c.meta.category].zh,
+      desc: c.meta.description,
+      tags: c.meta.tags || [],
+    })),
+  );
+  return `<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="${root}assets/vela-tokens.css">
+<link rel="stylesheet" href="${root}assets/site.css">
+</head>
+<body class="site site--${page}">
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="${root}index.html" aria-label="Vela UI 首页">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5 L12 19.5 L20.5 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand__name">Vela<span class="brand__slash">/</span>UI</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="${root}index.html#components">组件</a>
+      <a href="${root}playground.html">Playground</a>
+      <a href="${root}llms.txt">llms.txt</a>
+      <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+    <div class="site-tools">
+      <button class="tool-btn" type="button" data-cmdk aria-label="搜索组件">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6 L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>搜索</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <button class="tool-btn tool-btn--icon" type="button" data-theme-toggle aria-label="切换明暗主题">
+        <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.4v1.6M8 13v1.6M1.4 8H3M13 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+${content}
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div>
+      <p class="site-footer__brand">Vela<span>/</span>UI <em>${esc(SITE.tagline)}</em></p>
+      <p class="site-footer__meta">MIT 许可 · 0 运行时依赖 · 由 tokens.json 驱动</p>
+    </div>
+    <div class="site-footer__links">
+      <a href="${root}playground.html">令牌 Playground</a>
+      <a href="${root}llms.txt">llms.txt</a>
+      <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdk__scrim" data-cmdk-close></div>
+  <div class="cmdk__panel" role="dialog" aria-modal="true" aria-label="搜索组件">
+    <div class="cmdk__input-row">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6 L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input class="cmdk__input" id="cmdk-input" type="text" placeholder="搜索组件、分类或标签…" autocomplete="off" />
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="cmdk__list" id="cmdk-list" role="listbox"></ul>
+    <p class="cmdk__hint">↑↓ 选择 · Enter 打开</p>
+  </div>
+</div>
+
+<script>window.VELA_ROOT=${JSON.stringify(root)};window.VELA_INDEX=${indexJson};</script>
+<script src="${root}assets/site.js"></script>
+${scripts}
+</body>
+</html>
+`;
+}
+
+/* ------------------------------------------------------------------- home */
+
+function specCard() {
+  const swatches = ['bg', 'surface', 'accent', 'accent-2', 'success', 'danger'];
+  return `<div class="spec-card" aria-hidden="true">
+  <div class="spec-card__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><code>tokens.css</code></div>
+  <div class="spec-card__body">
+    <div class="spec-row">
+      <span class="spec-row__label">color</span>
+      <div class="swatches">${swatches.map((s) => `<span class="swatch" style="background:var(--v-${s})" title="--v-${s}"></span>`).join('')}</div>
+    </div>
+    <div class="spec-row">
+      <span class="spec-row__label">easing</span>
+      <div class="curves">
+        <figure><svg viewBox="0 0 120 56" overflow="visible"><path d="M0 52 C26.4 0 43.2 0 120 52" fill="none" stroke="var(--v-accent)" stroke-width="2"/></svg><figcaption>--v-ease-out</figcaption></figure>
+        <figure><svg viewBox="0 0 120 56" overflow="visible"><path d="M0 52 C40.8 -30 76.8 -30 120 52" fill="none" stroke="var(--v-accent-2)" stroke-width="2"/></svg><figcaption>--v-ease-spring</figcaption></figure>
+      </div>
+    </div>
+    <div class="spec-row">
+      <span class="spec-row__label">duration</span>
+      <div class="durations">
+        <span style="--w: 12%">dur-1 <em>120ms</em></span>
+        <span style="--w: 22%">dur-2 <em>220ms</em></span>
+        <span style="--w: 38%">dur-3 <em>380ms</em></span>
+        <span style="--w: 62%">dur-4 <em>620ms</em></span>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function componentCard(c) {
+  const { slug, meta } = c;
+  return `<a class="card" href="./components/${slug}.html" data-category="${meta.category}" data-search="${esc(
+    [slug, meta.title, meta.titleZh, meta.description, ...(meta.tags || [])].join(' ').toLowerCase(),
+  )}">
+  <span class="card__preview">
+    <iframe class="card__frame" src="./demos/${slug}.html" data-demo="${slug}" loading="lazy" title="${esc(meta.title)} 预览" tabindex="-1"></iframe>
+    <span class="card__peek">打开示例 →</span>
+  </span>
+  <span class="card__meta">
+    <span class="card__title">${esc(meta.title)} <em>${esc(meta.titleZh)}</em></span>
+    <span class="card__row">
+      <span class="chip">${CATEGORIES[meta.category].zh}</span>
+      <span class="mono card__size">${kb(c.cssGzip)}</span>
+    </span>
+  </span>
+</a>`;
+}
+
+function homePage() {
+  const totalGzip = components.reduce((sum, c) => sum + c.cssGzip, 0);
+  const filters = Object.entries(CATEGORIES)
+    .map(([key, value]) => `<button class="chip chip--btn" type="button" data-filter="${key}" aria-pressed="false">${value.zh}</button>`)
+    .join('');
+
+  const content = `<main>
+<section class="hero wrap">
+  <div class="hero__copy">
+    <p class="eyebrow"><span class="pulse"></span>v${SITE.version} · ${components.length} 个组件 · MIT</p>
+    <h1 class="hero__title">Copy the source.<br><em>Keep the tokens.</em></h1>
+    <p class="hero__lead">框架无关的动效组件库：一份 CSS 跑在 React、Vue、Svelte 或纯 HTML 里。所有时长、缓动、位移只从同一套令牌取值——改一个变量，整站动效跟着变。</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#components">浏览 ${components.length} 个组件</a>
+      <button class="cmd-chip" type="button" data-copy="npx ${SITE.cliPkg} add toggle-switch">
+        <span class="cmd-chip__prompt">$</span><code>npx ${SITE.cliPkg} add toggle-switch</code>
+        <span class="cmd-chip__copy">复制</span>
+      </button>
+    </div>
+    <dl class="stats">
+      <div><dt>组件</dt><dd>${components.length}</dd></div>
+      <div><dt>运行时依赖</dt><dd>0</dd></div>
+      <div><dt>CSS 总体积 (gzip)</dt><dd>${kb(totalGzip)}</dd></div>
+      <div><dt>reduced-motion</dt><dd>100%</dd></div>
+    </dl>
+  </div>
+  <div class="hero__art">${specCard()}</div>
+</section>
+
+<section class="principles wrap" aria-label="设计原则">
+  <article class="principle">
+    <span class="principle__num">01</span>
+    <h3>令牌即契约</h3>
+    <p>CSS 里不写裸的时长和贝塞尔曲线，只写 <code>--v-dur-3</code>、<code>--v-ease-spring</code>。动效风格是可配置的，不是焊死的。</p>
+  </article>
+  <article class="principle">
+    <span class="principle__num">02</span>
+    <h3>复制即拥有</h3>
+    <p>没有运行时包、没有样式劫持。一个组件就是一个 CSS 文件加几十行渐进增强脚本，装进项目后随便改。</p>
+  </article>
+  <article class="principle">
+    <span class="principle__num">03</span>
+    <h3>降级写进底层</h3>
+    <p><code>prefers-reduced-motion</code> 时令牌层把全部时长压到 1ms，组件无需各自判断也会安静下来。</p>
+  </article>
+</section>
+
+<section class="collection wrap" id="components">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">registry</p>
+      <h2 class="section-title">组件目录</h2>
+    </div>
+    <div class="collection__tools">
+      <div class="filters" role="group" aria-label="按分类筛选">
+        <button class="chip chip--btn is-active" type="button" data-filter="all" aria-pressed="true">全部</button>
+        ${filters}
+      </div>
+      <label class="field-search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6 L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="筛选组件…" id="grid-search" aria-label="筛选组件" />
+      </label>
+    </div>
+  </div>
+  <div class="grid" id="grid">
+    ${components.map(componentCard).join('\n')}
+  </div>
+  <p class="grid-empty" id="grid-empty" hidden>没有匹配的组件，换个关键词试试。</p>
+</section>
+
+<section class="install wrap" id="install">
+  <div class="install__card">
+    <div class="install__copy">
+      <p class="eyebrow">install</p>
+      <h2 class="section-title">两条命令，拿走源码</h2>
+      <p>兼容 shadcn registry 协议，不装我们的 CLI 也能用；装了 CLI 可以批量添加并自动写进 <code>vela/&lt;slug&gt;/</code>。</p>
+    </div>
+    <div class="install__code">
+      <div class="code-row"><span class="code-row__label">shadcn</span><code>npx shadcn@latest add ${'https://qqq80.github.io/vela-ui'}/r/toggle-switch.json</code></div>
+      <div class="code-row"><span class="code-row__label">vela cli</span><code>npx ${SITE.cliPkg} add toggle-switch</code></div>
+      <div class="code-row"><span class="code-row__label">tokens</span><code>@import './vela-tokens.css';</code></div>
+    </div>
+  </div>
+</section>
+</main>`;
+
+  return layout({
+    title: `${SITE.name} — 框架无关的动效组件库`,
+    description: 'Vela UI：令牌驱动、源码可拷、框架无关的 UI 动效组件库。',
+    root: './',
+    content,
+    page: 'home',
+  });
+}
+
+/* ----------------------------------------------------------------- detail */
+
+function detailPage(c, prev, next) {
+  const { slug, meta } = c;
+  const height = meta.previewHeight || PREVIEW_HEIGHT[meta.category] || 340;
+  const cat = CATEGORIES[meta.category];
+  const variants = (meta.variants || []).map((v) => `<span class="chip">${esc(v)}</span>`).join('');
+  const tokenChips = c.tokens.map((t) => `<code class="tok">${esc(t)}</code>`).join('');
+
+  const content = `<main class="wrap detail">
+  <nav class="crumb" aria-label="面包屑">
+    <a href="../index.html">组件</a><span>/</span><a href="../index.html#components">${cat.zh}</a><span>/</span><b>${esc(meta.title)}</b>
+  </nav>
+
+  <header class="detail__head">
+    <div class="detail__heading">
+      <p class="eyebrow">${cat.en.toLowerCase()} · ${slug}</p>
+      <h1 class="detail__title">${esc(meta.title)} <em>${esc(meta.titleZh)}</em></h1>
+      <p class="detail__lead">${esc(meta.description)}</p>
+      <p class="detail__lead-en">${esc(meta.descriptionEn)}</p>
+    </div>
+    <dl class="detail__specs">
+      <div><dt>CSS gzip</dt><dd>${kb(c.cssGzip)}</dd></div>
+      <div><dt>React gzip</dt><dd>${kb(c.jsxGzip)}</dd></div>
+      <div><dt>依赖</dt><dd>${(meta.deps || []).length ? esc((meta.deps || []).join(', ')) : '0'}</dd></div>
+      <div><dt>变体</dt><dd>${(meta.variants || []).length}</dd></div>
+    </dl>
+  </header>
+
+  <section class="preview" aria-label="实时预览">
+    <div class="preview__bar">
+      <span class="preview__tag"><span class="dot dot--live"></span>live preview</span>
+      <div class="preview__actions">
+        <button class="preview__btn" type="button" data-replay>重播</button>
+        <button class="preview__btn" type="button" data-motion-toggle aria-pressed="false">减弱动效</button>
+        <a class="preview__btn" href="../demos/${slug}.html" target="_blank" rel="noreferrer">新窗口 ↗</a>
+      </div>
+    </div>
+    <div class="preview__stage">
+      <iframe class="preview__frame" id="preview-frame" style="height:${height}px" src="../demos/${slug}.html?theme=dark" data-demo="${slug}" title="${esc(meta.title)} 实时预览"></iframe>
+    </div>
+  </section>
+
+  <div class="detail__cols">
+    <div class="detail__main">
+      <section class="block">
+        <h2 class="block__title">安装</h2>
+        <div class="code-row code-row--wide">
+          <code>npx ${SITE.cliPkg} add ${slug}</code>
+          <button class="code-row__copy" type="button" data-copy="npx ${SITE.cliPkg} add ${slug}">复制</button>
+        </div>
+        <p class="block__hint">或使用 shadcn CLI：<code>npx shadcn@latest add https://qqq80.github.io/vela-ui/r/${slug}.json</code></p>
+      </section>
+
+      <section class="block">
+        <div class="codetabs" data-codetabs>
+          <div class="codetabs__nav" role="tablist" aria-label="代码类型">
+            <button class="codetabs__tab is-active" type="button" role="tab" aria-selected="true" data-tab="css">CSS</button>
+            <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="html">HTML</button>
+            <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="jsx">React</button>
+          </div>
+          <div class="codetab" data-pane="css">
+            <button class="code-copy" type="button" data-copy-target="pane-css">复制</button>
+            <pre class="code"><code id="pane-css">${highlight(c.css, 'css')}</code></pre>
+          </div>
+          <div class="codetab" data-pane="html" hidden>
+            <button class="code-copy" type="button" data-copy-target="pane-html">复制</button>
+            <pre class="code"><code id="pane-html">${highlight(c.markup, 'html')}</code></pre>
+          </div>
+          <div class="codetab" data-pane="jsx" hidden>
+            <button class="code-copy" type="button" data-copy-target="pane-jsx">复制</button>
+            <pre class="code"><code id="pane-jsx">${highlight(c.jsx, 'jsx')}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2 class="block__title">无障碍</h2>
+        <p class="callout">${esc(meta.a11y)}</p>
+      </section>
+    </div>
+
+    <aside class="detail__side">
+      <section class="block">
+        <h2 class="block__title">用到的令牌 <span class="count">${c.tokens.length}</span></h2>
+        <div class="toks">${tokenChips || '<span class="block__hint">—</span>'}</div>
+      </section>
+      <section class="block">
+        <h2 class="block__title">变体</h2>
+        <div class="chips">${variants}</div>
+        <p class="block__hint">通过 <code>data-variant</code> / <code>data-size</code> 切换，无需改结构。</p>
+      </section>
+      <section class="block">
+        <h2 class="block__title">文件</h2>
+        <ul class="filelist">
+          <li><code>vela/${slug}/${slug}.css</code></li>
+          <li><code>vela/${slug}/${slug}.jsx</code></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <nav class="pager" aria-label="上一个与下一个组件">
+    ${prev ? `<a class="pager__link" href="./${prev.slug}.html"><span>← 上一个</span><b>${esc(prev.meta.title)}</b></a>` : '<span></span>'}
+    ${next ? `<a class="pager__link pager__link--next" href="./${next.slug}.html"><span>下一个 →</span><b>${esc(next.meta.title)}</b></a>` : '<span></span>'}
+  </nav>
+</main>`;
+
+  return layout({
+    title: `${meta.title} · ${SITE.name}`,
+    description: meta.description,
+    root: '../',
+    content,
+    page: 'detail',
+  });
+}
+
+/* ------------------------------------------------------------- playground */
+
+function playgroundPage() {
+  const frames = ['toggle-switch', 'check-draw', 'text-reveal', 'shimmer-text']
+    .map(
+      (slug) => `<div class="pg-tile">
+      <span class="pg-tile__label">${slug}</span>
+      <iframe src="../demos/${slug}.html?theme=dark" data-demo="${slug}" title="${slug} 预览"></iframe>
+    </div>`,
+    )
+    .join('');
+
+  const content = `<main class="wrap pg">
+  <header class="pg__head">
+    <p class="eyebrow">playground</p>
+    <h1 class="section-title">改令牌，看所有组件一起变</h1>
+    <p class="pg__lead">这里的滑块直接改写 <code>--v-dur-*</code>、<code>--v-ease-out</code> 与 <code>--v-stagger</code>，右侧预览通过 <code>postMessage</code> 实时接收覆盖值。这就是「令牌即契约」的意思。</p>
+  </header>
+
+  <div class="pg__layout">
+    <aside class="pg__controls" aria-label="令牌控制">
+      <div class="pg-field">
+        <label for="pg-dur">基准时长 <code>--v-dur-4</code> <output id="pg-dur-out">620ms</output></label>
+        <input id="pg-dur" type="range" min="150" max="1600" step="10" value="620" />
+      </div>
+      <div class="pg-field">
+        <label for="pg-stagger">错开间距 <code>--v-stagger</code> <output id="pg-stagger-out">70ms</output></label>
+        <input id="pg-stagger" type="range" min="0" max="200" step="5" value="70" />
+      </div>
+      <div class="pg-field">
+        <label for="pg-ease">缓动 <code>--v-ease-out</code></label>
+        <select id="pg-ease">
+          <option value="cubic-bezier(0.22, 1, 0.36, 1)">ease-out</option>
+          <option value="cubic-bezier(0.34, 1.56, 0.64, 1)">spring（回弹）</option>
+          <option value="cubic-bezier(0.65, 0, 0.35, 1)">in-out</option>
+          <option value="cubic-bezier(0.55, 0, 1, 0.45)">in</option>
+        </select>
+      </div>
+      <div class="pg-field">
+        <label for="pg-accent">强调色 <code>--v-accent</code></label>
+        <div class="pg-color">
+          <input id="pg-accent" type="color" value="#c8f751" />
+          <code id="pg-accent-out">#c8f751</code>
+        </div>
+      </div>
+      <div class="pg-field pg-field--row">
+        <button class="btn btn--primary btn--sm" type="button" id="pg-replay">重播全部</button>
+        <button class="btn btn--sm" type="button" id="pg-reset">重置令牌</button>
+      </div>
+    </aside>
+
+    <section class="pg__stage" aria-label="实时预览">
+      <div class="pg-grid">${frames}</div>
+      <p class="pg-note">预览之间互相独立；令牌只通过消息覆盖，不修改任何源文件。</p>
+    </section>
+  </div>
+</main>`;
+
+  return layout({
+    title: `Playground · ${SITE.name}`,
+    description: '实时改写 Vela 动效令牌，观察全部组件同步变化。',
+    root: '../',
+    content,
+    page: 'playground',
+  });
+}
+
+/* ---------------------------------------------------------------- llms.txt */
+
+function llmsTxt() {
+  const lines = [];
+  lines.push('# Vela UI');
+  lines.push('');
+  lines.push('> Framework-agnostic, token-driven motion UI kit. Components ship as plain CSS + a thin progressive-enhancement script + a React wrapper. Every duration, easing, distance, blur and scale comes from CSS custom properties in tokens.css.');
+  lines.push('');
+  lines.push(`Version: ${SITE.version} · License: MIT · Repo: ${SITE.repo}`);
+  lines.push('');
+  lines.push('## Install a component');
+  lines.push('');
+  lines.push('```bash');
+  lines.push(`npx ${SITE.cliPkg} add <name>        # writes vela/<name>/<name>.{css,jsx}`);
+  lines.push(`npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<name>.json`);
+  lines.push('```');
+  lines.push('');
+  lines.push('Always import tokens first: `@import "./vela-tokens.css";`');
+  lines.push('');
+  lines.push('## Components');
+  lines.push('');
+  for (const c of components) {
+    lines.push(`- **${c.slug}** (${c.meta.category} / ${CATEGORIES[c.meta.category].zh}) — ${c.meta.title}（${c.meta.titleZh}）: ${c.meta.descriptionEn || c.meta.description}`);
+    lines.push(`  - variants: ${(c.meta.variants || []).join(', ')} · css gzip ${kb(c.cssGzip)} · deps: ${(c.meta.deps || []).length ? c.meta.deps.join(', ') : 'none'}`);
+    lines.push(`  - registry: /r/${c.slug}.json · preview: /demos/${c.slug}.html`);
+  }
+  lines.push('');
+  lines.push('## Conventions');
+  lines.push('');
+  lines.push('- Class prefix: `v-` (e.g. `.v-toggle`, `.v-spot`).');
+  lines.push('- State and variants are expressed with data attributes: `data-variant`, `data-size`, `data-state`, `data-theme="light"`.');
+  lines.push('- Motion tokens: `--v-dur-1..4`, `--v-ease-out`, `--v-ease-spring`, `--v-ease-in-out`, `--v-ease-in`, `--v-dist-1..4`, `--v-blur-1..3`, `--v-scale-1..3`, `--v-stagger`.');
+  lines.push('- Reduced motion: tokens collapse all durations to 1ms under `prefers-reduced-motion: reduce`; each component also keeps an explicit guard.');
+  lines.push('- Do not hardcode durations or cubic-bezier values when editing a component; use tokens.');
+  lines.push('');
+  lines.push('## Pages');
+  lines.push('');
+  lines.push('- /index.html — catalog');
+  lines.push('- /playground.html — live token playground');
+  lines.push(`- /components/<name>.html — preview, CSS/HTML/React source, tokens used, a11y notes`);
+  lines.push('');
+  return lines.join('\n');
+}
+
+/* ------------------------------------------------------------------- write */
+
+writeFileSync(join(DOCS, 'index.html'), homePage());
+{
+  // components pages
+  components.forEach((c, i) => {
+    writeFileSync(join(OUT_C, `${c.slug}.html`), detailPage(c, components[i - 1], components[i + 1]));
+  });
+}
+writeFileSync(join(DOCS, 'playground.html'), playgroundPage());
+writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
+
+const totalCss = components.reduce((sum, c) => sum + c.cssGzip, 0);
+console.log(`[site] ${components.length} components · total CSS gzip ${kb(totalCss)}`);
+console.log(`[site] pages: index.html, ${components.length} detail pages, playground.html, llms.txt, r/*.json`);

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>text-reveal · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./text-reveal.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <h2 class="v-reveal" id="reveal">
+        <span class="v-reveal__unit"><span class="v-reveal__inner" style="--i: 0">好声音，不该被</span></span>
+        <span class="v-reveal__unit"><span class="v-reveal__inner" style="--i: 1"><em>界面</em> 打断。</span></span>
+        <span class="v-reveal__unit"><span class="v-reveal__inner" style="--i: 2">Vela 把动效收进令牌里。</span></span>
+      </h2>
+      <button class="demo-btn" type="button" id="replay">重播</button>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var reveal = document.getElementById('reveal');
+        function run() {
+          reveal.classList.remove('is-run');
+          void reveal.offsetWidth;
+          reveal.classList.add('is-run');
+        }
+        run();
+        document.getElementById('replay').addEventListener('click', run);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+/* Vela UI · spotlight-card
+   Dependencies: tokens only. Variants: default
+   JS writes --mx / --my (px, local to card); CSS renders the follow-light. */
+
+.v-spot {
+  position: relative;
+  width: min(360px, 86vw);
+  padding: var(--v-s-5);
+  border-radius: var(--v-r-3);
+  border: 1px solid var(--v-border);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font-family: inherit;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-out);
+}
+
+/* soft fill glow */
+.v-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--v-accent) 20%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity var(--v-dur-2) var(--v-ease-out);
+  pointer-events: none;
+}
+
+/* 1px border glow via mask compositing */
+.v-spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 0%),
+    var(--v-accent),
+    transparent 62%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--v-dur-2) var(--v-ease-out);
+  pointer-events: none;
+}
+
+.v-spot:hover::before,
+.v-spot:hover::after,
+.v-spot:focus-within::before,
+.v-spot:focus-within::after {
+  opacity: 1;
+}
+
+.v-spot__eyebrow {
+  margin: 0 0 var(--v-s-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.v-spot__title {
+  margin: 0 0 var(--v-s-2);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.v-spot__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--v-muted);
+}
+
+.v-spot__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--v-s-4);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--v-accent);
+  text-decoration: none;
+  border-radius: var(--v-r-1);
+}
+
+.v-spot__link:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+[data-theme='light'] .v-spot__link {
+  color: color-mix(in srgb, var(--v-accent) 55%, var(--v-text));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-spot,
+  .v-spot::before,
+  .v-spot::after {
+    transition-duration: 1ms;
+  }
+}

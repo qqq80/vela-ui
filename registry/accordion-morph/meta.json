@@ -1,0 +1,13 @@
+{
+  "name": "accordion-morph",
+  "title": "Accordion Morph",
+  "titleZh": "折叠手风琴",
+  "category": "overlay",
+  "order": 10,
+  "description": "使用 grid-template-rows 0fr → 1fr 做内容高度过渡，无需测量像素；箭头旋转带弹性回弹，正文延迟淡入。",
+  "descriptionEn": "Height-agnostic accordion using grid-template-rows 0fr → 1fr, with a spring chevron.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["accordion", "collapse", "grid"],
+  "a11y": "触发按钮带 aria-expanded 与 aria-controls，面板 role=\"region\" 并以 aria-labelledby 关联；键盘 Enter/Space 可展开收起。"
+}

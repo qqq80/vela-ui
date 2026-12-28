@@ -1,0 +1,110 @@
+/* Vela UI · accordion-morph
+   Dependencies: tokens only. Variants: default
+   JS toggles .is-open + aria-expanded; height animation is pure CSS (grid-template-rows). */
+
+.v-accordion {
+  width: min(460px, 86vw);
+  border-radius: var(--v-r-3);
+  border: 1px solid var(--v-border);
+  background: var(--v-surface);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.v-accordion__item + .v-accordion__item {
+  border-top: 1px solid var(--v-border);
+}
+
+.v-accordion__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v-s-4);
+  width: 100%;
+  padding: var(--v-s-4) var(--v-s-5);
+  border: 0;
+  background: none;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-accordion__trigger:hover {
+  background: color-mix(in srgb, var(--v-surface-2) 60%, transparent);
+}
+
+.v-accordion__trigger:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: -2px;
+}
+
+.v-accordion__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--v-muted);
+  transition:
+    transform var(--v-dur-3) var(--v-ease-spring),
+    color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-accordion__icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-accordion__item.is-open .v-accordion__icon {
+  transform: rotate(180deg);
+  color: var(--v-accent);
+}
+
+.v-accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-accordion__item.is-open .v-accordion__panel {
+  grid-template-rows: 1fr;
+}
+
+.v-accordion__inner {
+  overflow: hidden;
+}
+
+.v-accordion__content {
+  margin: 0;
+  padding: 0 var(--v-s-5) var(--v-s-5);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--v-muted);
+  opacity: 0;
+  transform: translateY(calc(var(--v-dist-1) * -1));
+  transition:
+    opacity var(--v-dur-3) var(--v-ease-out),
+    transform var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-accordion__item.is-open .v-accordion__content {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--v-stagger) * 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-accordion__trigger,
+  .v-accordion__icon,
+  .v-accordion__panel,
+  .v-accordion__content {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+}
