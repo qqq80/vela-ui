@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,11 +20,22 @@ const OUT_C = join(DOCS, 'components');
 
 const SITE = {
   name: 'Vela UI',
-  version: '0.3.0',
+  version: '0.3.1',
   tagline: 'Copy the source. Keep the tokens.',
   repo: 'https://github.com/qqq80/vela-ui',
   cliPkg: '@vela-ui/cli',
 };
+
+// Cache-busting: GH Pages serves assets with max-age=600 and no hashed filenames,
+// so a stale site.css/site.js can outlive a fresh index.html. Append a content hash.
+const assetVersions = new Map();
+function assetV(rel) {
+  if (!assetVersions.has(rel)) {
+    const file = join(DOCS, rel);
+    assetVersions.set(rel, existsSync(file) ? createHash('sha1').update(readFileSync(file)).digest('hex').slice(0, 8) : '0');
+  }
+  return assetVersions.get(rel);
+}
 
 const CATEGORIES = {
   micro: { zh: '微交互', en: 'Micro' },
@@ -236,8 +248,8 @@ function layout({ title, description, root, content, page = 'doc', scripts = '' 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="dark light">
-<link rel="stylesheet" href="${root}assets/vela-tokens.css">
-<link rel="stylesheet" href="${root}assets/site.css">
+<link rel="stylesheet" href="${root}assets/vela-tokens.css?v=${assetV('assets/vela-tokens.css')}">
+<link rel="stylesheet" href="${root}assets/site.css?v=${assetV('assets/site.css')}">
 </head>
 <body class="site site--${page}">
 <header class="site-header">
@@ -296,7 +308,7 @@ ${content}
 </div>
 
 <script>window.VELA_ROOT=${JSON.stringify(root)};window.VELA_INDEX=${indexJson};</script>
-<script src="${root}assets/site.js"></script>
+<script src="${root}assets/site.js?v=${assetV('assets/site.js')}"></script>
 ${scripts}
 </body>
 </html>
