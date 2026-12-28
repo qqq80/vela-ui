@@ -1,6 +1,6 @@
 ---
 name: vela-ui
-description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties.
+description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 27 components across micro-interactions, text effects, overlays (tooltip / dropdown / drawer) and cards.
 ---
 
 # Vela UI skill
@@ -23,12 +23,12 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 - Variants are attributes: `data-variant`, `data-size`, `data-state`; theme is `data-theme="light"` on `<html>`; the motion kill-switch is `data-motion="reduce"`.
 - JS may set state/coordinates (`--mx`, `--my`, `--rx`, `--ry`, `--d`, `--x`, `--w`), but animation curves stay in CSS.
 
-## Catalog (13)
+## Catalog (27)
 
-micro: toggle-switch · check-draw · input-feedback · tabs-slide
-text: text-reveal · shimmer-text · digit-roll
-overlay: modal-scale · toast-stack · accordion-morph
-surface: aurora-bg · spotlight-card · tilt-card
+micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button
+text: text-reveal · shimmer-text · digit-roll · typewriter · text-scramble · word-rotate · marquee
+overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-menu · drawer-sheet
+surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card
 
 ## Typical React usage
 
@@ -55,6 +55,6 @@ import ToggleSwitch from './vela/toggle-switch/toggle-switch.vue';
 <ToggleSwitch label="无损解码" defaultChecked />
 ```
 
-Requires Vue 3.3+ or Svelte 5 (runes). Callback props in Svelte: `onchange`, `onclick`, `onclose`, `onsubmit`.
+Requires Vue 3.3+ or Svelte 5 (runes). Callback props in Svelte: `onchange`, `onclick`, `onclose`, `onsubmit`, `onselect`, `oncopied`, `ondone`, `onconfirm`.
 
 Full docs per component: `https://qqq80.github.io/vela-ui/components/<name>.html` · machine index: `https://qqq80.github.io/vela-ui/llms.txt`.

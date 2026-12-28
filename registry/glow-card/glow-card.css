@@ -1,0 +1,84 @@
+/* Vela UI · glow-card
+   Dependencies: tokens only. Variants: default */
+
+.v-glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: min(340px, 100%);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+/* 1px ring lit by a radial gradient that follows --mx / --my; masked to the border box only. */
+.v-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), var(--v-accent), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* inner wash with the same light source */
+.v-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--v-accent) 24%, transparent), transparent 70%);
+  pointer-events: none;
+  transition: opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-glow:hover {
+  box-shadow: var(--v-shadow-2);
+}
+
+.v-glow__inner {
+  position: relative;
+  z-index: 1;
+  padding: var(--v-s-6);
+}
+
+.v-glow__eyebrow {
+  margin: 0 0 var(--v-s-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.v-glow__title {
+  margin: 0 0 var(--v-s-2);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--v-text);
+}
+
+.v-glow__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--v-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-glow,
+  .v-glow::after {
+    transition-duration: 1ms;
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>glow-card · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./glow-card.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <article class="v-glow" id="glow-demo">
+        <div class="v-glow__inner">
+          <p class="v-glow__eyebrow">surface · glow</p>
+          <h3 class="v-glow__title">边界流光</h3>
+          <p class="v-glow__text">指针扫过时，1px 边框被一条光带点亮，卡片内部同步透出同色柔光。光斑坐标写进 --mx / --my，渐变与遮罩全部留在 CSS 里。</p>
+        </div>
+      </article>
+      <p class="demo-note">移动指针 · 光带沿边框游走</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var card = document.getElementById('glow-demo');
+        card.addEventListener('pointermove', function (event) {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var box = card.getBoundingClientRect();
+          card.style.setProperty('--mx', event.clientX - box.left + 'px');
+          card.style.setProperty('--my', event.clientY - box.top + 'px');
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.setProperty('--mx', '50%');
+          card.style.setProperty('--my', '0%');
+        });
+      })();
+    </script>
+  </body>
+</html>

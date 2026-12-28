@@ -1,0 +1,67 @@
+/* Vela UI · magnetic-button
+   Dependencies: tokens only. Variants: solid | ghost */
+
+.v-magnet {
+  display: inline-block;
+  padding: var(--v-s-3);
+  margin: calc(var(--v-s-3) * -1);
+}
+
+.v-magnet__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v-s-2);
+  padding: 13px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition:
+    box-shadow var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+/* While the pointer is inside, the offset tracks it without lag; once it leaves,
+   the :not(.is-active) rule re-enables a spring on transform so the button snaps back. */
+.v-magnet:not(.is-active) .v-magnet__btn {
+  transition:
+    transform var(--v-dur-4) var(--v-ease-spring),
+    box-shadow var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-magnet:hover .v-magnet__btn {
+  box-shadow: var(--v-shadow-2);
+}
+
+.v-magnet__btn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.v-magnet__btn[data-variant='ghost'] {
+  background: var(--v-surface);
+  color: var(--v-text);
+  border-color: var(--v-border-strong);
+}
+
+.v-magnet__btn[data-variant='ghost']:hover {
+  border-color: var(--v-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-magnet__btn {
+    transform: none;
+    transition-duration: 1ms;
+  }
+}

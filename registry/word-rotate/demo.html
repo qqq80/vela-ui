@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>word-rotate · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./word-rotate.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <p class="demo-lead">
+        为
+        <span class="v-rotate" style="--v-rotate-n: 3" role="text" aria-label="发布、迭代、交付">
+          <span class="v-rotate__list" aria-hidden="true">
+            <span class="v-rotate__word">发布</span>
+            <span class="v-rotate__word">迭代</span>
+            <span class="v-rotate__word">交付</span>
+            <span class="v-rotate__word">发布</span>
+          </span>
+        </span>
+        而设计的动效库
+      </p>
+      <p class="demo-note">steps() 逐格上移 · 首词在尾部复制，循环无跳变</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

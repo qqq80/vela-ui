@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>copy-button · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./copy-button.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <button class="v-copy" type="button" data-value="npx @vela-ui/cli add copy-button" data-copied="false">
+          <span class="v-copy__icon" aria-hidden="true">
+            <svg class="v-copy__copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" /></svg>
+            <svg class="v-copy__check" viewBox="0 0 16 16"><path d="M3 8.6 6.4 12 13 4.6" /></svg>
+          </span>
+          <span class="v-copy__label">复制</span>
+          <span class="v-copy__live" role="status" aria-live="polite"></span>
+        </button>
+        <button class="v-copy" type="button" data-variant="ghost" data-value="vela-tokens.css" data-copied="false">
+          <span class="v-copy__icon" aria-hidden="true">
+            <svg class="v-copy__copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" /></svg>
+            <svg class="v-copy__check" viewBox="0 0 16 16"><path d="M3 8.6 6.4 12 13 4.6" /></svg>
+          </span>
+          <span class="v-copy__label">复制</span>
+          <span class="v-copy__live" role="status" aria-live="polite"></span>
+        </button>
+      </div>
+      <p class="demo-note">点击复制 · 对勾描边后 1.8 秒自动回落</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.v-copy').forEach(function (btn) {
+          var label = btn.querySelector('.v-copy__label');
+          var live = btn.querySelector('.v-copy__live');
+          var timer;
+          btn.addEventListener('click', function () {
+            var text = btn.dataset.value || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).catch(function () {});
+            }
+            btn.dataset.copied = 'true';
+            label.textContent = '已复制';
+            live.textContent = '已复制 ' + text;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              btn.dataset.copied = 'false';
+              label.textContent = '复制';
+              live.textContent = '';
+            }, 1800);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

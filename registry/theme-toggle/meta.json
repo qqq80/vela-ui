@@ -1,0 +1,14 @@
+{
+  "name": "theme-toggle",
+  "title": "Theme Toggle",
+  "titleZh": "明暗切换",
+  "category": "micro",
+  "order": 14,
+  "description": "太阳 / 月亮双态的明暗主题开关。滑块位移与日月图标旋转共用弹性曲线，适合放在导航栏右上角做主题切换。",
+  "descriptionEn": "A sun-and-moon switch that flips between light and dark themes.",
+  "variants": ["default", "sm"],
+  "deps": [],
+  "tags": ["theme", "switch", "state"],
+  "a11y": "基于原生 checkbox 并声明 role=\"switch\"，Space 可切换；带 aria-label 说明用途；focus-visible 描边落在轨道上；日月图标 aria-hidden，仅作装饰。",
+  "frameworks": ["react", "vue", "svelte"]
+}

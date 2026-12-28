@@ -1,0 +1,94 @@
+/* Vela UI · ripple-button
+   Dependencies: tokens only. Variants: solid | ghost */
+
+.v-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v-s-2);
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--v-dur-1) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-ripple:hover {
+  transform: translateY(calc(var(--v-dist-1) * -0.5));
+}
+
+.v-ripple:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-ripple:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.v-ripple[data-variant='ghost'] {
+  background: var(--v-surface);
+  color: var(--v-text);
+  border-color: var(--v-border-strong);
+}
+
+.v-ripple[data-variant='ghost']:hover {
+  border-color: var(--v-muted);
+}
+
+.v-ripple:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* The wave is a square anchored at the click point; 220% guarantees it covers the far corner. */
+.v-ripple__wave {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: var(--v-r-full);
+  background: currentColor;
+  pointer-events: none;
+  z-index: -1;
+  transform: translate(-50%, -50%) scale(0);
+  animation: v-ripple-spread calc(var(--v-dur-4) + var(--v-dur-2)) var(--v-ease-out) forwards;
+}
+
+@keyframes v-ripple-spread {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-ripple {
+    transition-duration: 1ms;
+  }
+
+  .v-ripple__wave {
+    display: none;
+  }
+}

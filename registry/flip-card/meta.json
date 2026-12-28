@@ -1,0 +1,14 @@
+{
+  "name": "flip-card",
+  "title": "Flip Card",
+  "titleZh": "翻转卡片",
+  "category": "surface",
+  "order": 27,
+  "description": "悬停或键盘聚焦时绕 Y 轴翻面的双面卡片。正面标题、背面补充说明，data-flipped 可强制停在背面，适合特性卡与双面信息。",
+  "descriptionEn": "A two-sided card that flips around the Y axis on hover or keyboard focus.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["surface", "card", "flip"],
+  "a11y": "卡片本身 tabindex=\"0\"，聚焦即可翻面并显示 focus-visible 描边，不依赖鼠标；正反两面都在 DOM 中，读屏可依次读到；reduced-motion 下取消过渡、瞬时切换。",
+  "frameworks": ["react", "vue", "svelte"]
+}

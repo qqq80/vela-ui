@@ -1,0 +1,14 @@
+{
+  "name": "border-beam",
+  "title": "Border Beam",
+  "titleZh": "环绕光束",
+  "category": "surface",
+  "order": 26,
+  "description": "一条光束沿 1px 边框循环环绕的卡片。用 @property 注册角度变量驱动 conic-gradient 旋转，只有边框一圈能看到光，内容区保持干净。",
+  "descriptionEn": "A card with a light beam orbiting its 1px border, driven by a registered conic-gradient angle.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["surface", "card", "border"],
+  "a11y": "光束是伪元素装饰，不拦截指针、不参与朗读顺序；语义为 article + h3；reduced-motion 下停止旋转，保留静态边框与高光。",
+  "frameworks": ["react", "vue", "svelte"]
+}

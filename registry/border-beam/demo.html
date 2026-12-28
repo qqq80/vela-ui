@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>border-beam · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./border-beam.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <article class="v-beam">
+        <div class="v-beam__inner">
+          <p class="v-beam__eyebrow">surface · beam</p>
+          <h3 class="v-beam__title">环绕光束</h3>
+          <p class="v-beam__text">一条光束沿 1px 边框循环环绕。角度由 @property 注册的 --v-beam-angle 驱动，conic-gradient 在遮罩后面旋转，内容区保持干净。</p>
+        </div>
+      </article>
+      <p class="demo-note">光束顺时针环绕 · 周期 = --v-dur-4 × 6</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

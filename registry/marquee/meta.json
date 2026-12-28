@@ -1,0 +1,14 @@
+{
+  "name": "marquee",
+  "title": "Marquee",
+  "titleZh": "无限跑马灯",
+  "category": "text",
+  "order": 21,
+  "description": "首尾相接、无缝循环的横向跑马灯。内容复制两份并把轨道平移 50% 实现无缝，悬停暂停，边缘用渐隐遮罩收口。",
+  "descriptionEn": "A seamless horizontal ticker that duplicates its content, pauses on hover and fades at the edges.",
+  "variants": ["default", "reverse"],
+  "deps": [],
+  "tags": ["text", "ticker", "loop"],
+  "a11y": "重复的那一份 aria-hidden，读屏只读一遍文案；悬停暂停便于阅读；reduced-motion 下停用动画、隐藏副本并恢复横向滚动，内容仍然可读可滚动。",
+  "frameworks": ["react", "vue", "svelte"]
+}

@@ -60,6 +60,16 @@ body.demo::before {
   color: var(--v-muted);
 }
 
+.demo-lead {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+  color: var(--v-text);
+  text-align: center;
+}
+
 .demo-btn {
   appearance: none;
   border: 1px solid var(--v-border);

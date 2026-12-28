@@ -1,0 +1,86 @@
+/* Vela UI · flip-card
+   Dependencies: tokens only. Variants: default */
+
+.v-flip {
+  width: 300px;
+  max-width: 100%;
+  border-radius: var(--v-r-3);
+  perspective: 900px;
+}
+
+.v-flip:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: var(--v-s-1);
+}
+
+.v-flip__inner {
+  position: relative;
+  height: 190px;
+  transform-style: preserve-3d;
+  transition: transform calc(var(--v-dur-3) + var(--v-dur-4)) var(--v-ease-out);
+}
+
+.v-flip:hover .v-flip__inner,
+.v-flip:focus .v-flip__inner,
+.v-flip[data-flipped='true'] .v-flip__inner {
+  transform: rotateY(180deg);
+}
+
+.v-flip__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--v-s-2);
+  padding: var(--v-s-6);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.v-flip__face--back {
+  transform: rotateY(180deg);
+  border-color: transparent;
+  background: var(--v-text);
+  color: var(--v-bg);
+}
+
+.v-flip__eyebrow {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.v-flip__face--back .v-flip__eyebrow {
+  color: color-mix(in srgb, var(--v-bg) 72%, transparent);
+}
+
+.v-flip__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.v-flip__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--v-muted);
+}
+
+.v-flip__face--back .v-flip__text {
+  color: color-mix(in srgb, var(--v-bg) 78%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-flip__inner {
+    transition: none;
+  }
+}

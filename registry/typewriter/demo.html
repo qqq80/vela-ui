@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>typewriter · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./typewriter.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <p class="v-type" role="text" aria-label="把动效写成令牌，再复制走。" data-text="把动效写成令牌，再复制走。" data-speed="60" data-done="false">
+        <span class="v-type__text" aria-hidden="true"></span>
+        <span class="v-type__caret" aria-hidden="true"></span>
+      </p>
+      <p class="demo-note">挂载后逐字敲出 · 光标按令牌节奏闪烁</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.querySelector('.v-type');
+        var out = root.querySelector('.v-type__text');
+        var text = root.dataset.text || '';
+        var speed = Number(root.dataset.speed || 60);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          out.textContent = text;
+          root.dataset.done = 'true';
+          return;
+        }
+        var i = 0;
+        var timer = setInterval(function () {
+          i += 1;
+          out.textContent = text.slice(0, i);
+          if (i >= text.length) {
+            clearInterval(timer);
+            root.dataset.done = 'true';
+          }
+        }, speed);
+      })();
+    </script>
+  </body>
+</html>

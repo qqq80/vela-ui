@@ -78,9 +78,9 @@ async function runFramework(framework) {
   await page.goto(`http://127.0.0.1:${port}/${framework}.html`, { waitUntil: 'load' });
   const tag = (name) => `${framework} · ${name}`;
 
-  await expect(tag('mounts all 13 components'), async () => {
+  await expect(tag('mounts all 27 components'), async () => {
     const count = await page.locator('main > section').count();
-    await assert(count === 13, `expected 13 sections, got ${count}`);
+    await assert(count === 27, `expected 27 sections, got ${count}`);
   });
 
   await expect(tag('toggle-switch toggles'), async () => {
@@ -190,6 +190,96 @@ async function runFramework(framework) {
   await expect(tag('shimmer + aurora render'), async () => {
     await assert((await page.locator('[data-test="shimmer"] .v-shimmer').count()) === 1, 'shimmer missing');
     await assert((await page.locator('[data-test="aurora"] .v-aurora__blob').count()) === 3, 'aurora blobs missing');
+  });
+
+
+  await expect(tag('theme-toggle toggles'), async () => {
+    const input = page.locator('[data-test="theme"] input[role="switch"]');
+    await page.locator('[data-test="theme"] .v-theme__track').click();
+    await assert(await input.isChecked(), 'theme switch did not become checked');
+  });
+
+  await expect(tag('ripple-button spawns a wave'), async () => {
+    await page.locator('[data-test="ripple"] .v-ripple').click();
+    await assert((await page.locator('[data-test="ripple"] .v-ripple__wave').count()) === 1, 'ripple wave missing');
+  });
+
+  await expect(tag('magnetic-button tracks pointer'), async () => {
+    const button = page.locator('[data-test="magnet"] .v-magnet__btn');
+    await button.scrollIntoViewIfNeeded();
+    const box = await button.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+    const mx = await button.evaluate((el) => el.style.getPropertyValue('--mx'));
+    await assert(mx && mx !== '0px', `--mx not set (got "${mx}")`);
+    await page.mouse.move(5, 5);
+  });
+
+  await expect(tag('copy-button flips to copied'), async () => {
+    const button = page.locator('[data-test="copy"] .v-copy');
+    await button.click();
+    await assert((await button.getAttribute('data-copied')) === 'true', 'data-copied not set');
+    await assert((await button.locator('.v-copy__label').textContent()) === '已复制', 'label did not swap');
+  });
+
+  await expect(tag('typewriter completes + scramble decodes'), async () => {
+    await page.waitForFunction(() => document.querySelector('[data-test="type"] .v-type')?.dataset.done === 'true', null, { timeout: 2000 });
+    const typed = await page.locator('[data-test="type"] .v-type__text').textContent();
+    await assert(typed === '令牌', `typed text is "${typed}"`);
+    await page.locator('[data-test="scramble"] .v-scramble').focus();
+    await page.waitForTimeout(800);
+    const decoded = await page.locator('[data-test="scramble"] .v-scramble__inner').textContent();
+    await assert(decoded === '解码', `scramble ended at "${decoded}"`);
+  });
+
+  await expect(tag('word-rotate + marquee duplicate content'), async () => {
+    await assert((await page.locator('[data-test="rotate"] .v-rotate__word').count()) === 3, 'rotate should render words + clone');
+    await assert((await page.locator('[data-test="marquee"] .v-marquee__item').count()) === 4, 'marquee should render items twice');
+  });
+
+  await expect(tag('tooltip shows on focus'), async () => {
+    await page.locator('[data-test="tip"] .v-tip__trigger').focus();
+    await page.waitForTimeout(450);
+    const opacity = await page.locator('[data-test="tip"] .v-tip__panel').evaluate((el) => getComputedStyle(el).opacity);
+    await assert(opacity === '1', `tooltip opacity is ${opacity}`);
+  });
+
+  await expect(tag('dropdown-menu opens, arrows + Escape'), async () => {
+    const trigger = page.locator('[data-test="menu"] .v-menu__trigger');
+    await trigger.click();
+    await assert((await trigger.getAttribute('aria-expanded')) === 'true', 'menu did not open');
+    await page.keyboard.press('ArrowDown');
+    const focusedText = await page.evaluate(() => document.activeElement?.textContent || '');
+    await assert(focusedText.includes('重命名'), `ArrowDown focused "${focusedText}"`);
+    await page.keyboard.press('Escape');
+    await assert((await trigger.getAttribute('aria-expanded')) === 'false', 'Escape did not close menu');
+    await assert(await trigger.evaluate((el) => el === document.activeElement), 'focus did not return to trigger');
+  });
+
+  await expect(tag('drawer-sheet opens + Escape'), async () => {
+    await page.locator('[data-test="drawer"] [data-open]').click();
+    const drawer = page.locator('.v-drawer.is-open');
+    await drawer.waitFor({ state: 'visible', timeout: 2000 });
+    await assert((await drawer.locator('[role="dialog"]').count()) === 1, 'dialog role missing');
+    await page.keyboard.press('Escape');
+    await page.locator('.v-drawer').waitFor({ state: 'detached', timeout: 2000 });
+  });
+
+  await expect(tag('glow-card tracks pointer'), async () => {
+    const card = page.locator('[data-test="glow"] .v-glow');
+    await card.scrollIntoViewIfNeeded();
+    const box = await card.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const mx = await card.evaluate((el) => el.style.getPropertyValue('--mx'));
+    await assert(mx && mx !== '0px', `--mx not set (got "${mx}")`);
+    await page.mouse.move(5, 5);
+  });
+
+  await expect(tag('border-beam + flip-card render'), async () => {
+    await assert((await page.locator('[data-test="beam"] .v-beam').count()) === 1, 'beam card missing');
+    await page.locator('[data-test="flip"] .v-flip').focus();
+    await page.waitForTimeout(500);
+    const transform = await page.locator('[data-test="flip"] .v-flip__inner').evaluate((el) => getComputedStyle(el).transform);
+    await assert(transform.includes('matrix3d'), `flip did not rotate (got "${transform}")`);
   });
 
   await expect(tag('no runtime console errors'), async () => {

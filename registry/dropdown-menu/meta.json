@@ -1,0 +1,14 @@
+{
+  "name": "dropdown-menu",
+  "title": "Dropdown Menu",
+  "titleZh": "下拉菜单",
+  "category": "overlay",
+  "order": 23,
+  "description": "带方向键导航与 Esc 关闭的下拉菜单。展开时面板从左上角弹性缩放，支持快捷键提示与危险项配色，适合行内操作与更多菜单。",
+  "descriptionEn": "An accessible dropdown menu with arrow-key navigation, Escape to close and a spring-scaled panel.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["overlay", "menu", "keyboard"],
+  "a11y": "触发器带 aria-haspopup / aria-expanded / aria-controls，菜单 role=\"menu\"、项 role=\"menuitem\"；↑↓ / Home / End 移动焦点，Esc 关闭并把焦点还给触发器，点击外部关闭，选中后焦点回归。",
+  "frameworks": ["react", "vue", "svelte"]
+}

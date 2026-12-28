@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dropdown-menu · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./dropdown-menu.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-menu is-open" id="menu-demo" style="margin-bottom: 180px">
+        <button class="v-menu__trigger" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="menu-demo-list">
+          更多操作
+          <svg class="v-menu__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+        <div class="v-menu__list" role="menu" id="menu-demo-list" aria-label="更多操作">
+          <button class="v-menu__item" type="button" role="menuitem"><span>重命名</span><span class="v-menu__hint">F2</span></button>
+          <button class="v-menu__item" type="button" role="menuitem"><span>复制链接</span><span class="v-menu__hint">⌘C</span></button>
+          <button class="v-menu__item" type="button" role="menuitem"><span>移至收藏</span><span class="v-menu__hint">S</span></button>
+          <button class="v-menu__item v-menu__item--danger" type="button" role="menuitem"><span>删除</span><span class="v-menu__hint">⌫</span></button>
+        </div>
+      </div>
+      <p class="demo-note">点击展开 · ↑↓ 移动 · Esc 关闭并归还焦点</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('menu-demo');
+        var trigger = root.querySelector('.v-menu__trigger');
+        var items = Array.prototype.slice.call(root.querySelectorAll('.v-menu__item'));
+        var open = true;
+
+        function setOpen(next) {
+          open = next;
+          root.classList.toggle('is-open', open);
+          trigger.setAttribute('aria-expanded', String(open));
+        }
+
+        function move(dir) {
+          var index = items.indexOf(document.activeElement);
+          var next = dir === 'first' ? 0 : dir === 'last' ? items.length - 1 : (index + dir + items.length) % items.length;
+          items[next].focus();
+        }
+
+        trigger.addEventListener('click', function () {
+          setOpen(!open);
+        });
+
+        root.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            setOpen(false);
+            trigger.focus();
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (open) move(1);
+            else setOpen(true);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            move(-1);
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            move('first');
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            move('last');
+          }
+        });
+
+        items.forEach(function (item) {
+          item.addEventListener('click', function () {
+            setOpen(false);
+            trigger.focus();
+          });
+        });
+
+        document.addEventListener('pointerdown', function (event) {
+          if (open && !root.contains(event.target)) setOpen(false);
+        });
+      })();
+    </script>
+  </body>
+</html>

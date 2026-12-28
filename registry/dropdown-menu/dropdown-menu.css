@@ -1,0 +1,138 @@
+/* Vela UI · dropdown-menu
+   Dependencies: tokens only. Variants: default */
+
+.v-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.v-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  padding: 9px 14px;
+  border: 1px solid var(--v-border-strong);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-menu__trigger:hover {
+  border-color: var(--v-muted);
+}
+
+.v-menu__trigger:focus-visible,
+.v-menu__item:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-menu__chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--v-dur-2) var(--v-ease-spring);
+}
+
+.v-menu.is-open .v-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.v-menu__list {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--v-s-2));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 196px;
+  padding: var(--v-s-2);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+  transform-origin: top left;
+  opacity: 0;
+  scale: 0.96;
+  translate: 0 -4px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    scale var(--v-dur-2) var(--v-ease-spring),
+    translate var(--v-dur-2) var(--v-ease-out),
+    visibility calc(var(--v-dur-1) * 0) linear var(--v-dur-2);
+}
+
+.v-menu.is-open .v-menu__list {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    scale var(--v-dur-2) var(--v-ease-spring),
+    translate var(--v-dur-2) var(--v-ease-out),
+    visibility calc(var(--v-dur-1) * 0) linear calc(var(--v-dur-1) * 0);
+}
+
+.v-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v-s-5);
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--v-r-1);
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--v-dur-1) var(--v-ease-out),
+    color var(--v-dur-1) var(--v-ease-out);
+}
+
+.v-menu__item:hover {
+  background: var(--v-surface-2);
+}
+
+.v-menu__item--danger {
+  color: var(--v-danger);
+}
+
+.v-menu__item--danger:hover {
+  background: color-mix(in srgb, var(--v-danger) 14%, transparent);
+}
+
+.v-menu__hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--v-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-menu__trigger,
+  .v-menu__chevron,
+  .v-menu__item,
+  .v-menu__list {
+    transition-duration: 1ms;
+  }
+}

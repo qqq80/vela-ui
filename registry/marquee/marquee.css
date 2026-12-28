@@ -1,0 +1,79 @@
+/* Vela UI · marquee
+   Dependencies: tokens only. Variants: default | reverse */
+
+.v-marquee {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  max-width: 100%;
+  padding: var(--v-s-2) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.v-marquee__track {
+  display: flex;
+  flex: none;
+  width: max-content;
+  will-change: transform;
+  animation: v-marquee calc(var(--v-dur-4) * 14) linear infinite;
+}
+
+.v-marquee[data-variant='reverse'] .v-marquee__track {
+  animation-direction: reverse;
+}
+
+.v-marquee:hover .v-marquee__track {
+  animation-play-state: paused;
+}
+
+.v-marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--v-s-3);
+  padding-right: var(--v-s-3);
+}
+
+.v-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--v-text);
+}
+
+.v-marquee__item::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+}
+
+@keyframes v-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-marquee {
+    overflow-x: auto;
+  }
+
+  .v-marquee__track {
+    animation: none;
+  }
+
+  .v-marquee__group[aria-hidden='true'] {
+    display: none;
+  }
+}

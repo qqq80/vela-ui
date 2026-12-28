@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tooltip · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./tooltip.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div style="display: grid; grid-template-columns: repeat(2, auto); gap: 72px 190px; justify-items: center">
+        <span class="v-tip is-open" data-side="top">
+          <button class="v-tip__trigger" type="button" aria-describedby="tip-top">上方</button>
+          <span class="v-tip__panel" role="tooltip" id="tip-top">浮在触发按钮上方</span>
+        </span>
+        <span class="v-tip is-open" data-side="bottom">
+          <button class="v-tip__trigger" type="button" aria-describedby="tip-bottom">下方</button>
+          <span class="v-tip__panel" role="tooltip" id="tip-bottom">浮在触发按钮下方</span>
+        </span>
+        <span class="v-tip is-open" data-side="left">
+          <button class="v-tip__trigger" type="button" aria-describedby="tip-left">左方</button>
+          <span class="v-tip__panel" role="tooltip" id="tip-left">浮在左侧</span>
+        </span>
+        <span class="v-tip is-open" data-side="right">
+          <button class="v-tip__trigger" type="button" aria-describedby="tip-right">右方</button>
+          <span class="v-tip__panel" role="tooltip" id="tip-right">浮在右侧</span>
+        </span>
+      </div>
+      <p class="demo-note">悬停或聚焦显示 · 120ms 悬停延迟 · 四向定位</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

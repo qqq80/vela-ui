@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ripple-button · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./ripple-button.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <button class="v-ripple" type="button">保存更改</button>
+        <button class="v-ripple" type="button" data-variant="ghost">取消</button>
+      </div>
+      <p class="demo-note">点击任意位置 · 水波从落点扩散</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        document.querySelectorAll('.v-ripple').forEach(function (btn) {
+          btn.addEventListener('click', function (event) {
+            if (reduce.matches) return;
+            var rect = btn.getBoundingClientRect();
+            var wave = document.createElement('span');
+            wave.className = 'v-ripple__wave';
+            wave.setAttribute('aria-hidden', 'true');
+            var x = event.detail === 0 ? rect.width / 2 : event.clientX - rect.left;
+            var y = event.detail === 0 ? rect.height / 2 : event.clientY - rect.top;
+            wave.style.setProperty('--x', x + 'px');
+            wave.style.setProperty('--y', y + 'px');
+            btn.appendChild(wave);
+            wave.addEventListener('animationend', function () {
+              wave.remove();
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+/* Vela UI · border-beam
+   Dependencies: tokens only. Variants: default */
+
+@property --v-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.v-beam {
+  position: relative;
+  overflow: hidden;
+  width: min(340px, 100%);
+  padding: 1px;
+  border-radius: var(--v-r-3);
+  background: var(--v-border);
+}
+
+/* A square sheet larger than the card, spinning a conic gradient; the inner panel hides the middle. */
+.v-beam::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 200%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    from var(--v-beam-angle),
+    transparent 0 58%,
+    var(--v-accent) 78%,
+    var(--v-accent-2) 86%,
+    transparent 96%
+  );
+  animation: v-beam-spin calc(var(--v-dur-4) * 6) linear infinite;
+  pointer-events: none;
+}
+
+.v-beam__inner {
+  position: relative;
+  z-index: 1;
+  padding: var(--v-s-6);
+  border-radius: calc(var(--v-r-3) - 1px);
+  background: var(--v-surface);
+}
+
+.v-beam__eyebrow {
+  margin: 0 0 var(--v-s-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.v-beam__title {
+  margin: 0 0 var(--v-s-2);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--v-text);
+}
+
+.v-beam__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--v-muted);
+}
+
+@keyframes v-beam-spin {
+  to {
+    --v-beam-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-beam::before {
+    animation: none;
+  }
+}

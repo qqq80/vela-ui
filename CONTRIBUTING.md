@@ -90,7 +90,7 @@ npm ci                                  # 只需一次：开发依赖（Vue/Svel
 npx playwright-core install chromium    # 只需一次：与 package-lock 锁定的 Chromium（基线就是它渲染的）
 npm run verify                          # build + 全部质量门禁
 npm run test:frameworks                 # Vite 构建 Vue/Svelte 测试页，Chromium 里真实点击
-npm run visual                          # 39 张截图与基线比对
+npm run visual                          # 全部截图与基线比对（当前 81 张）
 npm run visual:update                   # 视觉有意变更时更新基线（务必检查 diff 图）
 npm run dev                             # 打开本地文档站检查明/暗两套主题
 ```

@@ -1,0 +1,14 @@
+{
+  "name": "ripple-button",
+  "title": "Ripple Button",
+  "titleZh": "水波按钮",
+  "category": "micro",
+  "order": 15,
+  "description": "按压时从指针落点扩散一圈水波的按钮。波源坐标由 JS 写入 --x / --y，扩散与消散都交给 CSS，适合主提交与关键操作。",
+  "descriptionEn": "A button whose press ripples outward from the pointer, with coordinates fed into CSS variables.",
+  "variants": ["solid", "ghost"],
+  "deps": [],
+  "tags": ["button", "press", "feedback"],
+  "a11y": "原生 button，Enter / Space 均可触发；水波节点 aria-hidden 且 pointer-events: none，不抢焦点；focus-visible 使用外描边，与按压缩放互不遮挡；reduced-motion 下不扩散。",
+  "frameworks": ["react", "vue", "svelte"]
+}

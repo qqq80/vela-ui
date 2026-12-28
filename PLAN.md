@@ -43,16 +43,16 @@ vela-ui/
 └── .github/workflows/     CI：check + build
 ```
 
-## 4. 组件清单（v0.1，13 个 / 4 类）
+## 4. 组件清单（v0.3，27 个 / 4 类）
 
 | 类别 | 组件 | 说明 |
 |---|---|---|
-| micro 微交互 | `toggle-switch` `check-draw` `input-feedback` `tabs-slide` | 表单反馈与状态切换，日常使用频率最高 |
-| text 文本与数字 | `text-reveal` `shimmer-text` `digit-roll` | 标题入场、流光文字、数字滚动 |
-| overlay 浮层与折叠 | `modal-scale` `toast-stack` `accordion-morph` | 居中/底部浮层、堆叠通知、高度过渡 |
-| surface 背景与卡片 | `aurora-bg` `spotlight-card` `tilt-card` | 背景光晕、指针聚光卡片、3D 倾斜 |
+| micro 微交互 | v0.1：`toggle-switch` `check-draw` `input-feedback` `tabs-slide`<br>v0.3：`theme-toggle` `ripple-button` `magnetic-button` `copy-button` | 表单反馈与状态切换、主题切换、点击水波纹、磁吸按钮、复制反馈 |
+| text 文本与数字 | v0.1：`text-reveal` `shimmer-text` `digit-roll`<br>v0.3：`typewriter` `text-scramble` `word-rotate` `marquee` | 标题入场、流光文字、数字滚动、打字机、噪声解码、词组轮播、跑马灯 |
+| overlay 浮层与折叠 | v0.1：`modal-scale` `toast-stack` `accordion-morph`<br>v0.3：`tooltip` `dropdown-menu` `drawer-sheet` | 居中/底部浮层、堆叠通知、高度过渡、四向气泡、键盘菜单、侧边/底部抽屉 |
+| surface 背景与卡片 | v0.1：`aurora-bg` `spotlight-card` `tilt-card`<br>v0.3：`glow-card` `border-beam` `flip-card` | 背景光晕、指针聚光卡片、3D 倾斜、跟随光环、旋转光束边框、翻面卡片 |
 
-每个组件必交付四件套：`meta.json`（元数据 + 无障碍说明）、`<slug>.css`、`demo.html`（真实可交互）、`<slug>.jsx`（React 薄封装）。
+每个组件必交付五件套：`meta.json`（元数据 + 无障碍说明）、`<slug>.css`、`demo.html`（真实可交互）、`<slug>.jsx`（React 薄封装），以及 v0.2 起的 `<slug>.vue` / `<slug>.svelte` 封装。
 
 ## 5. 质量门禁（`scripts/check.mjs`，CI 与本地共用）
 
@@ -133,21 +133,29 @@ vela-ui/
 | 优先级 | 事项 | 状态 / 说明 |
 |---|---|---|
 | P0 | 上述 visual CI 对齐 | ✅ 已完成（`a6bfe64`，CI #6 全绿） |
+| P2 | 组件扩充 13 → 27（4 类各 +4 以内） | ✅ 已完成（v0.3，见 §12） |
 | P1 | npm 发布 `@vela-ui/cli` + 自定义域名 | 代码与 `npm pack` 已就绪，缺 npm token / DNS |
 | P1 | 端到端验证 `npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<slug>.json` | 协议兼容，尚未实跑 |
 | P2 | Pro 层：整页 blocks 与模板 | 见 README 路线图 |
-| P2 | 组件扩充 13 → 20+ | 优先补 overlay / surface 两类 |
 | P2 | 文档站迁 Astro（可选） | 解决静态站无 SSR/SEO；非必须 |
 | P2 | 跑通首个外部贡献流程 | 提案 → 审核 → 合并 → 上贡献者墙 |
 
-### 11.2 待办清单
+## 12. v0.3 增量：组件扩充 13 → 27
 
-| 优先级 | 事项 | 状态 / 说明 |
-|---|---|---|
-| P0 | 上述 visual CI 对齐 | 阻塞「CI 全绿」徽章与 PR 门禁 |
-| P1 | npm 发布 `@vela-ui/cli` + 自定义域名 | 代码与 `npm pack` 已就绪，缺 npm token / DNS |
-| P1 | 端到端验证 `npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<slug>.json` | 协议兼容，尚未实跑 |
-| P2 | Pro 层：整页 blocks 与模板 | 见 README 路线图 |
-| P2 | 组件扩充 13 → 20+ | 优先补 overlay / surface 两类 |
-| P2 | 文档站迁 Astro（可选） | 解决静态站无 SSR/SEO；非必须 |
-| P2 | 跑通首个外部贡献流程 | 提案 → 审核 → 合并 → 上贡献者墙 |
+- **新增 14 个组件**（micro / text / overlay / surface 各补 3–5 个），全部沿用同一套 token 与门禁：
+  - micro：`theme-toggle`、`ripple-button`、`magnetic-button`、`copy-button`
+  - text：`typewriter`、`text-scramble`、`word-rotate`、`marquee`
+  - overlay：`tooltip`、`dropdown-menu`、`drawer-sheet`
+  - surface：`glow-card`、`border-beam`、`flip-card`
+- **每件仍是五件套**：meta / CSS / demo / React / Vue / Svelte，CSS 单件 gzip ≤ 1165 B，总 CSS 21.0 KB（gzip），三种封装合计 45.4 KB（gzip），运行时依赖 0。
+- **跨框架冒烟扩到 52 项**：27 组件 × Vue/Svelte 双框架挂载 + 新组件真实交互（水波纹落点、`--mx` 跟随、复制态回落、打字机完成、噪声解码、菜单键盘导航与焦点归还、抽屉 Esc 卸载、翻面 `matrix3d` 等）。
+- **视觉基线 39 → 81 张**：仍为 Linux + Noto CJK + 固定 Chromium 生成，连跑两次 0 px。
+- **实现要点**：
+  - `border-beam` 用 `@property --v-beam-angle` 注册角度，`conic-gradient` 沿边框旋转（`--v-dur-4 × 6`）。
+  - `glow-card` 用 `::before` 的 1px 边框 + `mask-composite` 裁出光环，`::after` 做内发光，均由 `--mx/--my` 驱动。
+  - `marquee` 复制一份 `v-marquee__group` 平移 `-50%` 实现无缝，悬停暂停，`mask-image` 边缘渐隐。
+  - `dropdown-menu` 键盘逻辑挂在 trigger 与 list 上（避免非交互容器绑定事件的无障碍告警），`tabindex="-1"` 让 focus 可进菜单。
+  - `copy-button` 先同步置 `data-copied` 再异步写剪贴板，避免 headless / 无权限环境卡住反馈态。
+  - `flip-card` 用 `:focus` 而非 `:focus-visible`，鼠标点击同样翻面；`width: 300px; max-width: 100%` 防 flex 压缩。
+- **文档同步**：README 组件目录与统计、SKILL.md 组件清单、本文件 §4。」
+

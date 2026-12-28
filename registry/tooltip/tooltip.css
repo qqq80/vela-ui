@@ -1,0 +1,114 @@
+/* Vela UI · tooltip
+   Dependencies: tokens only. Variants (data-side): top | bottom | left | right */
+
+.v-tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.v-tip__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  padding: 8px 14px;
+  border: 1px solid var(--v-border-strong);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-tip__trigger:hover {
+  border-color: var(--v-text);
+}
+
+.v-tip__trigger:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-tip__panel {
+  position: absolute;
+  z-index: 5;
+  padding: 7px 10px;
+  border-radius: var(--v-r-1);
+  background: var(--v-text);
+  color: var(--v-bg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.94;
+  translate: calc(var(--cx, -50%) + var(--ox, 0px)) calc(var(--cy, 0%) + var(--oy, 0px));
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    scale var(--v-dur-2) var(--v-ease-spring),
+    translate var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-tip[data-side='top'] .v-tip__panel {
+  left: 50%;
+  bottom: calc(100% + var(--v-s-2));
+  --cx: -50%;
+  --cy: 0%;
+  --oy: 4px;
+}
+
+.v-tip[data-side='bottom'] .v-tip__panel {
+  left: 50%;
+  top: calc(100% + var(--v-s-2));
+  --cx: -50%;
+  --cy: 0%;
+  --oy: -4px;
+}
+
+.v-tip[data-side='left'] .v-tip__panel {
+  right: calc(100% + var(--v-s-2));
+  top: 50%;
+  --cx: 0%;
+  --cy: -50%;
+  --ox: 4px;
+}
+
+.v-tip[data-side='right'] .v-tip__panel {
+  left: calc(100% + var(--v-s-2));
+  top: 50%;
+  --cx: 0%;
+  --cy: -50%;
+  --ox: -4px;
+}
+
+/* show — declared after the per-side blocks so the resting offsets reset to 0 */
+.v-tip:hover .v-tip__panel,
+.v-tip:focus-within .v-tip__panel,
+.v-tip.is-open .v-tip__panel {
+  opacity: 1;
+  scale: 1;
+  --ox: 0px;
+  --oy: 0px;
+}
+
+.v-tip:hover .v-tip__panel,
+.v-tip:focus-within .v-tip__panel {
+  transition-delay: var(--v-dur-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-tip__trigger,
+  .v-tip__panel {
+    transition-duration: 1ms;
+    transition-delay: 0s;
+  }
+
+  .v-tip__panel {
+    scale: 1;
+  }
+}

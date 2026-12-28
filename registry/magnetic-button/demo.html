@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>magnetic-button · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./magnetic-button.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row" role="group" aria-label="磁吸按钮示例">
+        <span class="v-magnet" data-pull="12">
+          <button class="v-magnet__btn" type="button">开始使用</button>
+        </span>
+        <span class="v-magnet" data-pull="8">
+          <button class="v-magnet__btn" type="button" data-variant="ghost">阅读文档</button>
+        </span>
+      </div>
+      <p class="demo-note">移动指针 · 按钮被吸过去，离开后弹性归位</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        document.querySelectorAll('.v-magnet').forEach(function (root) {
+          var btn = root.querySelector('.v-magnet__btn');
+          var pull = Number(root.dataset.pull || 10);
+          root.addEventListener('pointermove', function (event) {
+            if (reduce.matches) return;
+            var box = root.getBoundingClientRect();
+            var dx = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
+            var dy = (event.clientY - (box.top + box.height / 2)) / (box.height / 2);
+            root.classList.add('is-active');
+            btn.style.setProperty('--mx', (dx * pull).toFixed(1) + 'px');
+            btn.style.setProperty('--my', (dy * pull).toFixed(1) + 'px');
+          });
+          root.addEventListener('pointerleave', function () {
+            root.classList.remove('is-active');
+            btn.style.setProperty('--mx', '0px');
+            btn.style.setProperty('--my', '0px');
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "glow-card",
+  "title": "Glow Card",
+  "titleZh": "流光卡片",
+  "category": "surface",
+  "order": 25,
+  "description": "指针扫过时，1px 边框被光带点亮、卡片内部透出同色柔光的卡片。光斑坐标由 --mx / --my 驱动，适合功能卡与定价卡。",
+  "descriptionEn": "A card whose 1px border and inner wash light up under the pointer, driven by two coordinates.",
+  "variants": ["default"],
+  "deps": [],
+  "tags": ["surface", "card", "pointer"],
+  "a11y": "纯装饰光效，不承载信息也不拦截事件（pointer-events: none）；语义为 article + h3；reduced-motion 下关闭位移过渡，光圈停在中点；无键盘依赖。",
+  "frameworks": ["react", "vue", "svelte"]
+}

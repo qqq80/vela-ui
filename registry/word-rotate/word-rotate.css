@@ -1,0 +1,44 @@
+/* Vela UI · word-rotate
+   Dependencies: tokens only. Variants: default | lg */
+
+.v-rotate {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1.35em;
+  vertical-align: bottom;
+  font-weight: 700;
+  color: var(--v-accent-2);
+}
+
+.v-rotate[data-size='lg'] {
+  font-size: 32px;
+}
+
+.v-rotate__list {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  animation: v-rotate calc(var(--v-dur-4) * 12) steps(var(--v-rotate-n, 3), end) infinite;
+}
+
+.v-rotate__word {
+  height: 1.35em;
+  line-height: 1.35em;
+  white-space: nowrap;
+}
+
+/* One word is duplicated at the tail, so N steps end on a clone of word 0: the loop is seamless. */
+@keyframes v-rotate {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-1.35em * var(--v-rotate-n, 3)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-rotate__list {
+    animation: none;
+  }
+}

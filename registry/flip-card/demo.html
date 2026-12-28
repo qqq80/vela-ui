@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>flip-card · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./flip-card.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row" style="gap: 32px">
+        <article class="v-flip" tabindex="0" aria-label="翻转卡片，聚焦或悬停查看背面">
+          <div class="v-flip__inner">
+            <div class="v-flip__face v-flip__face--front">
+              <p class="v-flip__eyebrow">surface · flip</p>
+              <h3 class="v-flip__title">悬停翻转</h3>
+              <p class="v-flip__text">指针移入或 Tab 聚焦时绕 Y 轴翻面。</p>
+            </div>
+            <div class="v-flip__face v-flip__face--back">
+              <p class="v-flip__eyebrow">背面</p>
+              <h3 class="v-flip__title">零依赖</h3>
+              <p class="v-flip__text">只有 CSS 与令牌，复制即用。</p>
+            </div>
+          </div>
+        </article>
+        <article class="v-flip" tabindex="0" data-flipped="true" aria-label="翻转卡片，已停在背面">
+          <div class="v-flip__inner">
+            <div class="v-flip__face v-flip__face--front">
+              <p class="v-flip__eyebrow">surface · flip</p>
+              <h3 class="v-flip__title">data-flipped</h3>
+              <p class="v-flip__text">强制展示背面。</p>
+            </div>
+            <div class="v-flip__face v-flip__face--back">
+              <p class="v-flip__eyebrow">背面</p>
+              <h3 class="v-flip__title">双面可读</h3>
+              <p class="v-flip__text">正反两面都在 DOM 中，读屏依次朗读。</p>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="demo-note">悬停或 Tab 聚焦翻面 · data-flipped 可锁定背面</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

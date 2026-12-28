@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>drawer-sheet · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./drawer-sheet.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage" style="padding-right: 380px">
+      <button class="demo-btn demo-btn--accent" type="button" id="drawer-open">打开筛选抽屉</button>
+      <p class="demo-note">Esc 或点击遮罩关闭 · 关闭后可再次打开</p>
+    </main>
+
+    <div class="v-drawer is-open" data-side="right" id="drawer-demo">
+      <div class="v-drawer__scrim" data-close></div>
+      <aside class="v-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="v-drawer__head">
+          <h2 class="v-drawer__title" id="drawer-title">筛选</h2>
+          <button class="v-drawer__close" type="button" aria-label="关闭抽屉" data-close>
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+          </button>
+        </header>
+        <div class="v-drawer__body">
+          <div class="v-drawer__row"><span>排序方式</span><span class="v-drawer__hint">最近更新</span></div>
+          <div class="v-drawer__row"><span>每页数量</span><span class="v-drawer__hint">20 条</span></div>
+          <div class="v-drawer__row"><span>文件类型</span><span class="v-drawer__hint">全部</span></div>
+          <div class="v-drawer__row"><span>时间范围</span><span class="v-drawer__hint">近 30 天</span></div>
+        </div>
+        <footer class="v-drawer__foot">
+          <button class="v-drawer__btn" type="button" data-close>重置</button>
+          <button class="v-drawer__btn v-drawer__btn--accent" type="button" data-close>应用筛选</button>
+        </footer>
+      </aside>
+    </div>
+
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('drawer-demo');
+        var trigger = document.getElementById('drawer-open');
+        function setOpen(next) {
+          root.classList.toggle('is-open', next);
+          if (next) root.querySelector('.v-drawer__close').focus();
+          else trigger.focus();
+        }
+        trigger.addEventListener('click', function () {
+          setOpen(true);
+        });
+        root.querySelectorAll('[data-close]').forEach(function (node) {
+          node.addEventListener('click', function () {
+            setOpen(false);
+          });
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && root.classList.contains('is-open')) setOpen(false);
+        });
+      })();
+    </script>
+  </body>
+</html>

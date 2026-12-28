@@ -5,7 +5,7 @@
 框架无关、令牌驱动、源码可拷的动效 UI 组件库。组件只有一份纯 CSS + 少量渐进增强脚本，外面套一层薄的 React / Vue 3 / Svelte 5 封装，也可以完全不用框架、直接写 HTML；所有时长、缓动、位移、模糊、缩放只从 `tokens.css` 取值。
 
 [![ci](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml)
-![components](https://img.shields.io/badge/components-13%20%2F%204%20categories-c8f751)
+![components](https://img.shields.io/badge/components-27%20%2F%204%20categories-c8f751)
 ![wrappers](https://img.shields.io/badge/wrappers-React%20%C2%B7%20Vue%203%20%C2%B7%20Svelte%205-c8f751)
 ![deps](https://img.shields.io/badge/runtime%20deps-0-c8f751)
 ![license](https://img.shields.io/badge/license-MIT-c8f751)
@@ -22,7 +22,7 @@
 | 动效风格 | 每个组件各写各的 `300ms ease` | **只认令牌**：`--v-dur-3`、`--v-ease-spring`… 改一处，全站跟着变 |
 | 框架绑定 | React only、Vue only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React / Vue 3 / Svelte 5 只是薄壳，同一套类名与行为 |
 | 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫 |
-| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；39 张视觉基线防回归 |
+| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；81 张视觉基线防回归 |
 
 ## 快速开始
 
@@ -84,7 +84,7 @@ const lossless = ref(true);
 </label>
 ```
 
-## 组件目录（13 个 / 4 类）
+## 组件目录（27 个 / 4 类）
 
 | 类别 | 组件 | 一句话 |
 |---|---|---|
@@ -92,15 +92,29 @@ const lossless = ref(true);
 | | `check-draw` | SVG 路径逐帧描出对勾，方框同时弹一下 |
 | | `input-feedback` | 校验失败立方贝塞尔抖动，成功转绿 + 对勾弹入 |
 | | `tabs-slide` | 胶囊指示条随选中标签滑动并改变宽度 |
+| | `theme-toggle` | 日/月图标旋转切换明暗，`role="switch"` 语义 |
+| | `ripple-button` | 从点击落点扩散水波纹，支持 solid / ghost |
+| | `magnetic-button` | 指针靠近时按钮被磁吸偏移，离开时弹性归位 |
+| | `copy-button` | 点击复制后描边转对勾、`aria-live` 播报，1.8s 回落 |
 | **text** 文本与数字 | `text-reveal` | 标题按行从遮罩下升起，stagger 令牌错开 |
 | | `shimmer-text` | 背景裁剪流光，不复制文本节点 |
 | | `digit-roll` | 每位数字一列滚轮，按位独立滚动 |
+| | `typewriter` | 逐字打出并保留光标，`aria-label` 给出完整文本 |
+| | `text-scramble` | 悬停 / 聚焦时噪声字符逐步解码为原文 |
+| | `word-rotate` | 多词垂直轮播，尾部克隆首词无缝循环 |
+| | `marquee` | 双份轨道无缝平移，悬停暂停，边缘渐变遮罩 |
 | **overlay** 浮层与折叠 | `modal-scale` | 关闭动画结束后才真正隐藏，避免闪断 |
 | | `toast-stack` | 旧通知缩小后退形成堆叠，进度条计时 |
 | | `accordion-morph` | `grid-template-rows: 0fr → 1fr`，不测量像素 |
+| | `tooltip` | 四向定位气泡，悬停 / 聚焦显示，箭头随向翻转 |
+| | `dropdown-menu` | `role="menu"` 菜单，↑↓ / Home / End / Esc / 外部点击 |
+| | `drawer-sheet` | 左 / 右 / 底抽屉，遮罩 + 面板过渡，Esc 与遮罩关闭 |
 | **surface** 背景与卡片 | `aurora-bg` | 三团模糊色斑不同周期漂移，纯 CSS |
 | | `spotlight-card` | 指针聚光同时点亮填充与 1px 描边（mask 合成） |
 | | `tilt-card` | 3D 倾斜，内容层 `translateZ` 浮起 + 高光跟随 |
+| | `glow-card` | 指针跟随的 1px 光环 + 内部柔光 |
+| | `border-beam` | `@property` 注册角度，锥形渐变光束沿边框旋转 |
+| | `flip-card` | 悬停 / 聚焦 / 受控 `data-flipped` 翻面，透视 900px |
 
 每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS / HTML / React / Vue / Svelte 五段源码、用到的令牌清单、无障碍说明、gzip 体积。
 
@@ -148,8 +162,8 @@ scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · ser
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
   frameworks/    Vue / Svelte 真实交互测试页（Vite 构建）
-  visual/        39 张视觉基线（13 组件 × light / dark / reduced-motion）
-apps/docs/       构建产物：index / 13 个组件页 / playground / r/*.json / llms.txt
+  visual/        81 张视觉基线（27 组件 × light / dark / reduced-motion）
+apps/docs/       构建产物：index / 27 个组件页 / playground / r/*.json / llms.txt
 .github/         CI（verify + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
@@ -168,15 +182,15 @@ apps/docs/       构建产物：index / 13 个组件页 / playground / r/*.json 
 7. **封装可用** — JSX 导出与 `className` 约定；Vue SFC 经 `@vue/compiler-sfc` 编译；Svelte 5 经 `svelte/compiler` 编译且 0 warning
 8. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
 
-当前 13 个组件 CSS 合计 **10.7 KB (gzip)**，三种封装合计 **22.8 KB (gzip)**，单件最大 1130 B，运行时依赖 **0**。
+当前 27 个组件 CSS 合计 **21.0 KB (gzip)**，三种封装合计 **45.4 KB (gzip)**，单件最大 1165 B，运行时依赖 **0**。
 
 ## 测试与验证
 
 | 命令 | 做什么 |
 |---|---|
 | `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 8 道门禁 |
-| `npm run test:frameworks` | Vite 构建 13 个组件的 Vue 3 与 Svelte 5 测试页，Chromium 里真实操作 30 项：开关、标签滑动与方向键、校验、弹窗 Esc、通知堆叠、倾斜复位…… |
-| `npm run visual` | 39 张截图（13 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
+| `npm run test:frameworks` | Vite 构建 27 个组件的 Vue 3 与 Svelte 5 测试页，Chromium 里真实操作 52 项：开关、标签滑动与方向键、校验、弹窗 Esc、通知堆叠、菜单键盘导航、抽屉 Esc、复制态、解码文字、翻面…… |
+| `npm run visual` | 81 张截图（27 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
 | `npm run visual:update` | 有意改视觉时更新基线；diff 图写入 `tests/visual/diffs/` |
 
 视觉基线对无限动画做「暂停在固定时刻」处理，连跑两次为 0 像素差异。
@@ -194,8 +208,9 @@ npm run dev             # http://127.0.0.1:4173/index.html
 
 ## 路线图
 
-- [x] Vue 3 / Svelte 5 薄封装（13 × 2，已通过真实浏览器交互测试）
-- [x] 视觉回归 CI 对齐（39 张基线：明 / 暗 / reduced-motion；Linux 基线 + 字体锁定 + 固定 Chromium，CI 全绿，见 [PLAN §11](./PLAN.md)）
+- [x] Vue 3 / Svelte 5 薄封装（27 × 2，已通过真实浏览器交互测试）
+- [x] 视觉回归 CI 对齐（81 张基线：明 / 暗 / reduced-motion；Linux 基线 + 字体锁定 + 固定 Chromium，CI 全绿，见 [PLAN §11](./PLAN.md)）
+- [x] 组件扩充 13 → 27（v0.3：micro / text / overlay / surface 各补齐，全部带 React / Vue / Svelte 封装与基线）
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）

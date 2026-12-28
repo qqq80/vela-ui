@@ -1,0 +1,14 @@
+{
+  "name": "word-rotate",
+  "title": "Word Rotate",
+  "titleZh": "词轮换",
+  "category": "text",
+  "order": 20,
+  "description": "在一句话里循环轮换关键词的动效。整列词用 steps() 逐格上移，首词在尾部复制一份让循环无跳变，适合标题里的「发布 / 迭代 / 交付」。",
+  "descriptionEn": "A rotating keyword slot inside a sentence, stepped with CSS steps() so the loop is seamless.",
+  "variants": ["default", "lg"],
+  "deps": [],
+  "tags": ["text", "rotate", "headline"],
+  "a11y": "整列词 aria-hidden，容器用 aria-label 读出全部候选词；轮换只依赖 CSS 动画，reduced-motion 下停格在第一词并保留完整高度，不会溢出。",
+  "frameworks": ["react", "vue", "svelte"]
+}

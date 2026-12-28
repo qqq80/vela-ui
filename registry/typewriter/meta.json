@@ -1,0 +1,14 @@
+{
+  "name": "typewriter",
+  "title": "Typewriter",
+  "titleZh": "打字机",
+  "category": "text",
+  "order": 18,
+  "description": "逐字敲出标题的打字机文本，结束后留下闪烁光标。JS 只按字符顺序推进一次，减弱动效下直接给出全文。",
+  "descriptionEn": "A headline that types itself character by character and leaves a blinking caret.",
+  "variants": ["default", "lg"],
+  "deps": [],
+  "tags": ["text", "headline", "caret"],
+  "a11y": "容器用 aria-label 提供完整文本，逐字写入的节点与光标设为 aria-hidden，读屏不会听到半截句子；减弱动效下跳过逐字过程、直接显示全文。",
+  "frameworks": ["react", "vue", "svelte"]
+}

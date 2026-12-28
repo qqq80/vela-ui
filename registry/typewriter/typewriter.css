@@ -1,0 +1,52 @@
+/* Vela UI · typewriter
+   Dependencies: tokens only. Variants: default | lg */
+
+.v-type {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--v-text);
+}
+
+.v-type[data-size='lg'] {
+  font-size: 32px;
+}
+
+.v-type__text {
+  white-space: pre-wrap;
+}
+
+.v-type__caret {
+  display: inline-block;
+  width: 3px;
+  height: 1.05em;
+  margin-left: var(--v-s-1);
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+  vertical-align: -0.14em;
+  animation: v-type-blink calc(var(--v-dur-4) + var(--v-dur-3)) steps(1, end) infinite;
+}
+
+.v-type[data-done='true'] .v-type__caret {
+  animation-delay: var(--v-dur-2);
+}
+
+@keyframes v-type-blink {
+  0%,
+  54% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-type__caret {
+    animation: none;
+  }
+}

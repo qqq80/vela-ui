@@ -1,0 +1,14 @@
+{
+  "name": "text-scramble",
+  "title": "Text Scramble",
+  "titleZh": "乱码解码",
+  "category": "text",
+  "order": 19,
+  "description": "悬停或聚焦时，文字从随机噪声逐字解码回原文。噪声字符用等宽数字排版避免抖动，适合作为副标题与链接的强调效果。",
+  "descriptionEn": "A label that decodes itself from random glyph noise on hover or focus.",
+  "variants": ["default", "sm"],
+  "deps": [],
+  "tags": ["text", "hover", "decode"],
+  "a11y": "完整原文写在 aria-label，噪声节点 aria-hidden，读屏始终读到稳定句子；支持键盘聚焦触发并显示 focus-visible 描边；reduced-motion 下直接跳过解码。",
+  "frameworks": ["react", "vue", "svelte"]
+}

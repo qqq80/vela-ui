@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>theme-toggle · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./theme-toggle.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <label class="v-theme">
+          <input type="checkbox" role="switch" aria-label="浅色外观" />
+          <span class="v-theme__track">
+            <span class="v-theme__knob">
+              <svg class="v-theme__icon v-theme__icon--sun" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.1" />
+                <path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M12.8 3.2l-1.2 1.2M4.4 11.6l-1.2 1.2" />
+              </svg>
+              <svg class="v-theme__icon v-theme__icon--moon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.8 5.8 0 1 0 6.8 6.8Z" />
+              </svg>
+            </span>
+          </span>
+          <span class="v-theme__label">浅色外观</span>
+        </label>
+        <label class="v-theme" data-size="sm">
+          <input type="checkbox" role="switch" aria-label="深色外观" checked />
+          <span class="v-theme__track">
+            <span class="v-theme__knob">
+              <svg class="v-theme__icon v-theme__icon--sun" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.1" />
+                <path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M12.8 3.2l-1.2 1.2M4.4 11.6l-1.2 1.2" />
+              </svg>
+              <svg class="v-theme__icon v-theme__icon--moon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.8 5.8 0 1 0 6.8 6.8Z" />
+              </svg>
+            </span>
+          </span>
+          <span class="v-theme__label">深色外观</span>
+        </label>
+      </div>
+      <p class="demo-note">空格切换 · 日月图标随滑块旋转归位</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

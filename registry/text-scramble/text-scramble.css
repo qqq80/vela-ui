@@ -1,0 +1,45 @@
+/* Vela UI · text-scramble
+   Dependencies: tokens only. Variants: default | sm */
+
+.v-scramble {
+  display: inline-block;
+  border-radius: var(--v-r-1);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--v-text);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  transition: color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-scramble[data-size='sm'] {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.v-scramble:hover {
+  color: var(--v-accent-2);
+}
+
+.v-scramble:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: var(--v-s-1);
+}
+
+.v-scramble__inner {
+  display: inline-block;
+  white-space: pre;
+}
+
+.v-scramble.is-scrambling {
+  color: var(--v-accent-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-scramble,
+  .v-scramble__inner {
+    transition-duration: 1ms;
+  }
+}

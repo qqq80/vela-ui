@@ -1,0 +1,131 @@
+/* Vela UI · theme-toggle
+   Dependencies: tokens only. Variants: default | sm */
+
+.v-theme {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-3);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.v-theme input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.v-theme__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 56px;
+  height: 32px;
+  padding: 3px;
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  border: 1.5px solid var(--v-border-strong);
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-theme__knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  box-shadow: var(--v-shadow-1);
+  transition:
+    transform var(--v-dur-2) var(--v-ease-spring),
+    background var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-theme__icon {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform var(--v-dur-3) var(--v-ease-spring),
+    opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-theme__icon--moon {
+  opacity: 0;
+  transform: rotate(-80deg) scale(0.6);
+}
+
+.v-theme input:checked + .v-theme__track .v-theme__knob {
+  transform: translateX(24px);
+  background: var(--v-accent-2);
+  color: var(--v-surface);
+}
+
+.v-theme input:checked + .v-theme__track .v-theme__icon--sun {
+  opacity: 0;
+  transform: rotate(80deg) scale(0.6);
+}
+
+.v-theme input:checked + .v-theme__track .v-theme__icon--moon {
+  opacity: 1;
+  transform: none;
+}
+
+.v-theme input:focus-visible + .v-theme__track {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.v-theme input:disabled + .v-theme__track {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v-theme__label {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--v-text);
+}
+
+.v-theme[data-size='sm'] .v-theme__track {
+  width: 44px;
+  height: 26px;
+}
+
+.v-theme[data-size='sm'] .v-theme__knob {
+  width: 18px;
+  height: 18px;
+}
+
+.v-theme[data-size='sm'] input:checked + .v-theme__track .v-theme__knob {
+  transform: translateX(18px);
+}
+
+.v-theme[data-size='sm'] .v-theme__icon {
+  width: 11px;
+  height: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-theme__track,
+  .v-theme__knob,
+  .v-theme__icon {
+    transition-duration: 1ms;
+  }
+}
