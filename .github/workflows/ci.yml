@@ -43,9 +43,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright-core install chromium --with-deps
-      - name: Vue 3 + Svelte 5 runtime smoke
+      - name: Vue 3 + Svelte 5 runtime smoke (system Chrome on the runner)
         run: npm run test:frameworks
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
 
   visual:
     runs-on: ubuntu-latest
@@ -58,9 +59,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright-core install chromium --with-deps
+      - name: Install CJK fonts (the demos contain Chinese copy)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Visual regression (13 × light / dark / reduced-motion)
         run: npm run visual
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

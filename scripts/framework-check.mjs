@@ -40,12 +40,12 @@ const server = createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const port = server.address().port;
 
-// CI installs Playwright's own Chromium; locally reuse an already-installed Chrome.
-const executablePath = process.env.CI
-  ? undefined
-  : [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].find(
-      (candidate) => candidate && existsSync(candidate),
-    );
+// Prefer CHROME_PATH (CI pins the runner's stable Chrome); locally fall back to an installed Chrome.
+const executablePath =
+  process.env.CHROME_PATH ||
+  (process.env.CI
+    ? undefined
+    : ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((candidate) => existsSync(candidate)));
 const browser = await chromium.launch({
   ...(executablePath ? { executablePath } : {}),
   args: ['--no-sandbox'],
