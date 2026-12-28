@@ -86,13 +86,16 @@ demo.html        独立可交互预览页
 ## 本地流程
 
 ```bash
-npm ci                 # 只需一次：安装开发依赖（Vue/Svelte 编译器、Playwright-core、pixelmatch）
-npm run verify         # build + 全部质量门禁
-npm run test:frameworks  # Vite 构建 Vue/Svelte 测试页，Chromium 里真实点击
-npm run visual         # 39 张截图与基线比对
-npm run visual:update  # 视觉有意变更时更新基线（务必检查 diff）
-npm run dev            # 打开本地文档站检查明/暗两套主题
+npm ci                                  # 只需一次：开发依赖（Vue/Svelte 编译器、playwright-core、pixelmatch）
+npx playwright-core install chromium    # 只需一次：与 package-lock 锁定的 Chromium（基线就是它渲染的）
+npm run verify                          # build + 全部质量门禁
+npm run test:frameworks                 # Vite 构建 Vue/Svelte 测试页，Chromium 里真实点击
+npm run visual                          # 39 张截图与基线比对
+npm run visual:update                   # 视觉有意变更时更新基线（务必检查 diff 图）
+npm run dev                             # 打开本地文档站检查明/暗两套主题
 ```
+
+> **视觉回归的可复现性**：`scripts/visual.mjs` 用 `playwright-core` 自带的 Chromium（版本随 `package-lock.json` 固定），并在截图前把字形锁定为 **Noto Sans CJK SC**（`FONT_LOCK`）—— 否则 `system-ui` 会在 macOS 解析到 SF Pro、在 CI 解析到 DejaVu Sans，像素差测到的是 fontconfig 而不是我们的 CSS。CI 的 `visual` job 固定跑在 `ubuntu-24.04` + `fonts-noto-cjk`，基线与它对齐；Linux 之外生成的基线可能有亚像素级差异，请以 CI 的 diff 图为准。
 
 > **运行时零依赖**依然成立：`npm run build` 只用 Node 标准库。`devDependencies` 仅服务于编译校验、跨框架交互测试与视觉回归。
 

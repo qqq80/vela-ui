@@ -49,7 +49,10 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
 
   visual:
-    runs-on: ubuntu-latest
+    # Pinned to the image the baselines were rendered on. The runner's own Chrome and its
+    # default fontconfig (`system-ui`) drift with image updates; the test locks glyphs to
+    # Noto CJK and uses playwright-core's bundled Chromium, whose build is pinned by npm ci.
+    runs-on: ubuntu-24.04
     needs: verify
     steps:
       - uses: actions/checkout@v4
@@ -59,12 +62,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium (same build as the baselines)
+        run: npx playwright-core install --with-deps chromium
       - name: Install CJK fonts (the demos contain Chinese copy)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Visual regression (13 × light / dark / reduced-motion)
         run: npm run visual
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

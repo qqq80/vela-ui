@@ -63,6 +63,17 @@ async function freeze(page) {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
 }
 
+/**
+ * Lock every glyph to a font that exists in both the baseline environment and CI.
+ * Without this, `system-ui` resolves to SF Pro on macOS, Noto Sans in some Linux images and
+ * DejaVu Sans on bare runners — same copy, three different text widths — and the pixel diff
+ * measures fontconfig instead of our CSS. Test-only: compiled components are untouched.
+ */
+const FONT_LOCK = `
+  body, body * { font-family: 'Noto Sans CJK SC', sans-serif !important; }
+  body .demo-note { font-family: 'Noto Sans Mono CJK SC', monospace !important; }
+`;
+
 async function capture(browser, slug, mode) {
   const theme = mode === 'light' ? 'light' : 'dark';
   const page = await browser.newPage({
@@ -71,6 +82,7 @@ async function capture(browser, slug, mode) {
     reducedMotion: mode === 'rm' ? 'reduce' : 'no-preference',
   });
   await page.goto(`${pathToFileURL(join(DEMOS, `${slug}.html`)).href}?theme=${theme}`, { waitUntil: 'load' });
+  await page.addStyleTag({ content: FONT_LOCK });
   // Let finite entry animations (max 620ms, stagger included) settle.
   await page.waitForTimeout(mode === 'rm' ? 250 : 1300);
   if (mode !== 'rm') await freeze(page);
@@ -90,12 +102,15 @@ function compare(expected, actual) {
   return { changed, total: a.width * a.height, ratio: changed / (a.width * a.height), diff };
 }
 
-// Prefer CHROME_PATH (CI pins the runner's stable Chrome); locally fall back to an installed Chrome.
-const executablePath =
-  process.env.CHROME_PATH ||
-  (process.env.CI
-    ? undefined
-    : ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((candidate) => existsSync(candidate)));
+// Render with the Chromium build bundled by playwright-core (pinned in package-lock) so a local
+// run and CI use byte-identical binaries. CHROME_PATH is an explicit escape hatch; a system
+// Chrome is only a noisy last resort when the bundled browser was never downloaded.
+const bundledBrowser = chromium.executablePath();
+const systemBrowser = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((candidate) => existsSync(candidate));
+const executablePath = process.env.CHROME_PATH || (existsSync(bundledBrowser) ? undefined : systemBrowser);
+if (!process.env.CHROME_PATH && !existsSync(bundledBrowser) && systemBrowser) {
+  console.warn(`[visual] bundled Chromium missing — falling back to ${systemBrowser}. Pixel diffs may not match CI; run \`npx playwright-core install chromium\`.`);
+}
 const browser = await chromium.launch({
   ...(executablePath ? { executablePath } : {}),
   args: ['--no-sandbox', '--force-color-profile=srgb', '--disable-lcd-text'],
