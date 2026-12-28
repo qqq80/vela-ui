@@ -22,9 +22,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
-      # Zero-dependency toolchain: build tokens, docs, demos and registry JSON.
+      # Build is zero-runtime-dependency, but quality gates import the Vue/Svelte compilers.
+      - run: npm ci
+
       - name: Build site
         run: npm run build
 
