@@ -195,7 +195,7 @@ npm run dev             # http://127.0.0.1:4173/index.html
 ## 路线图
 
 - [x] Vue 3 / Svelte 5 薄封装（13 × 2，已通过真实浏览器交互测试）
-- [x] 视觉回归（39 张基线：明 / 暗 / reduced-motion 三套，0 像素漂移）
+- [ ] 视觉回归 CI 对齐（本机 39 张基线 0 漂移；Linux runner 上 24 张超阈值，根因与修法见 [PLAN §11](./PLAN.md)）
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）
