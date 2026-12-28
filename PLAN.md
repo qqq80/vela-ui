@@ -93,3 +93,15 @@ vela-ui/
 - CLI `list / search / add / tokens` 实测可用；`add toggle-switch` 落盘后仅带 `tokens.css` 即可独立运行（已用 Chromium 验证）。
 - 已用 Chromium 逐页核对明/暗主题、弹窗、通知堆叠、输入校验、标签滑动、数字滚动、Playground 令牌联动与 ⌘K 搜索。
 - 遗留：Vue/Svelte 封装、视觉回归基线、Pro 层尚未开始（见 README 路线图）。
+
+
+## 10. v0.2 增量（M5）
+
+- **Vue 3 / Svelte 5 封装**：13 × 2 个封装，Vue 用 `<script setup>` + `defineProps/defineEmits`（`v-model:checked` 可用），Svelte 用 runes（`$props/$state/$derived/$effect`，回调 props）。全部经 `@vue/compiler-sfc` / `svelte/compiler` 编译，Svelte 零告警。
+- **文档站**：详情页代码标签扩为 CSS / HTML / React / Vue / Svelte 五段；规格栏显示 React、Vue、Svelte gzip；registry item 增加 `meta.frameworks` 与 `meta.wrappers`（不塞进 `files`，避免污染 shadcn/React 安装）。
+- **CLI**：`--framework react|vue|svelte|css|all`，远程 registry 指向 GitHub Pages。
+- **跨框架冒烟**：`tests/frameworks` 用 Vite 构建 13 个组件的 Vue/Svelte 页面，`scripts/framework-check.mjs` 用 Playwright 驱动 30 项真实交互断言。
+- **视觉回归**：`scripts/visual.mjs` 输出 13 组件 × 3 模式（light / dark / reduced-motion）共 39 张基线；无限动画暂停在固定 600ms，连跑两次 0 像素差异；超 0.2% 阈值失败并写 diff 图。
+- **贡献流程**：issue 模板（组件提案 / Bug）、PR 模板、审核 SLA、贡献者墙 `CONTRIBUTORS.md`。
+- **CI**：`verify`（build + 8 道门禁）、`frameworks`（Chromium 交互）、`visual`（截图比对，失败上传 diff）。
+- 版本 `0.2.0`；运行时依赖仍为 0，开发依赖仅用于编译校验与测试。

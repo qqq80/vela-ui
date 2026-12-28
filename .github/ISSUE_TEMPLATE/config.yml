@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 组件文档与在线预览
+    url: https://qqq80.github.io/vela-ui/
+    about: 先看看现有 13 个组件是否已经覆盖你的场景
+  - name: 组件安装与令牌说明
+    url: https://qqq80.github.io/vela-ui/llms.txt
+    about: 面向编码助手的机器可读目录（含安装命令与令牌约定）

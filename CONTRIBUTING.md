@@ -2,7 +2,7 @@
 
 感谢愿意往 Vela UI 加一个组件。我们的原则很简单：**少而精，先把规则守住再加数量**。
 
-## 新增一个组件需要 4 个文件
+## 新增一个组件需要 6 个文件
 
 在 `registry/<slug>/` 下：
 
@@ -11,7 +11,11 @@ meta.json        元数据（必填字段见下）
 <slug>.css       组件样式：只允许消费 --v-* 令牌
 demo.html        独立可交互预览页
 <slug>.jsx       React 薄封装，import './<slug>.css'
+<slug>.vue       Vue 3 `<script setup>` 单文件组件
+<slug>.svelte    Svelte 5 runes 组件
 ```
+
+三个封装共用同一份 CSS 与同一套 `v-*` 类名，行为必须一致；`npm run test:frameworks` 会在真实浏览器里逐个点过去。
 
 ### 1. `meta.json`
 
@@ -28,6 +32,7 @@ demo.html        独立可交互预览页
   "deps": [],
   "tags": ["form", "pointer"],
   "a11y": "无障碍说明：语义、键盘、焦点、降级",
+  "frameworks": ["react", "vue", "svelte"],
   "previewHeight": 320
 }
 ```
@@ -51,7 +56,7 @@ demo.html        独立可交互预览页
 - 交互元素必须有 `:focus-visible`（或容器 `:focus-within`）可见焦点；禁止无替代的 `outline: none`。
 - 颜色只用令牌；不要为暗色写死白、为亮色写死黑。
 - JS 只负责状态与坐标（写 `--mx` / `--ry` / `--d` 这类变量），动画曲线留给 CSS。
-- 体积预算：CSS gzip ≤ 1.5 KB。
+- 体积预算：CSS gzip ≤ 1.5 KB，每个封装 gzip ≤ 1.5 KB。
 
 ### 3. `demo.html`
 
@@ -65,28 +70,67 @@ demo.html        独立可交互预览页
 - 受控/非受控（`value` + `defaultValue`）都要兼容；透传 `onChange` 等回调。
 - 用 `className`，不要 `class=`。
 
+### 5. `<slug>.vue`
+
+- Vue 3 `<script setup>`；`defineProps` + `defineEmits`，`v-model` 可用的字段同时 `emit('update:x')`。
+- CSS 在 `<script setup>` 里 `import './<slug>.css'`，不要写进 `<style>` 内联一份。
+- 需要唯一 id 时用 `Math.random()` 生成前缀，避免同页多实例冲突；不使用 `useId()` 以便兼容 3.x 旧版本。
+- 运行时只依赖 `vue`；不要引入 VueUse 等额外库。
+
+### 6. `<slug>.svelte`
+
+- Svelte 5 **runes 语法**：`$props()` / `$state()` / `$derived()` / `$effect()`；内容用 `children` snippet（`{@render children?.()}`）。
+- 回调用 props 传递（`onclick` / `onchange` / `onclose`），不要用 `createEventDispatcher`。
+- 编译必须 0 warning：`npm run check` 会把任何 Svelte warning 列为告警并展示。
+
 ## 本地流程
 
 ```bash
-npm run build   # 生成 tokens、文档站、registry
-npm run check   # 必须全绿
-npm run dev     # 打开本地文档站检查明/暗两套主题
+npm ci                 # 只需一次：安装开发依赖（Vue/Svelte 编译器、Playwright-core、pixelmatch）
+npm run verify         # build + 全部质量门禁
+npm run test:frameworks  # Vite 构建 Vue/Svelte 测试页，Chromium 里真实点击
+npm run visual         # 39 张截图与基线比对
+npm run visual:update  # 视觉有意变更时更新基线（务必检查 diff）
+npm run dev            # 打开本地文档站检查明/暗两套主题
 ```
+
+> **运行时零依赖**依然成立：`npm run build` 只用 Node 标准库。`devDependencies` 仅服务于编译校验、跨框架交互测试与视觉回归。
 
 检查清单（与 CI 一致）：
 
-- [ ] `npm run check` 全绿
+- [ ] `npm run verify` 全绿
+- [ ] `npm run test:frameworks` 全绿
+- [ ] 视觉变化已审阅（`npm run visual` 或 `visual:update` 后的 diff 图）
 - [ ] 明 / 暗主题下预览正常
 - [ ] Tab 键可完成全部操作，焦点可见
 - [ ] 系统开启「减弱动效」后无位移动画
 - [ ] 组件 CSS 只带 `tokens.css` 时也能独立工作
 
-## 提交 PR
+## 投稿流程
 
-1. 标题格式：`feat(<slug>): 一句话说明` 或 `fix(<slug>): …`
-2. 描述里贴一张或一段预览（GIF 更好）
-3. 至少一位维护者按上述清单 review 后合并；风格不符或引入额外依赖的提案会被要求修改
+1. **先开 issue**：用「组件提案」模板（`.github/ISSUE_TEMPLATE/component-proposal.yml`）描述交互、动效预算与无障碍；也可以直接开 Draft PR。
+2. **实现**：按上面的 6 个文件补齐，`meta.json` 的 `frameworks` 填 `["react", "vue", "svelte"]`。
+3. **提 PR**：标题 `feat(<slug>): 一句话` 或 `fix(<slug>): …`；描述里贴一张预览（GIF 更好），并按 PR 模板勾选清单。
+4. **Review**：至少一位维护者按清单 review，CI 全绿后合并（squash merge）。
+5. **上墙**：合并后把名字加到 [CONTRIBUTORS.md](./CONTRIBUTORS.md)。
+
+## 审核流程与 SLA
+
+| 阶段 | 时限 |
+|---|---|
+| 首个响应（issue 或 PR 留言） | **3 个工作日**内 |
+| 提案结论（接受 / 修改后接受 / 暂缓） | **7 天**内给出明确结论与理由 |
+| 代码 review 轮次 | 每轮 **5 个工作日**内给意见；修改后一般 48 小时内复审 |
+| 合并后进入文档站 | 合并即触发 Pages 部署，约 2 分钟 |
+
+会被直接要求修改或暂缓的情况：
+
+- 引入新的运行时依赖，或为了一个效果塞进整套 3D / 物理库；
+- 写死时长、曲线、颜色，或缺少 `prefers-reduced-motion` 守卫；
+- 键盘不可用、焦点不可见，或只用颜色表达状态；
+- 复制其他组件库（含其 Pro 内容）的源码——**只接受原创实现**；
+- 单个封装超过 1.5 KB gzip 且没有合理说明。
 
 ## 许可
 
-提交即表示同意以 [MIT](../LICENSE) 许可发布你的贡献；请勿提交来自其他组件库（含其 Pro 内容）的复制代码。
+提交即表示同意以 [MIT](./LICENSE) 许可发布你的贡献；请勿提交来自其他组件库（含其 Pro 内容）的复制代码。

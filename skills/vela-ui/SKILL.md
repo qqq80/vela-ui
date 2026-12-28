@@ -5,14 +5,15 @@ description: Add Vela UI components (framework-agnostic, token-driven CSS motion
 
 # Vela UI skill
 
-Vela UI components are plain CSS + a few lines of progressive-enhancement JS + an optional React wrapper. **Never invent extra libraries** — the CSS only depends on `vela-tokens.css`.
+Vela UI components are plain CSS + a few lines of progressive-enhancement JS, with thin wrappers for React (jsx), Vue 3 (`<script setup>` SFC) and Svelte 5 (runes). **Never invent extra libraries** — the CSS only depends on `vela-tokens.css`.
 
 ## How to add a component
 
 1. Pick component names from the catalog below (or `https://qqq80.github.io/vela-ui/r/index.json`).
 2. Copy the files from the registry item: `https://qqq80.github.io/vela-ui/r/<name>.json` (or local `apps/docs/r/<name>.json`). Each item embeds `files[].content`.
-3. Write them to `vela/<name>/<name>.css` and `vela/<name>/<name>.jsx` (or use `npx @vela-ui/cli add <name>`).
-4. Make sure `vela-tokens.css` (from `/r/tokens.css`) is imported once globally.
+3. Write them to `vela/<name>/<name>.{css,jsx}` — Vue/Svelte wrappers live in the item's `meta.wrappers.vue` / `meta.wrappers.svelte` (embed their `content` as `vela/<name>/<name>.vue|.svelte`).
+4. Or just run the CLI with the right framework: `npx @vela-ui/cli add <name>` (React) · `--framework vue` · `--framework svelte` · `--framework css`.
+5. Make sure `vela-tokens.css` (from `/r/tokens.css`) is imported once globally.
 
 ## Hard rules
 
@@ -37,5 +38,23 @@ import ToggleSwitch from './vela/toggle-switch/toggle-switch.jsx';
 
 <ToggleSwitch label="无损解码" defaultChecked />
 ```
+
+## Typical Vue / Svelte usage
+
+```vue
+<script setup>
+import ToggleSwitch from './vela/toggle-switch/toggle-switch.vue';
+</script>
+<ToggleSwitch label="无损解码" default-checked />
+```
+
+```svelte
+<script>
+  import ToggleSwitch from './vela/toggle-switch/toggle-switch.svelte';
+</script>
+<ToggleSwitch label="无损解码" defaultChecked />
+```
+
+Requires Vue 3.3+ or Svelte 5 (runes). Callback props in Svelte: `onchange`, `onclick`, `onclose`, `onsubmit`.
 
 Full docs per component: `https://qqq80.github.io/vela-ui/components/<name>.html` · machine index: `https://qqq80.github.io/vela-ui/llms.txt`.

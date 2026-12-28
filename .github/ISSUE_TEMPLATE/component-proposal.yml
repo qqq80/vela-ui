@@ -1,0 +1,60 @@
+name: 组件提案 · Component proposal
+description: 提议一个新组件、新变体或新令牌
+title: "feat(<slug>): <一句话说明>"
+labels: ["component-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前先读 [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md)。提案不要求先写完代码——描述清楚交互与预算即可，维护者会在 3 个工作日内首次响应。
+  - type: input
+    id: slug
+    attributes:
+      label: 组件 slug
+      description: 小写连字符，将成为目录名与 CLI 名称
+      placeholder: magnetic-button
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 类别
+      options:
+        - micro（微交互：按钮、开关、输入反馈）
+        - text（文本与数字）
+        - overlay（浮层与折叠）
+        - surface（背景与卡片）
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 交互与状态
+      description: 初始状态、触发方式、结束状态分别是什么？有没有 reduced-motion 下的静态形态？
+      placeholder: 指针悬停时…；离开时…；减弱动效时保持…的静态样式。
+    validations:
+      required: true
+  - type: textarea
+    id: motion
+    attributes:
+      label: 动效预算
+      description: 预计用到哪些令牌（duration / easing / distance），是否新增令牌；预计 CSS gzip 体积（上限 1.5 KB）
+      placeholder: "--v-dur-2 进入，--v-ease-spring 回弹；不新增令牌；预计 900 B"
+    validations:
+      required: true
+  - type: textarea
+    id: a11y
+    attributes:
+      label: 无障碍
+      description: 语义元素、键盘操作、焦点样式、对比度
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 自检
+      options:
+        - label: 不引入新的运行时依赖（只用 CSS 变量 + 少量原生 JS）
+          required: true
+        - label: 代码为原创；未复制其他组件库（含其 Pro 内容）的源码
+          required: true

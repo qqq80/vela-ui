@@ -2,10 +2,11 @@
 
 **Copy the source. Keep the tokens.**
 
-框架无关、令牌驱动、源码可拷的动效 UI 组件库。组件只有一份纯 CSS + 少量渐进增强脚本 + 一层 React 薄封装，可以运行在 React / Vue / Svelte / 纯 HTML 里；所有时长、缓动、位移、模糊、缩放只从 `tokens.css` 取值。
+框架无关、令牌驱动、源码可拷的动效 UI 组件库。组件只有一份纯 CSS + 少量渐进增强脚本，外面套一层薄的 React / Vue 3 / Svelte 5 封装，也可以完全不用框架、直接写 HTML；所有时长、缓动、位移、模糊、缩放只从 `tokens.css` 取值。
 
 [![ci](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml)
 ![components](https://img.shields.io/badge/components-13%20%2F%204%20categories-c8f751)
+![wrappers](https://img.shields.io/badge/wrappers-React%20%C2%B7%20Vue%203%20%C2%B7%20Svelte%205-c8f751)
 ![deps](https://img.shields.io/badge/runtime%20deps-0-c8f751)
 ![license](https://img.shields.io/badge/license-MIT-c8f751)
 
@@ -19,17 +20,21 @@
 |---|---|---|
 | 卸载成本 | lock-in 到运行时包 | **复制源码**，一个组件 = 1 个 CSS + 1 个 JSX，随便改 |
 | 动效风格 | 每个组件各写各的 `300ms ease` | **只认令牌**：`--v-dur-3`、`--v-ease-spring`… 改一处，全站跟着变 |
-| 框架绑定 | React only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React/Vue 只是薄壳 |
+| 框架绑定 | React only、Vue only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React / Vue 3 / Svelte 5 只是薄壳，同一套类名与行为 |
 | 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫 |
-| 质量 | 靠人工 review | **CI 门禁**：裸时长、缺守卫、超体积直接挂 |
+| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；39 张视觉基线防回归 |
 
 ## 快速开始
 
 ```bash
-# 复制组件到 src/components/vela/<name>/（零依赖 CLI）
+# 复制组件到 src/components/vela/<name>/（React，默认）
 npx @vela-ui/cli add toggle-switch
 
-# 一次拿全部，只要 CSS（不要 React 封装）
+# 换成 Vue 3 / Svelte 5 封装
+npx @vela-ui/cli add toggle-switch --framework vue
+npx @vela-ui/cli add toggle-switch --framework svelte
+
+# 一次拿全部，只要 CSS（不要任何封装）
 npx @vela-ui/cli add --all --css-only
 
 # 兼容 shadcn registry 协议，不用我们的 CLI 也行
@@ -42,12 +47,31 @@ npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
 @import './vela/vela-tokens.css';
 ```
 
-React 中使用：
+React / Vue 3 / Svelte 5 中使用（三个封装行为一致，共用同一份 CSS）：
 
 ```jsx
+// React
 import ToggleSwitch from './vela/toggle-switch/toggle-switch.jsx';
-
 <ToggleSwitch label="无损解码" defaultChecked />;
+```
+
+```vue
+<!-- Vue 3 <script setup> -->
+<script setup>
+import { ref } from 'vue';
+import ToggleSwitch from './vela/toggle-switch/toggle-switch.vue';
+const lossless = ref(true);
+</script>
+<ToggleSwitch v-model:checked="lossless" label="无损解码" />
+```
+
+```svelte
+<!-- Svelte 5 (runes) -->
+<script>
+  import ToggleSwitch from './vela/toggle-switch/toggle-switch.svelte';
+  let lossless = $state(true);
+</script>
+<ToggleSwitch label="无损解码" checked={lossless} onchange={(next) => (lossless = next)} />
 ```
 
 纯 HTML 中使用（不需要任何 JS 框架）：
@@ -78,7 +102,7 @@ import ToggleSwitch from './vela/toggle-switch/toggle-switch.jsx';
 | | `spotlight-card` | 指针聚光同时点亮填充与 1px 描边（mask 合成） |
 | | `tilt-card` | 3D 倾斜，内容层 `translateZ` 浮起 + 高光跟随 |
 
-每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS / HTML / React 三段源码、用到的令牌清单、无障碍说明、gzip 体积。
+每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS / HTML / React / Vue / Svelte 五段源码、用到的令牌清单、无障碍说明、gzip 体积。
 
 ![组件详情页（浅色）](docs/screenshots/detail-light.png)
 
@@ -115,14 +139,18 @@ import ToggleSwitch from './vela/toggle-switch/toggle-switch.jsx';
 ```
 packages/
   tokens/        tokens.json 单一数据源 + 零依赖构建脚本
-  cli/           @vela-ui/cli（list / search / add / tokens）
+  cli/           @vela-ui/cli（list / search / add / tokens，支持 --framework）
 registry/        唯一组件数据源，每个组件一个目录
-  <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx
+  <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx / .vue / .svelte
   _shared/       预览页共用样式与主题桥接
 scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · serve.mjs
-apps/docs/       构建产物：index / 13 个组件页 / playground / r/*.json / llms.txt
+                 framework-check.mjs 跨框架冒烟 · visual.mjs 视觉回归
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
-.github/         CI：build + check
+tests/
+  frameworks/    Vue / Svelte 真实交互测试页（Vite 构建）
+  visual/        39 张视觉基线（13 组件 × light / dark / reduced-motion）
+apps/docs/       构建产物：index / 13 个组件页 / playground / r/*.json / llms.txt
+.github/         CI（verify + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
 构建产物同时提供：`apps/docs/r/index.json` 全量索引、`apps/docs/r/<slug>.json` shadcn 兼容 registry item（内嵌文件内容，可直接 `fetch` 后落盘）、`apps/docs/llms.txt` 给编码代理的机器可读目录。
@@ -131,31 +159,51 @@ skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 
 `npm run check`（CI 与本地同一份）：
 
-1. **元数据完整** — name / title / titleZh / description / category / variants / deps / a11y 必填，slug 必须等于目录名
+1. **元数据完整** — name / title / titleZh / description / category / variants / deps / a11y / frameworks 必填，slug 必须等于目录名
 2. **令牌合规** — 去掉注释与 reduced-motion 块后，不允许出现裸的 `\d+ms` 或 `cubic-bezier(`
 3. **降级守卫** — 必须有 `prefers-reduced-motion: reduce` 块
 4. **焦点可见** — 交互组件（含 `cursor: pointer`）必须有 `:focus-visible` / `:focus-within`
-5. **体积预算** — 单组件 CSS gzip ≤ 1.5 KB，React 封装 gzip ≤ 1.5 KB
+5. **体积预算** — CSS 与三种封装各自 gzip ≤ 1.5 KB
 6. **Demo 完整** — 必须链接 tokens / bridge / 自身 CSS，且具备 landmark 或 ARIA 语义
-7. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
+7. **封装可用** — JSX 导出与 `className` 约定；Vue SFC 经 `@vue/compiler-sfc` 编译；Svelte 5 经 `svelte/compiler` 编译且 0 warning
+8. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
 
-当前 13 个组件 CSS 合计 **10.7 KB (gzip)**，单件最大 1130 B，运行时依赖 **0**。
+当前 13 个组件 CSS 合计 **10.7 KB (gzip)**，三种封装合计 **22.8 KB (gzip)**，单件最大 1130 B，运行时依赖 **0**。
+
+## 测试与验证
+
+| 命令 | 做什么 |
+|---|---|
+| `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 8 道门禁 |
+| `npm run test:frameworks` | Vite 构建 13 个组件的 Vue 3 与 Svelte 5 测试页，Chromium 里真实操作 30 项：开关、标签滑动与方向键、校验、弹窗 Esc、通知堆叠、倾斜复位…… |
+| `npm run visual` | 39 张截图（13 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
+| `npm run visual:update` | 有意改视觉时更新基线；diff 图写入 `tests/visual/diffs/` |
+
+视觉基线对无限动画做「暂停在固定时刻」处理，连跑两次为 0 像素差异。
 
 ## 本地运行
 
 ```bash
-npm run build    # tokens → docs → registry（纯 Node，无 npm install）
-npm run check    # 质量门禁
-npm run dev      # http://127.0.0.1:4173/index.html
+npm ci                  # 安装开发依赖（构建本身仍是零依赖，只需 Node ≥ 20）
+npm run build           # tokens → docs → registry
+npm run check           # 质量门禁
+npm run test:frameworks # Vue / Svelte 交互冒烟
+npm run visual          # 视觉回归
+npm run dev             # http://127.0.0.1:4173/index.html
 ```
 
 ## 路线图
 
-- [ ] Vue / Svelte 薄封装（内核已框架无关，只差 wrapper 模板）
-- [ ] 视觉回归（Playwright 截图：明 / 暗 / reduced-motion 三套）
-- [ ] 组件提案与投稿审核流程（模板 + 审核 SLA + 贡献者墙）
-- [ ] 自定义域名与 npm scope 上线（`@vela-ui/cli`）
+- [x] Vue 3 / Svelte 5 薄封装（13 × 2，已通过真实浏览器交互测试）
+- [x] 视觉回归（39 张基线：明 / 暗 / reduced-motion 三套，0 像素漂移）
+- [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
+- [x] GitHub Pages 上线文档站与 registry
+- [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）
 - [ ] Pro 层：整页 blocks 与模板
+
+## 贡献者
+
+见 [CONTRIBUTORS.md](./CONTRIBUTORS.md)。首个外部 PR 合并后上墙；issue 3 个工作日内首次响应，提案 7 天内给结论。
 
 ## 许可
 
