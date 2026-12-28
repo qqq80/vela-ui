@@ -9,5 +9,6 @@
   "variants": ["default", "sm"],
   "deps": [],
   "tags": ["form", "state", "switch"],
-  "a11y": "基于原生 checkbox 并声明 role=\"switch\"，Space 可切换；focus-visible 描边落在轨道上；关闭状态用 1.5px 边框而非仅靠颜色区分。"
+  "a11y": "基于原生 checkbox 并声明 role=\"switch\"，Space 可切换；focus-visible 描边落在轨道上；关闭状态用 1.5px 边框而非仅靠颜色区分。",
+  "frameworks": ["react", "vue", "svelte"]
 }

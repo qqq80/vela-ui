@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["number", "counter", "odometer"],
-  "a11y": "数字列对读屏隐藏，容器用 aria-label 暴露完整数值并随更新同步；变化不依赖颜色传达。"
+  "a11y": "数字列对读屏隐藏，容器用 aria-label 暴露完整数值并随更新同步；变化不依赖颜色传达。",
+  "frameworks": ["react", "vue", "svelte"]
 }

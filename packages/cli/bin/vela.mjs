@@ -4,10 +4,10 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOCAL_REG = join(HERE, '..', '..', '..', 'apps', 'docs', 'r');
-const REMOTE_REG = 'https://vela-ui.dev/r';
+const REMOTE_REG = 'https://qqq80.github.io/vela-ui/r';
 
 const args = process.argv.slice(2);
 const flags = {};
@@ -78,7 +78,8 @@ ${c.bold('Commands')}
 
 ${c.bold('Options')}
   --dir <path>                 Base directory (default: src/components)
-  --css-only                   Skip the React wrapper
+  --framework <name>           react (default) · vue · svelte · css · all
+  --css-only                   Shorthand for --framework css
   --force                      Overwrite existing files
   --registry <url|dir>         Override registry location
   -h, --help                   Show this help
@@ -86,7 +87,8 @@ ${c.bold('Options')}
 
 ${c.bold('Examples')}
   npx @vela-ui/cli add toggle-switch
-  npx @vela-ui/cli add spotlight-card tilt-card --dir app/components
+  npx @vela-ui/cli add spotlight-card --framework vue
+  npx @vela-ui/cli add tilt-card --framework svelte --dir src/lib
   npx @vela-ui/cli add --all --css-only
 `);
 }
@@ -135,15 +137,29 @@ async function add(names) {
   }
 
   const baseDir = flags.dir || 'src/components';
-  const cssOnly = Boolean(flags['css-only']);
+  const framework = String(flags.framework || (flags['css-only'] ? 'css' : 'react')).toLowerCase();
+  const allowed = ['react', 'vue', 'svelte', 'css', 'all'];
+  if (!allowed.includes(framework)) {
+    console.log(c.red(`Unknown framework "${framework}". Use one of: ${allowed.join(', ')}.`));
+    return 1;
+  }
   const force = Boolean(flags.force);
   let written = 0;
   let skipped = 0;
 
   for (const name of targets) {
     const item = await readJson(`${name}.json`);
-    for (const file of item.files) {
-      if (cssOnly && file.path.endsWith('.jsx')) continue;
+    const files = item.files.filter((file) => file.path.endsWith('.css'));
+    if (framework === 'react' || framework === 'all') {
+      files.push(...item.files.filter((file) => !file.path.endsWith('.css')));
+    }
+    if (framework === 'vue' || framework === 'all') {
+      if (item.meta?.wrappers?.vue) files.push(item.meta.wrappers.vue);
+    }
+    if (framework === 'svelte' || framework === 'all') {
+      if (item.meta?.wrappers?.svelte) files.push(item.meta.wrappers.svelte);
+    }
+    for (const file of files) {
       const dest = join(baseDir, file.target);
       if (existsSync(dest) && !force) {
         console.log(`  ${c.dim('skip')}  ${dest} ${c.dim('(exists, use --force)')}`);
@@ -175,7 +191,7 @@ async function add(names) {
 
   console.log(`\n  ${c.green(`${written} file(s) written`)}, ${skipped} skipped.`);
   console.log(`  ${c.dim('Import tokens once in your global stylesheet:')} @import './vela/vela-tokens.css';`);
-  console.log(`  ${c.dim('Docs:')} https://vela-ui.dev/components/${targets[0]}.html\n`);
+  console.log(`  ${c.dim('Docs:')} https://qqq80.github.io/vela-ui/components/${targets[0]}.html\n`);
   return 0;
 }
 

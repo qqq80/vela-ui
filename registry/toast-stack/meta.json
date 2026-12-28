@@ -9,5 +9,6 @@
   "variants": ["success", "error", "info"],
   "deps": [],
   "tags": ["toast", "notification", "stack"],
-  "a11y": "容器 role=\"region\" + aria-live=\"polite\"，错误通知改用 role=\"alert\"；关闭按钮有独立可读名称，不自动消失的可通过按钮关闭。"
+  "a11y": "容器 role=\"region\" + aria-live=\"polite\"，错误通知改用 role=\"alert\"；关闭按钮有独立可读名称，不自动消失的可通过按钮关闭。",
+  "frameworks": ["react", "vue", "svelte"]
 }

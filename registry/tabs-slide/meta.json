@@ -9,5 +9,6 @@
   "variants": ["default", "sm"],
   "deps": [],
   "tags": ["navigation", "tabs", "indicator"],
-  "a11y": "使用 role=\"tablist\" / role=\"tab\" / role=\"tabpanel\"，aria-selected 与 aria-controls 完整；左右方向键可切换标签，焦点跟随。"
+  "a11y": "使用 role=\"tablist\" / role=\"tab\" / role=\"tabpanel\"，aria-selected 与 aria-controls 完整；左右方向键可切换标签，焦点跟随。",
+  "frameworks": ["react", "vue", "svelte"]
 }

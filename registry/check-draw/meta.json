@@ -9,5 +9,6 @@
   "variants": ["default", "sm"],
   "deps": [],
   "tags": ["form", "multiselect", "svg"],
-  "a11y": "原生 checkbox 驱动，勾选态由填充色 + 对勾双重表达，不依赖颜色单一通道；focus-visible 有外描边。"
+  "a11y": "原生 checkbox 驱动，勾选态由填充色 + 对勾双重表达，不依赖颜色单一通道；focus-visible 有外描边。",
+  "frameworks": ["react", "vue", "svelte"]
 }

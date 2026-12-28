@@ -19,7 +19,7 @@ const OUT_C = join(DOCS, 'components');
 
 const SITE = {
   name: 'Vela UI',
-  version: '0.1.0',
+  version: '0.2.0',
   tagline: 'Copy the source. Keep the tokens.',
   repo: 'https://github.com/qqq80/vela-ui',
   cliPkg: '@vela-ui/cli',
@@ -44,7 +44,7 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 
 function highlight(code, lang) {
   let s = esc(code);
-  if (lang === 'html') {
+  if (lang === 'html' || lang === 'vue' || lang === 'svelte') {
     s = s.replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="tk-tag">$2</span>');
     s = s.replace(/([\w-]+)(=)(&quot;[^&]*?&quot;)/g, '<span class="tk-attr">$1</span>$2<span class="tk-str">$3</span>');
     return s;
@@ -92,6 +92,8 @@ const components = readdirSync(REG, { withFileTypes: true })
     const meta = JSON.parse(readFileSync(join(base, 'meta.json'), 'utf8'));
     const css = readFileSync(join(base, `${slug}.css`), 'utf8');
     const jsx = readFileSync(join(base, `${slug}.jsx`), 'utf8');
+    const vue = readFileSync(join(base, `${slug}.vue`), 'utf8');
+    const svelte = readFileSync(join(base, `${slug}.svelte`), 'utf8');
     const demo = readFileSync(join(base, 'demo.html'), 'utf8');
     const tokens = [...new Set([...css.matchAll(/var\((--v-[\w-]+)/g)].map((m) => m[1]))];
     return {
@@ -99,11 +101,15 @@ const components = readdirSync(REG, { withFileTypes: true })
       meta,
       css,
       jsx,
+      vue,
+      svelte,
       demo,
       markup: extractMarkup(demo),
       tokens,
       cssGzip: gz(css),
       jsxGzip: gz(jsx),
+      vueGzip: gz(vue),
+      svelteGzip: gz(svelte),
       cssRaw: Buffer.byteLength(css),
     };
   })
@@ -133,6 +139,8 @@ for (const c of components) {
 
   const cssTarget = `vela/${slug}/${slug}.css`;
   const jsxTarget = `vela/${slug}/${slug}.jsx`;
+  const vueTarget = `vela/${slug}/${slug}.vue`;
+  const svelteTarget = `vela/${slug}/${slug}.svelte`;
 
   const item = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
@@ -150,9 +158,21 @@ for (const c of components) {
       titleZh: meta.titleZh,
       category: meta.category,
       variants: meta.variants,
+      frameworks: meta.frameworks || ['react'],
       tokens: c.tokens,
       a11y: meta.a11y,
-      size: { cssGzip: c.cssGzip, jsxGzip: c.jsxGzip, cssRaw: c.cssRaw },
+      size: {
+        cssGzip: c.cssGzip,
+        jsxGzip: c.jsxGzip,
+        vueGzip: c.vueGzip,
+        svelteGzip: c.svelteGzip,
+        cssRaw: c.cssRaw,
+      },
+      // Non-React wrappers live outside `files` so shadcn/React installs stay clean.
+      wrappers: {
+        vue: { path: vueTarget, target: vueTarget, content: c.vue },
+        svelte: { path: svelteTarget, target: svelteTarget, content: c.svelte },
+      },
       previewHeight: meta.previewHeight || PREVIEW_HEIGHT[meta.category] || 340,
     },
   };
@@ -170,6 +190,9 @@ for (const c of components) {
     tags: meta.tags || [],
     cssGzip: c.cssGzip,
     jsxGzip: c.jsxGzip,
+    vueGzip: c.vueGzip,
+    svelteGzip: c.svelteGzip,
+    frameworks: meta.frameworks || ['react'],
     deps: meta.deps || [],
     tokens: c.tokens,
   });
@@ -448,9 +471,9 @@ function detailPage(c, prev, next) {
     </div>
     <dl class="detail__specs">
       <div><dt>CSS gzip</dt><dd>${kb(c.cssGzip)}</dd></div>
-      <div><dt>React gzip</dt><dd>${kb(c.jsxGzip)}</dd></div>
+      <div><dt>React</dt><dd>${kb(c.jsxGzip)}</dd></div>
+      <div><dt>Vue / Svelte</dt><dd>${kb(c.vueGzip)} / ${kb(c.svelteGzip)}</dd></div>
       <div><dt>依赖</dt><dd>${(meta.deps || []).length ? esc((meta.deps || []).join(', ')) : '0'}</dd></div>
-      <div><dt>变体</dt><dd>${(meta.variants || []).length}</dd></div>
     </dl>
   </header>
 
@@ -485,6 +508,8 @@ function detailPage(c, prev, next) {
             <button class="codetabs__tab is-active" type="button" role="tab" aria-selected="true" data-tab="css">CSS</button>
             <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="html">HTML</button>
             <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="jsx">React</button>
+            <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="vue">Vue</button>
+            <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="svelte">Svelte</button>
           </div>
           <div class="codetab" data-pane="css">
             <button class="code-copy" type="button" data-copy-target="pane-css">复制</button>
@@ -497,6 +522,14 @@ function detailPage(c, prev, next) {
           <div class="codetab" data-pane="jsx" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-jsx">复制</button>
             <pre class="code"><code id="pane-jsx">${highlight(c.jsx, 'jsx')}</code></pre>
+          </div>
+          <div class="codetab" data-pane="vue" hidden>
+            <button class="code-copy" type="button" data-copy-target="pane-vue">复制</button>
+            <pre class="code"><code id="pane-vue">${highlight(c.vue, 'vue')}</code></pre>
+          </div>
+          <div class="codetab" data-pane="svelte" hidden>
+            <button class="code-copy" type="button" data-copy-target="pane-svelte">复制</button>
+            <pre class="code"><code id="pane-svelte">${highlight(c.svelte, 'svelte')}</code></pre>
           </div>
         </div>
       </section>
@@ -522,6 +555,8 @@ function detailPage(c, prev, next) {
         <ul class="filelist">
           <li><code>vela/${slug}/${slug}.css</code></li>
           <li><code>vela/${slug}/${slug}.jsx</code></li>
+          <li><code>vela/${slug}/${slug}.vue</code></li>
+          <li><code>vela/${slug}/${slug}.svelte</code></li>
         </ul>
       </section>
     </aside>
@@ -615,14 +650,16 @@ function llmsTxt() {
   const lines = [];
   lines.push('# Vela UI');
   lines.push('');
-  lines.push('> Framework-agnostic, token-driven motion UI kit. Components ship as plain CSS + a thin progressive-enhancement script + a React wrapper. Every duration, easing, distance, blur and scale comes from CSS custom properties in tokens.css.');
+  lines.push('> Framework-agnostic, token-driven motion UI kit. Components ship as plain CSS + a thin progressive-enhancement script + React, Vue 3 and Svelte 5 wrappers. Every duration, easing, distance, blur and scale comes from CSS custom properties in tokens.css.');
   lines.push('');
   lines.push(`Version: ${SITE.version} · License: MIT · Repo: ${SITE.repo}`);
   lines.push('');
   lines.push('## Install a component');
   lines.push('');
   lines.push('```bash');
-  lines.push(`npx ${SITE.cliPkg} add <name>        # writes vela/<name>/<name>.{css,jsx}`);
+  lines.push(`npx ${SITE.cliPkg} add <name>                    # React: css + jsx`);
+  lines.push(`npx ${SITE.cliPkg} add <name> --framework vue     # Vue 3 SFC`);
+  lines.push(`npx ${SITE.cliPkg} add <name> --framework svelte  # Svelte 5 component`);
   lines.push(`npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<name>.json`);
   lines.push('```');
   lines.push('');
@@ -632,7 +669,7 @@ function llmsTxt() {
   lines.push('');
   for (const c of components) {
     lines.push(`- **${c.slug}** (${c.meta.category} / ${CATEGORIES[c.meta.category].zh}) — ${c.meta.title}（${c.meta.titleZh}）: ${c.meta.descriptionEn || c.meta.description}`);
-    lines.push(`  - variants: ${(c.meta.variants || []).join(', ')} · css gzip ${kb(c.cssGzip)} · deps: ${(c.meta.deps || []).length ? c.meta.deps.join(', ') : 'none'}`);
+    lines.push(`  - variants: ${(c.meta.variants || []).join(', ')} · css gzip ${kb(c.cssGzip)} · wrappers: react ${kb(c.jsxGzip)}, vue ${kb(c.vueGzip)}, svelte ${kb(c.svelteGzip)} · deps: ${(c.meta.deps || []).length ? c.meta.deps.join(', ') : 'none'}`);
     lines.push(`  - registry: /r/${c.slug}.json · preview: /demos/${c.slug}.html`);
   }
   lines.push('');

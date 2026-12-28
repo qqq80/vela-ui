@@ -9,5 +9,6 @@
   "variants": ["default", "subtle"],
   "deps": [],
   "tags": ["background", "gradient", "ambient"],
-  "a11y": "纯装饰背景设置 aria-hidden，不干扰读屏与点击；reduced-motion 下停止漂移并固定在一个构图，内容对比度不受影响。"
+  "a11y": "纯装饰背景设置 aria-hidden，不干扰读屏与点击；reduced-motion 下停止漂移并固定在一个构图，内容对比度不受影响。",
+  "frameworks": ["react", "vue", "svelte"]
 }

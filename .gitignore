@@ -10,3 +10,5 @@ apps/docs/index.html
 apps/docs/playground.html
 apps/docs/llms.txt
 apps/docs/search-index.json
+.tmp/
+tests/visual/diffs/

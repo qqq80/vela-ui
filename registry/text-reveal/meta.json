@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["headline", "entrance", "stagger"],
-  "a11y": "动画只作用于装饰性的 transform/opacity，文本始终在 DOM 中可被读屏读取；reduced-motion 下直接静态呈现，不隐藏内容。"
+  "a11y": "动画只作用于装饰性的 transform/opacity，文本始终在 DOM 中可被读屏读取；reduced-motion 下直接静态呈现，不隐藏内容。",
+  "frameworks": ["react", "vue", "svelte"]
 }

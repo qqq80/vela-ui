@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["form", "validation", "shake"],
-  "a11y": "提示文本通过 aria-live=\"polite\" 播报；错误态同时有颜色、抖动与文案三种信号；不使用 outline: none 去除焦点环。"
+  "a11y": "提示文本通过 aria-live=\"polite\" 播报；错误态同时有颜色、抖动与文案三种信号；不使用 outline: none 去除焦点环。",
+  "frameworks": ["react", "vue", "svelte"]
 }

@@ -9,5 +9,6 @@
   "variants": ["default", "mono"],
   "deps": [],
   "tags": ["text", "gradient", "loop"],
-  "a11y": "纯装饰性动画，文本可选中可朗读；reduced-motion 下停在静态渐变位置，文字依然可读。"
+  "a11y": "纯装饰性动画，文本可选中可朗读；reduced-motion 下停在静态渐变位置，文字依然可读。",
+  "frameworks": ["react", "vue", "svelte"]
 }

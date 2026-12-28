@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["card", "pointer", "border"],
-  "a11y": "纯悬停增强，键盘用户看到的卡片信息完整；卡片本身可聚焦时保留 focus-visible 描边，聚光不作唯一反馈。"
+  "a11y": "纯悬停增强，键盘用户看到的卡片信息完整；卡片本身可聚焦时保留 focus-visible 描边，聚光不作唯一反馈。",
+  "frameworks": ["react", "vue", "svelte"]
 }

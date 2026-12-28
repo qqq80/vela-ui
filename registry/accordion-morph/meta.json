@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["accordion", "collapse", "grid"],
-  "a11y": "触发按钮带 aria-expanded 与 aria-controls，面板 role=\"region\" 并以 aria-labelledby 关联；键盘 Enter/Space 可展开收起。"
+  "a11y": "触发按钮带 aria-expanded 与 aria-controls，面板 role=\"region\" 并以 aria-labelledby 关联；键盘 Enter/Space 可展开收起。",
+  "frameworks": ["react", "vue", "svelte"]
 }

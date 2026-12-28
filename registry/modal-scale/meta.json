@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["dialog", "overlay", "focus"],
-  "a11y": "role=\"dialog\" + aria-modal + aria-labelledby，打开时焦点移入面板、Esc 关闭、关闭后焦点归还触发按钮，打开期间锁定背景滚动。"
+  "a11y": "role=\"dialog\" + aria-modal + aria-labelledby，打开时焦点移入面板、Esc 关闭、关闭后焦点归还触发按钮，打开期间锁定背景滚动。",
+  "frameworks": ["react", "vue", "svelte"]
 }

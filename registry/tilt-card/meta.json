@@ -9,5 +9,6 @@
   "variants": ["default"],
   "deps": [],
   "tags": ["card", "3d", "pointer"],
-  "a11y": "倾斜仅作悬停增强，键盘用户获得完整内容；卡片可聚焦时保留 focus-within 边框，reduced-motion 下不执行旋转。"
+  "a11y": "倾斜仅作悬停增强，键盘用户获得完整内容；卡片可聚焦时保留 focus-within 边框，reduced-motion 下不执行旋转。",
+  "frameworks": ["react", "vue", "svelte"]
 }

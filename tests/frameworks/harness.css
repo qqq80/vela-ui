@@ -1,0 +1,21 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--v-bg);
+  color: var(--v-text);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  gap: 28px;
+  padding: 32px;
+  max-width: 900px;
+}
+
+section {
+  min-height: 40px;
+}

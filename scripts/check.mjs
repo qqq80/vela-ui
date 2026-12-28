@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Vela UI quality gates — runs locally and in CI (`npm run check`).
 // Gates: metadata · token compliance · reduced-motion guard · focus visibility · size budget · demo sanity · built artifacts.
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { parse as parseSfc, compileScript, compileTemplate } from '@vue/compiler-sfc';
+import { compile as compileSvelte } from 'svelte/compiler';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REG = join(ROOT, 'registry');
 const DOCS = join(ROOT, 'apps', 'docs');
 const CATEGORIES = ['micro', 'text', 'overlay', 'surface'];
-const BUDGET = { cssGzip: 1536, jsxGzip: 1536 };
+const BUDGET = { cssGzip: 1536, jsxGzip: 1536, vueGzip: 1536, svelteGzip: 1536 };
 
 const errors = [];
 const warnings = [];
@@ -34,7 +36,7 @@ const slugs = readdirSync(REG, { withFileTypes: true })
 
 for (const slug of slugs) {
   const base = join(REG, slug);
-  const need = ['meta.json', `${slug}.css`, `${slug}.jsx`, 'demo.html'];
+  const need = ['meta.json', `${slug}.css`, `${slug}.jsx`, `${slug}.vue`, `${slug}.svelte`, 'demo.html'];
   for (const file of need) {
     if (!existsSync(join(base, file))) {
       fail(slug, `missing file ${file}`);
@@ -45,6 +47,8 @@ for (const slug of slugs) {
   const meta = JSON.parse(readFileSync(join(base, 'meta.json'), 'utf8'));
   const css = readFileSync(join(base, `${slug}.css`), 'utf8');
   const jsx = readFileSync(join(base, `${slug}.jsx`), 'utf8');
+  const vue = readFileSync(join(base, `${slug}.vue`), 'utf8');
+  const svelte = readFileSync(join(base, `${slug}.svelte`), 'utf8');
   const demo = readFileSync(join(base, 'demo.html'), 'utf8');
 
   /* 1 — metadata */
@@ -55,6 +59,9 @@ for (const slug of slugs) {
   if (!CATEGORIES.includes(meta.category)) fail(slug, `meta.category "${meta.category}" is not one of ${CATEGORIES.join(', ')}`);
   if (!Array.isArray(meta.variants) || meta.variants.length === 0) fail(slug, 'meta.variants must be a non-empty array');
   if (!Array.isArray(meta.deps)) fail(slug, 'meta.deps must be an array (use [] for none)');
+  if (!Array.isArray(meta.frameworks) || !['react', 'vue', 'svelte'].every((f) => meta.frameworks.includes(f))) {
+    fail(slug, 'meta.frameworks must include react, vue and svelte');
+  }
 
   /* 2 — token compliance */
   const stripped = stripAllowed(css);
@@ -77,8 +84,12 @@ for (const slug of slugs) {
   /* 5 — size budgets */
   const cssGzip = gzipSync(Buffer.from(css, 'utf8')).length;
   const jsxGzip = gzipSync(Buffer.from(jsx, 'utf8')).length;
+  const vueGzip = gzipSync(Buffer.from(vue, 'utf8')).length;
+  const svelteGzip = gzipSync(Buffer.from(svelte, 'utf8')).length;
   if (cssGzip > BUDGET.cssGzip) fail(slug, `CSS gzip ${cssGzip}B exceeds budget ${BUDGET.cssGzip}B`);
   if (jsxGzip > BUDGET.jsxGzip) fail(slug, `React gzip ${jsxGzip}B exceeds budget ${BUDGET.jsxGzip}B`);
+  if (vueGzip > BUDGET.vueGzip) fail(slug, `Vue gzip ${vueGzip}B exceeds budget ${BUDGET.vueGzip}B`);
+  if (svelteGzip > BUDGET.svelteGzip) fail(slug, `Svelte gzip ${svelteGzip}B exceeds budget ${BUDGET.svelteGzip}B`);
 
   /* 6 — demo sanity */
   if (!demo.includes('./vela-tokens.css')) fail(slug, 'demo.html must link ./vela-tokens.css');
@@ -93,6 +104,39 @@ for (const slug of slugs) {
   if (/\sclass=/.test(jsx)) fail(slug, `${slug}.jsx uses class= instead of className=`);
   if (!jsx.includes(`./${slug}.css`)) fail(slug, `${slug}.jsx must import ./${slug}.css`);
 
+  /* 7b — Vue SFC sanity + compile */
+  if (!vue.includes(`./${slug}.css`)) fail(slug, `${slug}.vue must import ./${slug}.css`);
+  try {
+    const { descriptor, errors: parseErrors } = parseSfc(vue, { filename: `${slug}.vue` });
+    if (parseErrors.length) {
+      fail(slug, `Vue SFC parse error: ${parseErrors[0].message.split('\n')[0]}`);
+    } else if (!descriptor.template) {
+      fail(slug, `${slug}.vue has no <template>`);
+    } else {
+      const script = compileScript(descriptor, { id: slug });
+      const template = compileTemplate({
+        source: descriptor.template.content,
+        filename: `${slug}.vue`,
+        id: slug,
+        compilerOptions: { bindingMetadata: script.bindings },
+      });
+      if (template.errors.length) fail(slug, `Vue template error: ${String(template.errors[0]).split('\n')[0]}`);
+    }
+  } catch (error) {
+    fail(slug, `Vue SFC compile error: ${error.message.split('\n')[0]}`);
+  }
+
+  /* 7c — Svelte component sanity + compile (runes syntax) */
+  if (!svelte.includes(`./${slug}.css`)) fail(slug, `${slug}.svelte must import ./${slug}.css`);
+  try {
+    const compiled = compileSvelte(svelte, { filename: `${slug}.svelte`, generate: 'client' });
+    for (const warning of compiled.warnings || []) {
+      warnings.push(`[${slug}] svelte ${warning.code}: ${warning.message.split('\n')[0]}`);
+    }
+  } catch (error) {
+    fail(slug, `Svelte compile error: ${error.message.split('\n')[0]}`);
+  }
+
   /* 8 — built artifacts (nx build first) */
   const built = [
     join(DOCS, 'r', `${slug}.json`),
@@ -103,7 +147,15 @@ for (const slug of slugs) {
     if (!existsSync(file)) fail(slug, `built artifact missing: ${file.slice(ROOT.length + 1)} — run npm run build`);
   }
 
-  rows.push({ slug, category: meta.category, cssGzip, jsxGzip, tokens: [...new Set([...css.matchAll(/var\((--v-[\w-]+)/g)].map((m) => m[1]))].length });
+  rows.push({
+    slug,
+    category: meta.category,
+    cssGzip,
+    jsxGzip,
+    vueGzip,
+    svelteGzip,
+    tokens: [...new Set([...css.matchAll(/var\((--v-[\w-]+)/g)].map((m) => m[1]))].length,
+  });
 }
 
 /* registry index sanity */
@@ -118,14 +170,21 @@ if (existsSync(indexFile)) {
 /* report */
 const pad = (s, n) => String(s).padEnd(n);
 console.log(`\nVela UI · quality gates (${slugs.length} components)\n`);
-console.log(`  ${pad('component', 18)} ${pad('category', 9)} ${pad('css gzip', 10)} ${pad('react gzip', 11)} tokens`);
-console.log(`  ${'-'.repeat(60)}`);
+console.log(
+  `  ${pad('component', 18)} ${pad('category', 9)} ${pad('css', 9)} ${pad('react', 9)} ${pad('vue', 9)} ${pad('svelte', 9)} tokens`,
+);
+console.log(`  ${'-'.repeat(72)}`);
 for (const r of rows) {
-  console.log(`  ${pad(r.slug, 18)} ${pad(r.category, 9)} ${pad(r.cssGzip + ' B', 10)} ${pad(r.jsxGzip + ' B', 11)} ${r.tokens}`);
+  console.log(
+    `  ${pad(r.slug, 18)} ${pad(r.category, 9)} ${pad(r.cssGzip + ' B', 9)} ${pad(r.jsxGzip + ' B', 9)} ${pad(r.vueGzip + ' B', 9)} ${pad(r.svelteGzip + ' B', 9)} ${r.tokens}`,
+  );
 }
 
 const totalCss = rows.reduce((sum, r) => sum + r.cssGzip, 0);
-console.log(`\n  total CSS gzip: ${(totalCss / 1024).toFixed(1)} KB · budgets: css ≤ ${BUDGET.cssGzip} B, react ≤ ${BUDGET.jsxGzip} B per item`);
+const totalJs = rows.reduce((sum, r) => sum + r.jsxGzip + r.vueGzip + r.svelteGzip, 0);
+console.log(
+  `\n  total CSS gzip: ${(totalCss / 1024).toFixed(1)} KB · wrappers gzip: ${(totalJs / 1024).toFixed(1)} KB · budgets: ≤ ${BUDGET.cssGzip} B per file`,
+);
 
 if (warnings.length) {
   console.log('\nwarnings:');

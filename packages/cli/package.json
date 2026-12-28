@@ -1,14 +1,39 @@
 {
   "name": "@vela-ui/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Copy Vela UI components into your project — zero dependencies.",
   "type": "module",
   "bin": {
     "vela": "./bin/vela.mjs"
   },
-  "files": ["bin"],
+  "files": [
+    "bin"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=20"
+  },
+  "keywords": [
+    "ui",
+    "components",
+    "motion",
+    "design-tokens",
+    "css",
+    "cli",
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "homepage": "https://qqq80.github.io/vela-ui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qqq80/vela-ui.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/qqq80/vela-ui/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
