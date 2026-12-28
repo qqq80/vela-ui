@@ -101,7 +101,7 @@ vela-ui/
 - **文档站**：详情页代码标签扩为 CSS / HTML / React / Vue / Svelte 五段；规格栏显示 React、Vue、Svelte gzip；registry item 增加 `meta.frameworks` 与 `meta.wrappers`（不塞进 `files`，避免污染 shadcn/React 安装）。
 - **CLI**：`--framework react|vue|svelte|css|all`，远程 registry 指向 GitHub Pages。
 - **跨框架冒烟**：`tests/frameworks` 用 Vite 构建 13 个组件的 Vue/Svelte 页面，`scripts/framework-check.mjs` 用 Playwright 驱动 30 项真实交互断言。
-- **视觉回归**：`scripts/visual.mjs` 输出 13 组件 × 3 模式（light / dark / reduced-motion）共 39 张基线；无限动画暂停在固定 600ms，连跑两次 0 像素差异；超 0.2% 阈值失败并写 diff 图。（本机 macOS 已通过；Linux runner 上的差异见 §11.1）
+- **视觉回归**：`scripts/visual.mjs` 输出 13 组件 × 3 模式（light / dark / reduced-motion）共 39 张基线；无限动画暂停在固定 600ms；字形由测试锁定 Noto CJK、Chromium 版本随 `package-lock` 固定；超 0.2% 阈值失败并写 diff 图。（CI 对齐经过见 §11.1）
 - **贡献流程**：issue 模板（组件提案 / Bug）、PR 模板、审核 SLA、贡献者墙 `CONTRIBUTORS.md`。
 - **CI**：`verify`（build + 8 道门禁）、`frameworks`（Chromium 交互）、`visual`（截图比对，失败上传 diff）。
 - 版本 `0.2.0`；运行时依赖仍为 0，开发依赖仅用于编译校验与测试。
@@ -109,9 +109,11 @@ vela-ui/
 
 ## 11. 遗留问题与下一步（v0.3）
 
-### 11.1 P0 · CI `visual` job 在 Linux 上失败
+### 11.1 P0 · CI `visual` job 在 Linux 上失败（已修复，`a6bfe64`）
 
-**现状**：本机（macOS）39 张基线连跑两次 0 漂移；GitHub Actions 上 `verify` / `frameworks` 全绿，`visual` 红 —— 39 张里 24 张超 0.2% 阈值：`shimmer-text` 3.0%，`spotlight-card` / `tilt-card` 0.6%，`toggle-switch` / `tabs-slide` 0.2–0.3%；`text-reveal` / `toast-stack` / `modal-scale` 为 0 差异。
+**结果**：CI #6 三个 job（`verify` / `frameworks` / `visual`）全部 success；39 张 Linux 基线由 `ubuntu-24.04` + `fonts-noto-cjk` + playwright 自带 Chromium 1260 生成，本机连跑两次 0 px。
+
+**当时的症状**：本机（macOS）39 张基线连跑两次 0 漂移；GitHub Actions 上 `verify` / `frameworks` 全绿，`visual` 红 —— 39 张里 24 张超 0.2% 阈值：`shimmer-text` 3.0%，`spotlight-card` / `tilt-card` 0.6%，`toggle-switch` / `tabs-slide` 0.2–0.3%；`text-reveal` / `toast-stack` / `modal-scale` 为 0 差异。
 
 **根因**：基线在 macOS 生成（SF Pro / PingFang + macOS 栅格化），CI 是 Ubuntu + Noto CJK；且 `demo.css` 字体栈以 `ui-sans-serif, system-ui, …` 开头、`digit-roll.css` 内部也写 `system-ui`，该关键字在不同 Linux 镜像分别解析到 Noto Sans 与 DejaVu Sans → 同一份文案字宽不同，像素差测到的是 fontconfig 而不是组件 CSS。
 
@@ -120,11 +122,23 @@ vela-ui/
 - 把阈值提到 3% 以上 —— 会掩盖真实回归，`shimmer-text` 正贴着阈值边缘。
 - 在 Docker 里生成 —— 本沙箱 `/var/lib/docker` 是 9.8 GB 的 vfs 挂载，拉下 `mcr.microsoft.com/playwright:v1.66.1-noble` 后 `docker run` 报 `no space left on device`。
 
-**建议修法（未实施）**：
+**落地修法**：
 1. `scripts/visual.mjs` 的 `capture()`：`goto` 后 `page.addStyleTag` 注入 `FONT_LOCK` —— `body, body * { font-family: 'Noto Sans CJK SC', sans-serif !important }`，`body .demo-note { font-family: 'Noto Sans Mono CJK SC', monospace !important }`。仅测试注入，不改组件与站点样式。
 2. 同文件浏览器选择：`chromium.executablePath()` 存在即用 playwright-core 自带 Chromium（build 由 `package-lock.json` 固定），`CHROME_PATH` 只作显式覆盖，系统 Chrome 仅在未下载浏览器时兜底并打警告。本地首次需 `npx playwright-core install chromium`。
-3. `.github/workflows/ci.yml` 的 `visual` job：`runs-on: ubuntu-24.04`，`npx playwright-core install --with-deps chromium` + `fonts-noto-cjk`，去掉 `CHROME_PATH`（原 `ubuntu-latest` + 系统 Chrome 会随 runner 镜像漂移）。
-4. 在该环境 `npm run visual:update` 重生 39 张基线 → `npm run visual` 连跑两次确认 0 px → 推送看 CI；同步更新 `CONTRIBUTING.md` 的本地流程。
+3. `.github/workflows/ci.yml` 的 `visual` job：`runs-on: ubuntu-24.04`，`npx playwright-core install --with-deps chromium`（缓存 `~/.cache/ms-playwright`）+ `fonts-noto-cjk`，去掉 `CHROME_PATH`。
+4. 在 Linux 环境 `npm run visual:update` 重生 39 张基线 → `npm run visual` 连跑两次确认 0 px → 推送看 CI；同步更新 `CONTRIBUTING.md` 的本地流程。
+
+### 11.2 待办清单
+
+| 优先级 | 事项 | 状态 / 说明 |
+|---|---|---|
+| P0 | 上述 visual CI 对齐 | ✅ 已完成（`a6bfe64`，CI #6 全绿） |
+| P1 | npm 发布 `@vela-ui/cli` + 自定义域名 | 代码与 `npm pack` 已就绪，缺 npm token / DNS |
+| P1 | 端到端验证 `npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<slug>.json` | 协议兼容，尚未实跑 |
+| P2 | Pro 层：整页 blocks 与模板 | 见 README 路线图 |
+| P2 | 组件扩充 13 → 20+ | 优先补 overlay / surface 两类 |
+| P2 | 文档站迁 Astro（可选） | 解决静态站无 SSR/SEO；非必须 |
+| P2 | 跑通首个外部贡献流程 | 提案 → 审核 → 合并 → 上贡献者墙 |
 
 ### 11.2 待办清单
 
