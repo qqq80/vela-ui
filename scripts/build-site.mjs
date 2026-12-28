@@ -336,21 +336,22 @@ function specCard() {
 
 function componentCard(c) {
   const { slug, meta } = c;
-  return `<a class="card" href="./components/${slug}.html" data-category="${meta.category}" data-search="${esc(
+  return `<article class="card" data-category="${meta.category}" data-search="${esc(
     [slug, meta.title, meta.titleZh, meta.description, ...(meta.tags || [])].join(' ').toLowerCase(),
   )}">
-  <span class="card__preview">
-    <iframe class="card__frame" src="./demos/${slug}.html" data-demo="${slug}" loading="lazy" title="${esc(meta.title)} 预览" tabindex="-1"></iframe>
-    <span class="card__peek">打开示例 →</span>
-  </span>
-  <span class="card__meta">
+  <div class="card__preview">
+    <iframe class="card__frame" src="./demos/${slug}.html" data-demo="${slug}" loading="lazy" title="${esc(meta.title)} 交互预览，可直接操作" tabindex="-1"></iframe>
+    <span class="card__hint" aria-hidden="true">可直接交互</span>
+  </div>
+  <a class="card__meta" href="./components/${slug}.html" aria-label="查看 ${esc(meta.title)} 详情与源码">
     <span class="card__title">${esc(meta.title)} <em>${esc(meta.titleZh)}</em></span>
     <span class="card__row">
       <span class="chip">${CATEGORIES[meta.category].zh}</span>
       <span class="mono card__size">${kb(c.cssGzip)}</span>
+      <span class="card__go" aria-hidden="true">详情 →</span>
     </span>
-  </span>
-</a>`;
+  </a>
+</article>`;
 }
 
 function homePage() {
