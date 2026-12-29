@@ -1,0 +1,27 @@
+/* Vela UI · gradient-text
+   Dependencies: tokens only. Variants: default */
+
+.v-grad {
+  display: inline-block;
+  padding-block: 0.06em;
+  background-image: linear-gradient(100deg, var(--v-accent-2), var(--v-success), var(--v-accent-2));
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: v-grad-pan calc(var(--v-dur-4) * 6) linear infinite;
+}
+
+@keyframes v-grad-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-grad {
+    animation: none;
+    background-position: 0% 50%;
+  }
+}

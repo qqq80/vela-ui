@@ -1,0 +1,25 @@
+{
+  "name": "stack-cards",
+  "title": "Stack Cards",
+  "titleZh": "堆叠卡片",
+  "category": "surface",
+  "order": 31,
+  "description": "几张卡片叠成一摞，悬停或点击按钮后向两侧扇形展开。每张卡按 --i / --o 定位，展开用弹性曲线，适合步骤、套餐与特性对比。",
+  "descriptionEn": "A deck of cards that fans out on hover or via a toggle button, positioned with per-card offsets.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "surface",
+    "cards",
+    "stack",
+    "fan"
+  ],
+  "a11y": "展开按钮是原生 button，带 aria-expanded 与随状态切换的文案；卡片内容始终在 DOM 中，读屏按顺序可读；悬停只是增强，不依赖它也能通过按钮展开；reduced-motion 关闭位移过渡。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "count-up",
+  "title": "Count Up",
+  "titleZh": "数字滚动",
+  "category": "text",
+  "order": 23,
+  "description": "数字从起始值缓动跳到目标值的计数器。时长直接读取 --v-dur-3 令牌，减弱动效时立刻显示终值，支持前后缀，适合数据看板与营销数字。",
+  "descriptionEn": "A number that eases from a start value to the target, deriving its duration from the motion tokens.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "text",
+    "number",
+    "stat",
+    "counter"
+  ],
+  "a11y": "最终值以真实文本呈现，读屏可读到完整数字；动画期间不加 aria-live，避免逐帧播报；reduced-motion 直接跳到终值，不做任何过渡。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>lightbox · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./lightbox.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <figure class="v-lb">
+        <button class="v-lb__thumb" type="button" id="lb-open" aria-label="放大查看：令牌山脉插画">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='264' viewBox='0 0 440 264'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%2357e08b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='440' height='264' fill='%23121218'/%3E%3Ccircle cx='112' cy='100' r='52' fill='url(%23g)'/%3E%3Cpath d='M40 232 150 146 226 194 300 128 396 214 396 244 40 244Z' fill='%2326262f'/%3E%3Ccircle cx='336' cy='74' r='20' fill='%23c8f751'/%3E%3C/svg%3E" alt="令牌山脉插画" />
+        </button>
+        <figcaption class="v-lb__cap">令牌山脉 · 点击放大</figcaption>
+        <dialog class="v-lb__dialog" id="lb-dialog" aria-label="令牌山脉插画">
+          <button class="v-lb__close" type="button" id="lb-close" aria-label="关闭预览">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+          </button>
+          <img class="v-lb__full" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='264' viewBox='0 0 440 264'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%2357e08b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='440' height='264' fill='%23121218'/%3E%3Ccircle cx='112' cy='100' r='52' fill='url(%23g)'/%3E%3Cpath d='M40 232 150 146 226 194 300 128 396 214 396 244 40 244Z' fill='%2326262f'/%3E%3Ccircle cx='336' cy='74' r='20' fill='%23c8f751'/%3E%3C/svg%3E" alt="令牌山脉插画" />
+          <p class="v-lb__dialogcap">原生 dialog 灯箱 · Esc 或背景点击关闭</p>
+        </dialog>
+      </figure>
+      <p class="demo-note">点击缩略图放大 · 原生 dialog 焦点圈定</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lb-dialog');
+        document.getElementById('lb-open').addEventListener('click', function () {
+          dialog.showModal();
+        });
+        document.getElementById('lb-close').addEventListener('click', function () {
+          dialog.close();
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>
+  </body>
+</html>

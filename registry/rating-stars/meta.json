@@ -1,0 +1,25 @@
+{
+  "name": "rating-stars",
+  "title": "Rating Stars",
+  "titleZh": "星级评分",
+  "category": "micro",
+  "order": 19,
+  "description": "五颗星组成的评分控件，悬停预览、点击选定，方向键 / Home / End 可移动选择。使用 radiogroup 语义，支持受控与非受控。",
+  "descriptionEn": "A star rating control with hover preview, keyboard arrows and radiogroup semantics.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "rating",
+    "stars",
+    "radio",
+    "form"
+  ],
+  "a11y": "容器 role=\"radiogroup\" + aria-label，每颗星是 role=\"radio\" 的 button，带 aria-checked 与 roving tabindex；←/→/↑/↓/Home/End 切换并移动焦点；图标 aria-hidden；focus-visible 2px 描边。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

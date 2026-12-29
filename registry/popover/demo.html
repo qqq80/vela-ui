@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>popover · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./popover.css" />
+    <style>
+      .popover-demo { display: grid; grid-template-columns: repeat(2, auto); gap: 120px 80px; margin-top: 60px; }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="popover-demo" role="group" aria-label="气泡面板示例">
+        <div class="v-pop" data-side="bottom" id="pop-a">
+          <button class="v-pop__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-a-panel">
+            下方弹出
+            <svg class="v-pop__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+          </button>
+          <div class="v-pop__panel" id="pop-a-panel" role="dialog" aria-label="下方弹出" tabindex="-1">
+            <p style="margin: 0 0 8px; font-weight: 650">令牌即契约</p>
+            <p style="margin: 0; font-size: 13px; line-height: 1.6; color: var(--v-muted)">面板内容完全自由：说明文字、表单或快捷操作都可以放进来。</p>
+          </div>
+        </div>
+        <div class="v-pop" data-side="top" id="pop-b">
+          <button class="v-pop__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-b-panel">
+            上方弹出
+            <svg class="v-pop__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+          </button>
+          <div class="v-pop__panel" id="pop-b-panel" role="dialog" aria-label="上方弹出" tabindex="-1">
+            <p style="margin: 0; font-size: 13px; line-height: 1.6; color: var(--v-muted)">Esc 或点击外部即可关闭，焦点回到触发按钮。</p>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">点击触发 · Esc 或外部点击关闭</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var pops = Array.prototype.slice.call(document.querySelectorAll('.v-pop'));
+        function closeAll(except) {
+          pops.forEach(function (pop) {
+            if (pop === except) return;
+            pop.classList.remove('is-open');
+            pop.querySelector('.v-pop__trigger').setAttribute('aria-expanded', 'false');
+          });
+        }
+        pops.forEach(function (pop) {
+          var trigger = pop.querySelector('.v-pop__trigger');
+          var panel = pop.querySelector('.v-pop__panel');
+          trigger.addEventListener('click', function () {
+            var next = !pop.classList.contains('is-open');
+            closeAll(pop);
+            pop.classList.toggle('is-open', next);
+            trigger.setAttribute('aria-expanded', String(next));
+            if (next) panel.focus();
+          });
+          panel.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+              pop.classList.remove('is-open');
+              trigger.setAttribute('aria-expanded', 'false');
+              trigger.focus();
+            }
+          });
+        });
+        document.addEventListener('pointerdown', function (event) {
+          if (!event.target.closest('.v-pop')) closeAll(null);
+        });
+      })();
+    </script>
+  </body>
+</html>

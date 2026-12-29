@@ -1,0 +1,32 @@
+/* Vela UI · highlight-marker
+   Dependencies: tokens only. Variants (data-tone): accent | accent2 */
+
+.v-mark {
+  display: inline;
+  padding: 0 0.12em;
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(transparent 58%, color-mix(in srgb, var(--v-accent) 40%, transparent) 58%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: 0 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: v-mark-draw var(--v-dur-4) var(--v-ease-out) both;
+}
+
+.v-mark[data-tone='accent2'] {
+  background-image: linear-gradient(transparent 58%, color-mix(in srgb, var(--v-accent-2) 36%, transparent) 58%);
+}
+
+@keyframes v-mark-draw {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-mark {
+    animation: none;
+    background-size: 100% 100%;
+  }
+}

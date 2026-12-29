@@ -1,0 +1,26 @@
+{
+  "name": "popover",
+  "title": "Popover",
+  "titleZh": "气泡面板",
+  "category": "overlay",
+  "order": 26,
+  "description": "点击触发按钮弹出的锚定面板，可放在下方或上方。支持 Esc 与点击外部关闭，关闭后焦点回到触发按钮，适合放说明、表单与快捷操作。",
+  "descriptionEn": "An anchored panel that opens below or above its trigger, closing on Escape or outside click.",
+  "variants": [
+    "bottom",
+    "top"
+  ],
+  "deps": [],
+  "tags": [
+    "overlay",
+    "popover",
+    "panel",
+    "dialog"
+  ],
+  "a11y": "触发按钮带 aria-haspopup=\"dialog\"、aria-expanded 与 aria-controls；面板 role=\"dialog\"、tabindex=\"-1\"，打开时自动聚焦；Esc 与外部点击关闭并把焦点还给按钮；focus-visible 2px 描边。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

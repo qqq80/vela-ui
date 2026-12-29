@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>stack-cards · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./stack-cards.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-stack" id="stack-demo" data-open="false">
+        <div class="v-stack__deck">
+          <article class="v-stack__card" style="--i: 0; --o: -1">
+            <p class="v-stack__eyebrow">01 · 采集</p>
+            <h3 class="v-stack__title">复制源码</h3>
+            <p class="v-stack__text">一个组件就是一份 CSS 与薄封装，落进你的仓库，随便改。</p>
+          </article>
+          <article class="v-stack__card" style="--i: 1; --o: 0">
+            <p class="v-stack__eyebrow">02 · 编排</p>
+            <h3 class="v-stack__title">只认令牌</h3>
+            <p class="v-stack__text">时长、缓动、位移全部来自 --v-*，改一处全站跟着变。</p>
+          </article>
+          <article class="v-stack__card" style="--i: 2; --o: 1">
+            <p class="v-stack__eyebrow">03 · 发布</p>
+            <h3 class="v-stack__title">框架无关</h3>
+            <p class="v-stack__text">同一份 HTML 与类名，React、Vue、Svelte 都能直接套。</p>
+          </article>
+        </div>
+        <button class="v-stack__toggle" type="button" id="stack-toggle" aria-expanded="false">展开卡片</button>
+      </div>
+      <p class="demo-note">悬停扇开 · 或点击按钮展开</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('stack-demo');
+        var toggle = document.getElementById('stack-toggle');
+        toggle.addEventListener('click', function () {
+          var next = root.dataset.open !== 'true';
+          root.dataset.open = String(next);
+          toggle.setAttribute('aria-expanded', String(next));
+          toggle.textContent = next ? '收起卡片' : '展开卡片';
+        });
+      })();
+    </script>
+  </body>
+</html>

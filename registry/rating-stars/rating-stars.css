@@ -1,0 +1,83 @@
+/* Vela UI · rating-stars
+   Dependencies: tokens only. Variants: default */
+
+.v-stars {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--v-s-2);
+}
+
+.v-stars__list {
+  display: inline-flex;
+  gap: var(--v-s-1);
+}
+
+.v-stars__star {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v-r-2);
+  background: none;
+  color: var(--v-muted);
+  cursor: pointer;
+  transition:
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-spring);
+}
+
+.v-stars__star svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill-opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-stars__star:hover {
+  transform: scale(1.14);
+}
+
+.v-stars__star:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 1px;
+}
+
+.v-stars__star[data-preview='true'] {
+  color: var(--v-warning);
+}
+
+.v-stars__star[data-preview='true'] svg {
+  fill-opacity: 0.5;
+}
+
+.v-stars__star[data-on='true'] {
+  color: var(--v-warning);
+}
+
+.v-stars__star[data-on='true'] svg {
+  fill-opacity: 1;
+}
+
+.v-stars__value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--v-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-stars__star,
+  .v-stars__star svg {
+    transition-duration: 1ms;
+  }
+
+  .v-stars__star:hover {
+    transform: none;
+  }
+}

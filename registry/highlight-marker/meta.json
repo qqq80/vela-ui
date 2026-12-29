@@ -1,0 +1,25 @@
+{
+  "name": "highlight-marker",
+  "title": "Highlight Marker",
+  "titleZh": "荧光标记",
+  "category": "text",
+  "order": 25,
+  "description": "像荧光笔一样从左到右划过高亮文字。使用语义化的 mark 标签，支持 accent 与 accent2 两种色调，适合标题关键词与说明文字。",
+  "descriptionEn": "A highlighter stroke that sweeps behind inline text using the semantic mark element.",
+  "variants": [
+    "accent",
+    "accent2"
+  ],
+  "deps": [],
+  "tags": [
+    "text",
+    "marker",
+    "highlight"
+  ],
+  "a11y": "使用原生 <mark> 语义；高亮层为半透明令牌色，正文保持原文字色与可读对比度；reduced-motion 下直接呈现完整高亮。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>count-up · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./count-up.css" />
+    <style>
+      .demo-count { font-size: 46px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <p class="v-count demo-count" id="count-demo" data-target="1280" data-done="false" aria-label="累计 1280 位用户">1280<span class="v-count__suffix">位用户</span></p>
+      <p class="demo-note">挂载后从 0 滚动到目标值 · 时长取自 --v-dur-3</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('count-demo');
+        var target = Number(root.dataset.target || 0);
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var raw = getComputedStyle(root).getPropertyValue('--v-dur-3').trim();
+        var duration = Math.max((parseFloat(raw) || 380) * 2, 1);
+        if (reduced) return;
+        var start = 0;
+        var t0 = performance.now();
+        function tick(now) {
+          var t = Math.min(1, (now - t0) / duration);
+          var eased = 1 - Math.pow(1 - t, 3);
+          root.firstChild.nodeValue = String(Math.round(start + (target - start) * eased));
+          if (t < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            root.firstChild.nodeValue = String(target);
+            root.dataset.done = 'true';
+          }
+        }
+        root.dataset.done = 'false';
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

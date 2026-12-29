@@ -1,0 +1,51 @@
+/* Vela UI · split-text
+   Dependencies: tokens only. Variants (data-by): char | word */
+
+.v-split {
+  display: inline-block;
+  line-height: inherit;
+}
+
+.v-split__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.v-split__unit {
+  display: inline-block;
+  animation: v-split-in var(--v-dur-4) var(--v-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--v-stagger));
+}
+
+.v-split[data-by='word'] .v-split__unit {
+  margin-right: 0.28em;
+}
+
+@keyframes v-split-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--v-dist-3));
+    filter: blur(var(--v-blur-2));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-split__unit {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

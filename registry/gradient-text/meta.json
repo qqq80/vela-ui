@@ -1,0 +1,24 @@
+{
+  "name": "gradient-text",
+  "title": "Gradient Text",
+  "titleZh": "渐变流光文字",
+  "category": "text",
+  "order": 22,
+  "description": "背景裁剪到文字上的流动渐变标题。渐变由 accent-2 与 success 两枚令牌组成，浅色与深色主题都保持可读对比度，适合首屏标题与强调句。",
+  "descriptionEn": "Headline text with an animated gradient clipped to the glyphs, built from accessible theme tokens.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "text",
+    "gradient",
+    "heading"
+  ],
+  "a11y": "文字仍是真实文本节点，读屏与搜索引擎可直接读取；仅用 background-clip: text 上色。颜色取自 accent-2 与 success 令牌，明暗主题均保持对比度；reduced-motion 停止流动。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

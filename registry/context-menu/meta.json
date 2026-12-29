@@ -1,0 +1,25 @@
+{
+  "name": "context-menu",
+  "title": "Context Menu",
+  "titleZh": "右键菜单",
+  "category": "overlay",
+  "order": 27,
+  "description": "在区域内右键弹出的上下文菜单，位置跟随指针并自动收敛在容器内；键盘可用菜单键或 Shift+F10 打开，方向键与 Esc 全支持。",
+  "descriptionEn": "A right-click context menu positioned at the pointer, also reachable with the context-menu key or Shift+F10.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "overlay",
+    "menu",
+    "contextmenu",
+    "keyboard"
+  ],
+  "a11y": "区域可聚焦并带 aria-label，支持 ContextMenu 键 / Shift+F10 打开；菜单 role=\"menu\" + aria-label，项为 role=\"menuitem\" 的 button；↑↓/Home/End 移动、Esc 关闭并把焦点还给区域，外部点击关闭。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

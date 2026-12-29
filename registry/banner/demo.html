@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>banner · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./banner.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-banner" role="region" aria-label="通知" data-variant="info" data-open="true" data-demo-banner>
+        <div class="v-banner__clip">
+          <div class="v-banner__inner">
+            <span class="v-banner__dot" aria-hidden="true"></span>
+            <p class="v-banner__text">Vela UI 0.3.1 已发布：新增 14 个组件，共 41 个。</p>
+            <button class="v-banner__close" type="button" aria-label="关闭通知" data-dismiss>
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">点击 × 收起横幅 · 高度与透明度一起过渡</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('[data-demo-banner]').forEach(function (banner) {
+          banner.querySelector('[data-dismiss]').addEventListener('click', function () {
+            banner.dataset.open = 'false';
+            banner.setAttribute('aria-hidden', 'true');
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

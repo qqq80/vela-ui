@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>like-button · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./like-button.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row" role="group" aria-label="喜欢按钮示例">
+        <button class="v-like" type="button" aria-pressed="false" data-liked="false">
+          <span class="v-like__icon" aria-hidden="true">
+            <svg viewBox="0 0 18 18"><path d="M9 15.2 2.9 9.1a3.7 3.7 0 0 1 5.2-5.2L9 4.8l.9-.9a3.7 3.7 0 0 1 5.2 5.2z" /></svg>
+          </span>
+          <span class="v-like__label">喜欢</span>
+          <span class="v-like__count">128</span>
+        </button>
+      </div>
+      <p class="demo-note">点击爱心 · 弹起并让计数加一</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.v-like').forEach(function (btn) {
+          var count = btn.querySelector('.v-like__count');
+          btn.addEventListener('click', function () {
+            var next = btn.dataset.liked !== 'true';
+            btn.dataset.liked = String(next);
+            btn.setAttribute('aria-pressed', String(next));
+            count.textContent = String(Number(count.textContent) + (next ? 1 : -1));
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

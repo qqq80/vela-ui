@@ -26,6 +26,20 @@
   import GlowCard from '../../registry/glow-card/glow-card.svelte';
   import BorderBeam from '../../registry/border-beam/border-beam.svelte';
   import FlipCard from '../../registry/flip-card/flip-card.svelte';
+  import LikeButton from '../../registry/like-button/like-button.svelte';
+  import RatingStars from '../../registry/rating-stars/rating-stars.svelte';
+  import SegmentedControl from '../../registry/segmented-control/segmented-control.svelte';
+  import PinInput from '../../registry/pin-input/pin-input.svelte';
+  import GradientText from '../../registry/gradient-text/gradient-text.svelte';
+  import CountUp from '../../registry/count-up/count-up.svelte';
+  import SplitText from '../../registry/split-text/split-text.svelte';
+  import HighlightMarker from '../../registry/highlight-marker/highlight-marker.svelte';
+  import Popover from '../../registry/popover/popover.svelte';
+  import ContextMenu from '../../registry/context-menu/context-menu.svelte';
+  import Lightbox from '../../registry/lightbox/lightbox.svelte';
+  import Banner from '../../registry/banner/banner.svelte';
+  import GlassCard from '../../registry/glass-card/glass-card.svelte';
+  import StackCards from '../../registry/stack-cards/stack-cards.svelte';
 
   let checked = $state(false);
   let modal = $state(false);
@@ -33,6 +47,17 @@
   let toasts = $state();
   let theme = $state(false);
   let drawer = $state(false);
+  let liked = $state(false);
+  let rating = $state(3);
+  let seg = $state('列表');
+  let pinCode = $state('');
+  let dismissed = $state(false);
+  const thumbSrc =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%238b7bff'/%3E%3C/svg%3E";
+  const stackItems = [
+    { eyebrow: '01', title: '采集', text: '复制源码' },
+    { eyebrow: '02', title: '编排', text: '只认令牌' },
+  ];
 
   const tabs = [
     { label: '概览', content: '第一页' },
@@ -93,4 +118,18 @@
   <section data-test="glow"><GlowCard eyebrow="eyebrow" title="Glow">卡片正文</GlowCard></section>
   <section data-test="beam"><BorderBeam eyebrow="eyebrow" title="Beam">卡片正文</BorderBeam></section>
   <section data-test="flip"><FlipCard eyebrow="eyebrow" title="Flip" backTitle="背面" back="说明">卡片正文</FlipCard></section>
+  <section data-test="like"><LikeButton count={10} label="喜欢" liked={liked} onchange={(next) => (liked = next)} /></section>
+  <section data-test="stars"><RatingStars value={rating} defaultValue={3} label="评分" onchange={(n) => (rating = n)} /></section>
+  <section data-test="seg"><SegmentedControl options={['列表', '网格']} value={seg} label="视图" onchange={(v) => (seg = v)} /></section>
+  <section data-test="pin"><PinInput length={4} label="验证码" oncomplete={(code) => (pinCode = code)} /></section>
+  <section data-test="grad"><GradientText as="h2">渐变标题</GradientText></section>
+  <section data-test="count"><CountUp value={42} suffix="天" /></section>
+  <section data-test="split"><SplitText text="令牌" by="char" /></section>
+  <section data-test="mark"><HighlightMarker tone="accent2">高亮</HighlightMarker></section>
+  <section data-test="pop"><Popover label="面板"><p>面板内容</p></Popover></section>
+  <section data-test="ctx"><ContextMenu items={menuItems} label="右键菜单"><span>区域</span></ContextMenu></section>
+  <section data-test="lb"><Lightbox src={thumbSrc} alt="预览图" caption="示例" /></section>
+  <section data-test="banner"><Banner variant="success" ondismiss={() => (dismissed = true)}>已发布</Banner></section>
+  <section data-test="glass"><GlassCard eyebrow="eyebrow" title="Glass">卡片正文</GlassCard></section>
+  <section data-test="stack"><StackCards items={stackItems} /></section>
 </main>

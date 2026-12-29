@@ -1,0 +1,36 @@
+/* Vela UI · count-up
+   Dependencies: tokens only. Variants: default */
+
+.v-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.12em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.v-count__value {
+  display: inline-block;
+  transition: opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-count[data-done='false'] .v-count__value {
+  opacity: 0.78;
+}
+
+.v-count__prefix,
+.v-count__suffix {
+  font-size: 0.56em;
+  font-weight: 600;
+  color: var(--v-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-count__value {
+    transition-duration: 1ms;
+  }
+
+  .v-count[data-done='false'] .v-count__value {
+    opacity: 1;
+  }
+}

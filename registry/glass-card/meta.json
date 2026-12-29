@@ -1,0 +1,25 @@
+{
+  "name": "glass-card",
+  "title": "Glass Card",
+  "titleZh": "毛玻璃卡片",
+  "category": "surface",
+  "order": 30,
+  "description": "半透明毛玻璃卡片：backdrop-filter 模糊背后色彩、内描边压住高光，悬停时斜向扫过一道反光。适合叠在渐变或图片背景上的功能卡。",
+  "descriptionEn": "A frosted glass card with backdrop blur, a subtle inner highlight and a sheen sweep on hover.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "surface",
+    "glass",
+    "card",
+    "blur"
+  ],
+  "a11y": "装饰性卡片，语义为 article + h3；反光层 pointer-events: none 不拦截交互；毛玻璃基于 --v-surface 与 --v-text 令牌混合，明暗主题均保留足够对比度；reduced-motion 关闭反光动画与位移过渡。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

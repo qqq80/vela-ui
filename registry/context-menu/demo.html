@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>context-menu · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./context-menu.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-ctx" id="ctx-demo" tabindex="0" role="group" aria-label="右键打开菜单的示例区域">
+        <span>在这里点右键，或聚焦后按菜单键</span>
+        <div class="v-ctx__menu" role="menu" aria-label="示例菜单">
+          <button class="v-ctx__item" type="button" role="menuitem" data-label="重命名"><span>重命名</span><span class="v-ctx__hint">F2</span></button>
+          <button class="v-ctx__item" type="button" role="menuitem" data-label="复制链接"><span>复制链接</span><span class="v-ctx__hint">⌘C</span></button>
+          <button class="v-ctx__item v-ctx__item--danger" type="button" role="menuitem" data-label="删除"><span>删除</span><span class="v-ctx__hint">⌫</span></button>
+        </div>
+      </div>
+      <p class="demo-note" id="ctx-status">右键打开 · 方向键选择 · Esc 关闭</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('ctx-demo');
+        var menu = root.querySelector('.v-ctx__menu');
+        var status = document.getElementById('ctx-status');
+        var items = Array.prototype.slice.call(root.querySelectorAll('.v-ctx__item'));
+
+        function openAt(x, y) {
+          var maxX = Math.max(0, root.clientWidth - menu.offsetWidth);
+          var maxY = Math.max(0, root.clientHeight - menu.offsetHeight);
+          root.style.setProperty('--cx', Math.max(0, Math.min(x, maxX)) + 'px');
+          root.style.setProperty('--cy', Math.max(0, Math.min(y, maxY)) + 'px');
+          root.classList.add('is-open');
+          items[0].focus();
+        }
+        function close() {
+          root.classList.remove('is-open');
+        }
+        function center() {
+          openAt((root.clientWidth - menu.offsetWidth) / 2, (root.clientHeight - menu.offsetHeight) / 2);
+        }
+        root.addEventListener('contextmenu', function (event) {
+          event.preventDefault();
+          var rect = root.getBoundingClientRect();
+          openAt(event.clientX - rect.left, event.clientY - rect.top);
+        });
+        root.addEventListener('keydown', function (event) {
+          var open = root.classList.contains('is-open');
+          if (!open) {
+            if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+              event.preventDefault();
+              center();
+            }
+            return;
+          }
+          var i = items.indexOf(document.activeElement);
+          if (event.key === 'Escape') {
+            close();
+            root.focus();
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            items[(i + 1 + items.length) % items.length].focus();
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            items[(i - 1 + items.length) % items.length].focus();
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            items[0].focus();
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            items[items.length - 1].focus();
+          } else if (event.key === 'Tab') {
+            close();
+          }
+        });
+        items.forEach(function (item) {
+          item.addEventListener('click', function () {
+            status.textContent = '已选择：' + item.dataset.label;
+            close();
+            root.focus();
+          });
+        });
+        document.addEventListener('pointerdown', function (event) {
+          if (!root.contains(event.target)) close();
+        });
+      })();
+    </script>
+  </body>
+</html>

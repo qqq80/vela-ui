@@ -43,14 +43,14 @@ vela-ui/
 └── .github/workflows/     CI：check + build
 ```
 
-## 4. 组件清单（v0.3，27 个 / 4 类）
+## 4. 组件清单（v0.4，41 个 / 4 类）
 
 | 类别 | 组件 | 说明 |
 |---|---|---|
-| micro 微交互 | v0.1：`toggle-switch` `check-draw` `input-feedback` `tabs-slide`<br>v0.3：`theme-toggle` `ripple-button` `magnetic-button` `copy-button` | 表单反馈与状态切换、主题切换、点击水波纹、磁吸按钮、复制反馈 |
-| text 文本与数字 | v0.1：`text-reveal` `shimmer-text` `digit-roll`<br>v0.3：`typewriter` `text-scramble` `word-rotate` `marquee` | 标题入场、流光文字、数字滚动、打字机、噪声解码、词组轮播、跑马灯 |
-| overlay 浮层与折叠 | v0.1：`modal-scale` `toast-stack` `accordion-morph`<br>v0.3：`tooltip` `dropdown-menu` `drawer-sheet` | 居中/底部浮层、堆叠通知、高度过渡、四向气泡、键盘菜单、侧边/底部抽屉 |
-| surface 背景与卡片 | v0.1：`aurora-bg` `spotlight-card` `tilt-card`<br>v0.3：`glow-card` `border-beam` `flip-card` | 背景光晕、指针聚光卡片、3D 倾斜、跟随光环、旋转光束边框、翻面卡片 |
+| micro 微交互 | v0.1：`toggle-switch` `check-draw` `input-feedback` `tabs-slide`<br>v0.3：`theme-toggle` `ripple-button` `magnetic-button` `copy-button`<br>v0.4：`like-button` `rating-stars` `segmented-control` `pin-input` | 表单反馈与状态切换、主题切换、水波纹、磁吸、复制、喜欢、星级评分、分段选择、验证码 |
+| text 文本与数字 | v0.1：`text-reveal` `shimmer-text` `digit-roll`<br>v0.3：`typewriter` `text-scramble` `word-rotate` `marquee`<br>v0.4：`gradient-text` `count-up` `split-text` `highlight-marker` | 标题入场、流光、数字滚动、打字机、噪声解码、词组轮播、跑马灯、渐变标题、数字增长、逐字浮现、荧光标记 |
+| overlay 浮层与折叠 | v0.1：`modal-scale` `toast-stack` `accordion-morph`<br>v0.3：`tooltip` `dropdown-menu` `drawer-sheet`<br>v0.4：`popover` `context-menu` `lightbox` `banner` | 弹窗、通知、折叠、气泡、键盘菜单、抽屉、锚定面板、右键菜单、灯箱、可关闭横幅 |
+| surface 背景与卡片 | v0.1：`aurora-bg` `spotlight-card` `tilt-card`<br>v0.3：`glow-card` `border-beam` `flip-card`<br>v0.4：`glass-card` `stack-cards` | 背景光晕、聚光、3D 倾斜、跟随光环、光束边框、翻面、毛玻璃、堆叠展开卡片 |
 
 每个组件必交付五件套：`meta.json`（元数据 + 无障碍说明）、`<slug>.css`、`demo.html`（真实可交互）、`<slug>.jsx`（React 薄封装），以及 v0.2 起的 `<slug>.vue` / `<slug>.svelte` 封装。
 
@@ -133,7 +133,7 @@ vela-ui/
 | 优先级 | 事项 | 状态 / 说明 |
 |---|---|---|
 | P0 | 上述 visual CI 对齐 | ✅ 已完成（`a6bfe64`，CI #6 全绿） |
-| P2 | 组件扩充 13 → 27（4 类各 +4 以内） | ✅ 已完成（v0.3，见 §12） |
+| P2 | 组件扩充（13 → 27 → 41） | ✅ 已完成（v0.3 见 §12，v0.4 见 §13） |
 | P1 | npm 发布 `@vela-ui/cli` + 自定义域名 | 代码与 `npm pack` 已就绪，缺 npm token / DNS |
 | P1 | 端到端验证 `npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<slug>.json` | 协议兼容，尚未实跑 |
 | P2 | Pro 层：整页 blocks 与模板 | 见 README 路线图 |
@@ -159,3 +159,23 @@ vela-ui/
   - `flip-card` 用 `:focus` 而非 `:focus-visible`，鼠标点击同样翻面；`width: 300px; max-width: 100%` 防 flex 压缩。
 - **文档同步**：README 组件目录与统计、SKILL.md 组件清单、本文件 §4。」
 
+
+## 13. v0.4 增量：组件扩充 27 → 41
+
+- **新增 14 个组件**（micro 4 / text 4 / overlay 4 / surface 2），全部遵守令牌、降级守卫、focus-visible、体积预算与五件套约定：
+  - micro：`like-button`、`rating-stars`、`segmented-control`、`pin-input`
+  - text：`gradient-text`、`count-up`、`split-text`、`highlight-marker`
+  - overlay：`popover`、`context-menu`、`lightbox`、`banner`
+  - surface：`glass-card`、`stack-cards`
+- **质量数据**：41 个组件 CSS 合计 30.2 KB（gzip）、三种封装合计 71.2 KB（gzip），单件 CSS 最大 1165 B，CSS / 封装预算 1536 B 均未逼近；`npm run check` 0 error 0 warning。
+- **跨框架冒烟 74 项**：新增喜欢计数、星级键盘、分段滑块、验证码自动跳格与完成、文本特效渲染、数字达到目标、气泡 Esc 还焦点、右键菜单、灯箱原生 dialog、横幅收起、玻璃卡与堆叠卡片展开。
+- **视觉基线 123 张**：41 × light / dark / reduced-motion，Linux + Noto CJK + 固定 Chromium 生成后连跑两次 0 px。
+- **可访问性要点**：
+  - `rating-stars` 用 radiogroup / radio + roving tabindex，方向键与 Home/End 改值并移动焦点。
+  - `segmented-control` 同样用 radiogroup 语义，指示条坐标由 JS 写入 `--x / --w`。
+  - `lightbox` 用原生 `<dialog>` + `showModal()`，焦点圈定、Esc 与焦点归还交给浏览器。
+  - `context-menu` 支持右键、ContextMenu 键与 Shift+F10，位置按容器尺寸收敛；Esc 还焦点。
+  - `popover` 打开时聚焦面板，Esc / 外部点击关闭并把焦点还给触发按钮。
+  - `count-up` 从 `--v-dur-3` 令牌读取时长，减弱动效时直接显示终值。
+  - `split-text` 装饰单元 aria-hidden，另附视觉隐藏的完整原文；`gradient-text` 使用 accent-2 / success 两枚在明暗主题都可读的令牌色。
+- **测试钩子**：`gradient-text` / `split-text` 等只读组件在框架测试中通过渲染断言覆盖；交互组件均带真实点击 / 键盘断言。

@@ -1,0 +1,26 @@
+{
+  "name": "split-text",
+  "title": "Split Text",
+  "titleZh": "逐字浮现",
+  "category": "text",
+  "order": 24,
+  "description": "把文案按字符或单词拆开，自下而上逐字浮起的标题。每个单元按 --v-stagger 依次延迟，读屏仍读到一整句原文。",
+  "descriptionEn": "Splits copy into characters or words that rise in one by one with a staggered delay, while screen readers get the full sentence.",
+  "variants": [
+    "char",
+    "word"
+  ],
+  "deps": [],
+  "tags": [
+    "text",
+    "headline",
+    "stagger",
+    "reveal"
+  ],
+  "a11y": "拆分出的装饰单元全部 aria-hidden，另附视觉隐藏的完整原文节点，读屏与复制都得到整句；纯 CSS 动画，reduced-motion 下直接显示终态。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

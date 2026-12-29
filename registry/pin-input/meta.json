@@ -1,0 +1,25 @@
+{
+  "name": "pin-input",
+  "title": "PIN Input",
+  "titleZh": "验证码输入",
+  "category": "micro",
+  "order": 21,
+  "description": "逐位输入的验证码 / PIN 输入框。自动跳到下一格、退格回到上一格、左右方向键移动，支持整串粘贴，填满后触发完成回调。",
+  "descriptionEn": "One-time-code / PIN cells that auto-advance, support backspace, arrows and paste, and fire on completion.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "input",
+    "otp",
+    "pin",
+    "form"
+  ],
+  "a11y": "容器 role=\"group\" + aria-label 说明位数；每个 input 有 aria-label「第 n 位」；首格 autocomplete=\"one-time-code\"；输入框用 focus-visible 描边与底色区分焦点；完成态用边框与文字颜色提示且不依赖动画。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

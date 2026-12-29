@@ -1,0 +1,26 @@
+{
+  "name": "segmented-control",
+  "title": "Segmented Control",
+  "titleZh": "分段控制器",
+  "category": "micro",
+  "order": 20,
+  "description": "胶囊滑块在选项间滑动切换的分段控件。使用 radiogroup 语义与 roving tabindex，方向键 / Home / End 可切换，适合视图切换与紧凑筛选。",
+  "descriptionEn": "A compact segmented radio group whose pill slides between options, with full arrow-key support.",
+  "variants": [
+    "default",
+    "sm"
+  ],
+  "deps": [],
+  "tags": [
+    "segmented",
+    "radio",
+    "filter",
+    "form"
+  ],
+  "a11y": "容器 role=\"radiogroup\" + aria-label；选项为 role=\"radio\" 的 button，aria-checked 同步状态，roving tabindex；←/→/↑/↓/Home/End 切换并跟随焦点；滑块 aria-hidden，focus-visible 2px 描边。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

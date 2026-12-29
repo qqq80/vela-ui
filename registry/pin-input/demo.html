@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>pin-input · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./pin-input.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-pin" id="pin-demo" role="group" aria-label="验证码，4 位" data-complete="false">
+        <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="第 1 位" placeholder=" " />
+        <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="第 2 位" placeholder=" " />
+        <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="第 3 位" placeholder=" " />
+        <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="第 4 位" placeholder=" " />
+      </div>
+      <p class="demo-note" id="pin-status">输入 4 位数字 · 可整串粘贴</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('pin-demo');
+        var cells = Array.prototype.slice.call(root.querySelectorAll('.v-pin__cell'));
+        var status = document.getElementById('pin-status');
+
+        function code() {
+          return cells.map(function (cell) { return cell.value; }).join('');
+        }
+        function paint() {
+          var full = code().length === cells.length && cells.every(function (c) { return c.value; });
+          root.dataset.complete = String(full);
+          if (full) status.textContent = '已完成：' + code();
+        }
+        function fill(start, digits) {
+          digits.split('').forEach(function (ch, k) {
+            if (cells[start + k]) cells[start + k].value = ch;
+          });
+          var next = cells[Math.min(start + digits.length, cells.length - 1)];
+          next.focus();
+          paint();
+        }
+        cells.forEach(function (cell, i) {
+          cell.addEventListener('input', function () {
+            var digits = cell.value.replace(/\D/g, '');
+            if (digits.length > 1) {
+              fill(i, digits);
+              return;
+            }
+            cell.value = digits;
+            if (digits && i < cells.length - 1) cells[i + 1].focus();
+            paint();
+          });
+          cell.addEventListener('keydown', function (event) {
+            if (event.key === 'Backspace' && !cell.value && i > 0) {
+              cells[i - 1].focus();
+            } else if (event.key === 'ArrowLeft' && i > 0) {
+              cells[i - 1].focus();
+            } else if (event.key === 'ArrowRight' && i < cells.length - 1) {
+              cells[i + 1].focus();
+            }
+          });
+          cell.addEventListener('focus', function () { cell.select(); });
+          cell.addEventListener('paste', function (event) {
+            var text = (event.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, cells.length - i);
+            if (!text) return;
+            event.preventDefault();
+            fill(i, text);
+          });
+        });
+        paint();
+      })();
+    </script>
+  </body>
+</html>

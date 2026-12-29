@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>segmented-control · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./segmented-control.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-seg" id="seg-demo">
+        <div class="v-seg__list" role="radiogroup" aria-label="视图切换">
+          <span class="v-seg__pill" style="--x: 4px; --w: 62px" aria-hidden="true"></span>
+          <button class="v-seg__btn" type="button" role="radio" aria-checked="true" tabindex="0">列表</button>
+          <button class="v-seg__btn" type="button" role="radio" aria-checked="false" tabindex="-1">网格</button>
+          <button class="v-seg__btn" type="button" role="radio" aria-checked="false" tabindex="-1">紧凑</button>
+        </div>
+        <span class="v-seg__label">当前：列表</span>
+      </div>
+      <p class="demo-note">点击或方向键切换 · 胶囊滑块跟随</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('seg-demo');
+        var list = root.querySelector('.v-seg__list');
+        var pill = root.querySelector('.v-seg__pill');
+        var buttons = Array.prototype.slice.call(root.querySelectorAll('.v-seg__btn'));
+        var index = 0;
+
+        function place() {
+          var active = buttons[index];
+          pill.style.setProperty('--x', active.offsetLeft + 'px');
+          pill.style.setProperty('--w', active.offsetWidth + 'px');
+        }
+        function select(i) {
+          index = i;
+          buttons.forEach(function (btn, k) {
+            btn.setAttribute('aria-checked', String(k === i));
+            btn.tabIndex = k === i ? 0 : -1;
+          });
+          root.querySelector('.v-seg__label').textContent = '当前：' + buttons[i].textContent;
+          place();
+        }
+        buttons.forEach(function (btn, i) {
+          btn.addEventListener('click', function () { select(i); });
+          btn.addEventListener('keydown', function (event) {
+            var next = index;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % buttons.length;
+            else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = buttons.length - 1;
+            else return;
+            event.preventDefault();
+            select(next);
+            buttons[next].focus();
+          });
+        });
+        window.addEventListener('resize', place);
+        place();
+      })();
+    </script>
+  </body>
+</html>

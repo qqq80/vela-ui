@@ -78,9 +78,9 @@ async function runFramework(framework) {
   await page.goto(`http://127.0.0.1:${port}/${framework}.html`, { waitUntil: 'load' });
   const tag = (name) => `${framework} · ${name}`;
 
-  await expect(tag('mounts all 27 components'), async () => {
+  await expect(tag('mounts all 41 components'), async () => {
     const count = await page.locator('main > section').count();
-    await assert(count === 27, `expected 27 sections, got ${count}`);
+    await assert(count === 41, `expected 41 sections, got ${count}`);
   });
 
   await expect(tag('toggle-switch toggles'), async () => {
@@ -280,6 +280,107 @@ async function runFramework(framework) {
     await page.waitForTimeout(500);
     const transform = await page.locator('[data-test="flip"] .v-flip__inner').evaluate((el) => getComputedStyle(el).transform);
     await assert(transform.includes('matrix3d'), `flip did not rotate (got "${transform}")`);
+  });
+
+  await expect(tag('like-button toggles + counts'), async () => {
+    const like = page.locator('[data-test="like"] .v-like');
+    await like.scrollIntoViewIfNeeded();
+    await like.click();
+    await assert((await like.getAttribute('data-liked')) === 'true', 'like did not activate');
+    await assert((await like.getAttribute('aria-pressed')) === 'true', 'aria-pressed not set');
+    await assert((await like.locator('.v-like__count').textContent()) === '11', 'like count did not increment');
+  });
+
+  await expect(tag('rating-stars selects + arrows'), async () => {
+    const stars = page.locator('[data-test="stars"] .v-stars__star');
+    await page.locator('[data-test="stars"]').scrollIntoViewIfNeeded();
+    await stars.nth(3).click();
+    await assert((await stars.nth(3).getAttribute('aria-checked')) === 'true', 'star 4 not checked');
+    await page.keyboard.press('ArrowRight');
+    await assert((await page.locator('[data-test="stars"] .v-stars__value').textContent()) === '5 / 5', 'ArrowRight did not reach 5');
+  });
+
+  await expect(tag('segmented-control switches + pill moves'), async () => {
+    const buttons = page.locator('[data-test="seg"] .v-seg__btn');
+    await page.locator('[data-test="seg"]').scrollIntoViewIfNeeded();
+    await buttons.nth(1).click();
+    await page.waitForTimeout(450);
+    await assert((await buttons.nth(1).getAttribute('aria-checked')) === 'true', 'second segment not checked');
+    const width = await page.locator('[data-test="seg"] .v-seg__pill').evaluate((el) => el.style.getPropertyValue('--w'));
+    await assert(width && width !== '0px', `pill --w not measured (got "${width}")`);
+  });
+
+  await expect(tag('pin-input auto-advances + completes'), async () => {
+    const cells = page.locator('[data-test="pin"] .v-pin__cell');
+    await cells.nth(0).scrollIntoViewIfNeeded();
+    await cells.nth(0).click();
+    await page.keyboard.type('1234');
+    await assert((await page.locator('[data-test="pin"] .v-pin').getAttribute('data-complete')) === 'true', 'pin not complete');
+    const code = await cells.evaluateAll((els) => els.map((el) => el.value).join(''));
+    await assert(code === '1234', `pin code is "${code}"`);
+  });
+
+  await expect(tag('text effects render (gradient/split/marker)'), async () => {
+    await assert((await page.locator('[data-test="grad"] .v-grad').count()) === 1, 'gradient text missing');
+    await assert((await page.locator('[data-test="split"] .v-split__unit').count()) === 2, 'split units missing');
+    await assert((await page.locator('[data-test="split"] .v-split__sr').textContent()) === '令牌', 'split sr text missing');
+    await assert((await page.locator('[data-test="mark"] .v-mark').count()) === 1, 'marker missing');
+  });
+
+  await expect(tag('count-up reaches target'), async () => {
+    await page.locator('[data-test="count"] .v-count').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-test="count"] .v-count')?.dataset.done === 'true', null, { timeout: 3000 });
+    const text = await page.locator('[data-test="count"] .v-count').textContent();
+    await assert(text.includes('42') && text.includes('天'), `count text is "${text}"`);
+  });
+
+  await expect(tag('popover opens + Escape returns focus'), async () => {
+    const trigger = page.locator('[data-test="pop"] .v-pop__trigger');
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    await page.waitForTimeout(250);
+    await assert((await trigger.getAttribute('aria-expanded')) === 'true', 'popover did not open');
+    await page.keyboard.press('Escape');
+    await assert((await trigger.getAttribute('aria-expanded')) === 'false', 'Escape did not close popover');
+    await assert(await trigger.evaluate((el) => el === document.activeElement), 'focus did not return to trigger');
+  });
+
+  await expect(tag('context-menu opens + Escape'), async () => {
+    const ctx = page.locator('[data-test="ctx"] .v-ctx');
+    await ctx.scrollIntoViewIfNeeded();
+    await ctx.click({ button: 'right' });
+    await page.waitForTimeout(200);
+    await assert(await ctx.evaluate((el) => el.classList.contains('is-open')), 'context menu did not open');
+    await page.keyboard.press('Escape');
+    await assert(!(await ctx.evaluate((el) => el.classList.contains('is-open'))), 'Escape did not close context menu');
+  });
+
+  await expect(tag('lightbox opens dialog + Escape'), async () => {
+    await page.locator('[data-test="lb"] .v-lb__thumb').scrollIntoViewIfNeeded();
+    await page.locator('[data-test="lb"] .v-lb__thumb').click();
+    const dialog = page.locator('[data-test="lb"] dialog.v-lb__dialog');
+    await dialog.waitFor({ state: 'visible', timeout: 2000 });
+    await assert(await dialog.evaluate((el) => el.open), 'dialog not open');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    await assert(!(await dialog.evaluate((el) => el.open)), 'dialog did not close on Escape');
+  });
+
+  await expect(tag('banner dismiss collapses'), async () => {
+    const banner = page.locator('[data-test="banner"] .v-banner');
+    await page.locator('[data-test="banner"] .v-banner__close').scrollIntoViewIfNeeded();
+    await page.locator('[data-test="banner"] .v-banner__close').click();
+    await assert((await banner.getAttribute('data-open')) === 'false', 'banner did not collapse');
+  });
+
+  await expect(tag('glass-card + stack-cards toggle'), async () => {
+    await assert((await page.locator('[data-test="glass"] .v-glass').count()) === 1, 'glass card missing');
+    const stack = page.locator('[data-test="stack"] .v-stack');
+    await page.locator('[data-test="stack"] .v-stack__toggle').scrollIntoViewIfNeeded();
+    await page.locator('[data-test="stack"] .v-stack__toggle').click();
+    await assert((await stack.getAttribute('data-open')) === 'true', 'stack did not open');
+    const offset = await page.locator('[data-test="stack"] .v-stack__card').first().evaluate((el) => el.style.getPropertyValue('--o'));
+    await assert(offset !== '', 'stack card offset missing');
   });
 
   await expect(tag('no runtime console errors'), async () => {

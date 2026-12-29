@@ -1,0 +1,114 @@
+/* Vela UI · like-button
+   Dependencies: tokens only. Variants: default */
+
+.v-like {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  padding: 9px 16px;
+  border: 1px solid var(--v-border-strong);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-1) var(--v-ease-out);
+}
+
+.v-like:hover {
+  border-color: var(--v-muted);
+}
+
+.v-like:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-like:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-like__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.v-like__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition:
+    fill var(--v-dur-2) var(--v-ease-out),
+    stroke var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-like__icon::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v-like[data-liked='true'] {
+  color: var(--v-danger);
+  border-color: color-mix(in srgb, var(--v-danger) 55%, var(--v-border));
+  background: color-mix(in srgb, var(--v-danger) 12%, var(--v-surface));
+}
+
+.v-like[data-liked='true'] .v-like__icon svg {
+  fill: currentColor;
+}
+
+.v-like[data-liked='true'] .v-like__icon {
+  animation: v-like-pop var(--v-dur-3) var(--v-ease-spring);
+}
+
+.v-like[data-liked='true'] .v-like__icon::after {
+  animation: v-like-ring var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-like__count {
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+  text-align: left;
+}
+
+@keyframes v-like-pop {
+  0% { transform: scale(0.7); }
+  45% { transform: scale(1.28); }
+  100% { transform: none; }
+}
+
+@keyframes v-like-ring {
+  0% { opacity: 0.65; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-like,
+  .v-like__icon svg {
+    transition-duration: 1ms;
+  }
+
+  .v-like[data-liked='true'] .v-like__icon,
+  .v-like[data-liked='true'] .v-like__icon::after {
+    animation: none;
+  }
+}

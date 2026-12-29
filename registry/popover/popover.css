@@ -1,0 +1,105 @@
+/* Vela UI · popover
+   Dependencies: tokens only. Variants (data-side): bottom | top */
+
+.v-pop {
+  position: relative;
+  display: inline-block;
+}
+
+.v-pop__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  padding: 9px 15px;
+  border: 1px solid var(--v-border-strong);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-pop__trigger:hover {
+  border-color: var(--v-muted);
+}
+
+.v-pop__trigger:focus-visible,
+.v-pop__panel:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-pop__chevron {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--v-dur-2) var(--v-ease-spring);
+}
+
+.v-pop.is-open[data-side='bottom'] .v-pop__chevron {
+  transform: rotate(180deg);
+}
+
+.v-pop__panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--v-s-2));
+  z-index: 6;
+  width: min(260px, 80vw);
+  padding: var(--v-s-4);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+  transform-origin: top left;
+  opacity: 0;
+  scale: 0.96;
+  translate: 0 calc(var(--v-dist-1) * -1);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    scale var(--v-dur-2) var(--v-ease-spring),
+    translate var(--v-dur-2) var(--v-ease-out),
+    visibility calc(var(--v-dur-1) * 0) linear var(--v-dur-2);
+}
+
+.v-pop[data-side='top'] .v-pop__panel {
+  top: auto;
+  bottom: calc(100% + var(--v-s-2));
+  transform-origin: bottom left;
+}
+
+.v-pop.is-open .v-pop__panel {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    scale var(--v-dur-2) var(--v-ease-spring),
+    translate var(--v-dur-2) var(--v-ease-out),
+    visibility calc(var(--v-dur-1) * 0) linear calc(var(--v-dur-1) * 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-pop__trigger,
+  .v-pop__chevron,
+  .v-pop__panel {
+    transition-duration: 1ms;
+  }
+
+  .v-pop__panel {
+    scale: 1;
+  }
+}
