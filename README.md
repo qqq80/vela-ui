@@ -24,6 +24,25 @@
 | 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫 |
 | 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；123 张视觉基线防回归 |
 
+## 参考与同类项目
+
+这些项目把「组件源码可复制」这条路走通了，Vela 的设计理念有借鉴，**代码全部原创重写**（详见[许可](#许可)）。都可以直接打开体验页对比效果：
+
+| 项目 | 源码地址 | 体验网页 | 特点 |
+|---|---|---|---|
+| **Uiverse** | [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) | [uiverse.io](https://uiverse.io) | 社区驱动的最大 UI 片段库，3000+ 个 HTML / CSS / Tailwind / React 小部件；量大、风格杂，没有统一令牌与质量门禁 |
+| **Transitions.dev** | [Jakubantalik/transitions.dev](https://github.com/Jakubantalik/transitions.dev) | [transitions.dev](https://transitions.dev) | 18 段可交互 CSS 过渡，`t-*` 命名空间 + 语义变量 + `prefers-reduced-motion` 守卫，支持 CLI 与 Agent Skill；有动效体系但只有过渡、没有组件 |
+| **React Bits** | [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) | [reactbits.dev](https://reactbits.dev) | 100+ 个 React 动效组件，每个组件提供 JS/TS × CSS/Tailwind 四种变体；绑定 React，许可为 MIT + Commons Clause |
+| **Magic UI** | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | [magicui.design](https://magicui.design) | 面向设计工程师的动画组件与效果，shadcn 风格分发；绑定 React + Tailwind + Motion，MIT |
+| **Aceternity UI** | [github.com/aceternity](https://github.com/aceternity)（组件本体闭源） | [ui.aceternity.com](https://ui.aceternity.com) | 视觉冲击力强的 React + Tailwind 组件与整页 blocks；免费目录 + All-Access 付费，授权封闭 |
+
+更多同领域、也值得一看的项目：
+
+| 项目 | 源码地址 | 体验网页 | 特点 |
+|---|---|---|---|
+| **Motion Primitives** | [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives) | [motion-primitives.com](https://motion-primitives.com) | 基于 Motion 的 React 动画组件与交互原语，偏产品界面细节，MIT |
+| **Animata** | [codse/animata](https://github.com/codse/animata) | [animata.design](https://animata.design) | 167 个组件 / 效果 / 区块，支持 shadcn registry 安装；React + Tailwind，MIT |
+
 ## 快速开始
 
 ```bash
