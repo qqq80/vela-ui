@@ -2,6 +2,13 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import './drawer-sheet.css';
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 const props = defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: '筛选' },
@@ -17,6 +24,21 @@ let timer;
 
 function onKey(event) {
   if (event.key === 'Escape') emit('close');
+  else if (event.key === 'Tab') {
+    const items = panel.value?.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    if (!items?.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 }
 
 watch(
@@ -31,7 +53,8 @@ watch(
       nextTick(() => panel.value?.querySelector('button')?.focus());
     } else {
       visible.value = false;
-      timer = setTimeout(() => (mounted.value = false), 420);
+      const exit = Math.max(tokenMs('--v-dur-3', 380), tokenMs('--v-dur-2', 220)) + 16;
+      timer = setTimeout(() => (mounted.value = false), exit);
     }
   },
 );

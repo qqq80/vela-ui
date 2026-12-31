@@ -239,7 +239,7 @@ function layout({ title, description, root, content, page = 'doc', scripts = '' 
       desc: c.meta.description,
       tags: c.meta.tags || [],
     })),
-  );
+  ).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="zh-CN" data-theme="dark">
 <head>
@@ -307,7 +307,7 @@ ${content}
   </div>
 </div>
 
-<script>window.VELA_ROOT=${JSON.stringify(root)};window.VELA_INDEX=${indexJson};</script>
+<script>window.VELA_ROOT=${JSON.stringify(root).replace(/</g, '\\u003c')};window.VELA_INDEX=${indexJson};</script>
 <script src="${root}assets/site.js?v=${assetV('assets/site.js')}"></script>
 ${scripts}
 </body>
@@ -675,6 +675,8 @@ function llmsTxt() {
   lines.push(`npx ${SITE.cliPkg} add <name> --framework svelte  # Svelte 5 component`);
   lines.push(`npx shadcn@latest add https://qqq80.github.io/vela-ui/r/<name>.json`);
   lines.push('```');
+  lines.push('');
+  lines.push(`> Before \`${SITE.cliPkg}\` is published to npm, run the zero-dependency CLI from a repo clone: \`node packages/cli/bin/vela.mjs add <name>\`.`);
   lines.push('');
   lines.push('Always import tokens first: `@import "./vela-tokens.css";`');
   lines.push('');

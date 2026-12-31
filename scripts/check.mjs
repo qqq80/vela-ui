@@ -22,10 +22,36 @@ function fail(slug, message) {
   errors.push(`[${slug}] ${message}`);
 }
 
+/** Extract the body of @media (prefers-reduced-motion: reduce) by brace matching. */
+function reducedMotionBlock(css) {
+  const match = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{/);
+  if (!match) return '';
+  let depth = 1;
+  let i = match.index + match[0].length;
+  while (i < css.length && depth > 0) {
+    if (css[i] === '{') depth += 1;
+    else if (css[i] === '}') depth -= 1;
+    i += 1;
+  }
+  return css.slice(match.index + match[0].length, i - 1);
+}
+
 /** Strip comments and the reduced-motion media block so literals there are allowed. */
 function stripAllowed(css) {
   let out = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  out = out.replace(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\n\}/g, '');
+  const re = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{/g;
+  let match;
+  while ((match = re.exec(out))) {
+    let depth = 1;
+    let i = re.lastIndex;
+    while (i < out.length && depth > 0) {
+      if (out[i] === '{') depth += 1;
+      else if (out[i] === '}') depth -= 1;
+      i += 1;
+    }
+    out = out.slice(0, match.index) + out.slice(i);
+    re.lastIndex = match.index;
+  }
   return out;
 }
 
@@ -70,8 +96,12 @@ for (const slug of slugs) {
   if (/cubic-bezier\(/.test(stripped)) fail(slug, 'raw cubic-bezier() — use --v-ease-* tokens');
   if (/var\(--v-[\w-]+/.test(css) === false) fail(slug, 'CSS does not reference any --v-* token');
 
-  /* 3 — reduced-motion guard */
-  if (!/prefers-reduced-motion:\s*reduce/.test(css)) fail(slug, 'missing @media (prefers-reduced-motion: reduce) guard');
+  /* 3 — reduced-motion guard (present and actually disables motion) */
+  const rmBlock = reducedMotionBlock(css.replace(/\/\*[\s\S]*?\*\//g, ''));
+  if (!rmBlock) fail(slug, 'missing @media (prefers-reduced-motion: reduce) guard');
+  else if (!/(1ms|animation:\s*none|transition:\s*none)/.test(rmBlock)) {
+    fail(slug, 'reduced-motion guard does not disable motion (expected 1ms, animation: none or transition: none)');
+  }
 
   /* 4 — focus visibility (no outline: none without a visible focus substitute) */
   const interactive = /cursor:\s*pointer/.test(css);
@@ -145,6 +175,16 @@ for (const slug of slugs) {
   ];
   for (const file of built) {
     if (!existsSync(file)) fail(slug, `built artifact missing: ${file.slice(ROOT.length + 1)} — run npm run build`);
+  }
+
+  /* 9 — JS timers follow tokens (no raw millisecond setTimeout literals) */
+  for (const [ext, code] of [['jsx', jsx], ['vue', vue], ['svelte', svelte]]) {
+    const rawTimers = [...code.matchAll(/setTimeout\([^,]+,\s*(\d+(?:\.\d+)?)\s*\)/g)]
+      .map((m) => Number(m[1]))
+      .filter((n) => n >= 100);
+    if (rawTimers.length) {
+      fail(slug, `${ext} raw setTimeout duration(s) ${rawTimers.join(', ')} — read --v-dur-* via getComputedStyle`);
+    }
   }
 
   rows.push({

@@ -126,7 +126,7 @@
   width: 100%;
   background: var(--v-accent);
   transform-origin: left center;
-  animation: v-toast-timer calc(var(--v-dur-4) * 6) linear forwards;
+  animation: v-toast-timer var(--v-toast-ttl, calc(var(--v-dur-4) * 6)) linear forwards;
 }
 
 @keyframes v-toast-timer {

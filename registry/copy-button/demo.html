@@ -33,6 +33,12 @@
     <script src="./bridge.js"></script>
     <script>
       (function () {
+        function tokenMs(name, fallback) {
+          var raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+          var n = parseFloat(raw);
+          if (!isFinite(n)) return fallback;
+          return raw.slice(-2) === 'ms' ? n : n * 1000;
+        }
         document.querySelectorAll('.v-copy').forEach(function (btn) {
           var label = btn.querySelector('.v-copy__label');
           var live = btn.querySelector('.v-copy__live');
@@ -50,7 +56,7 @@
               btn.dataset.copied = 'false';
               label.textContent = '复制';
               live.textContent = '';
-            }, 1800);
+            }, tokenMs('--v-dur-4', 620) * 3);
           });
         });
       })();

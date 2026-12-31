@@ -2,6 +2,13 @@
 import { onBeforeUnmount, ref } from 'vue';
 import './copy-button.css';
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 const props = defineProps({
   value: { type: String, default: '' },
   label: { type: String, default: '复制' },
@@ -20,7 +27,7 @@ function copy() {
   emit('copied', props.value);
   navigator.clipboard?.writeText(props.value).catch(() => {});
   clearTimeout(timer);
-  timer = setTimeout(() => (copied.value = false), 1800);
+  timer = setTimeout(() => (copied.value = false), tokenMs('--v-dur-4', 620) * 3);
 }
 </script>
 

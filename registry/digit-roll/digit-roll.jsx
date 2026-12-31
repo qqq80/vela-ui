@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './digit-roll.css';
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 export default function DigitRoll({ value = 0, unit = '', duration = 1 }) {
   const target = useMemo(() => Math.round(Number(value) || 0), [value]);
   const [display, setDisplay] = useState(0);
@@ -11,7 +18,7 @@ export default function DigitRoll({ value = 0, unit = '', duration = 1 }) {
     const delta = target - from;
     if (!delta) return;
     const start = performance.now();
-    const total = 620 * duration;
+    const total = tokenMs('--v-dur-4', 620) * duration;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / total);
       setDisplay(Math.round(from + delta * (1 - Math.pow(1 - t, 3))));

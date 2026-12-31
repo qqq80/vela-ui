@@ -25,6 +25,9 @@ jobs:
       - name: Quality gates (metadata, tokens, a11y guards, compilers, size budget)
         run: npm run check
 
+      - name: CLI smoke (flags, install, registry)
+        run: npm run test:cli
+
       - name: Upload docs build
         uses: actions/upload-artifact@v4
         with:
@@ -43,7 +46,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Vue 3 + Svelte 5 runtime smoke (system Chrome on the runner)
+      - name: React + Vue 3 + Svelte 5 runtime smoke (system Chrome on the runner)
         run: npm run test:frameworks
         env:
           CHROME_PATH: /usr/bin/google-chrome
@@ -71,7 +74,7 @@ jobs:
         run: npx playwright-core install --with-deps chromium
       - name: Install CJK fonts (the demos contain Chinese copy)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-      - name: Visual regression (13 × light / dark / reduced-motion)
+      - name: Visual regression (41 × light / dark / reduced-motion)
         run: npm run visual
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -1,7 +1,14 @@
 <script>
   import './toast-stack.css';
 
-  let { max = 3, duration = 3720 } = $props();
+  function tokenMs(name, fallback) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return raw.endsWith('ms') ? n : n * 1000;
+  }
+
+  let { max = 3, duration = null } = $props();
 
   let items = $state([]);
   const timers = new Map();
@@ -9,11 +16,12 @@
 
   export function push({ variant = 'info', title, description } = {}) {
     const id = ++seed;
+    const ttl = duration ?? tokenMs('--v-dur-4', 620) * 6;
     items = [
       ...items.slice(-(max - 1)),
-      { id, variant, title, description, entering: true, leaving: false },
+      { id, variant, title, description, ttl, entering: true, leaving: false },
     ];
-    timers.set(id, setTimeout(() => remove(id), duration));
+    timers.set(id, setTimeout(() => remove(id), ttl));
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         const item = items.find((entry) => entry.id === id);
@@ -23,11 +31,13 @@
   }
 
   function remove(id) {
+    clearTimeout(timers.get(id));
+    timers.delete(id);
     items = items.map((item) => (item.id === id ? { ...item, leaving: true } : item));
     const timer = setTimeout(() => {
       items = items.filter((item) => item.id !== id);
       timers.delete(`x-${id}`);
-    }, 240);
+    }, tokenMs('--v-dur-2', 220) + 16);
     timers.set(`x-${id}`, timer);
   }
 
@@ -44,6 +54,7 @@
     <div
       class={`v-toast${item.entering ? ' is-entering' : ''}${item.leaving ? ' is-leaving' : ''}`}
       data-variant={item.variant}
+      style={`--v-toast-ttl: ${item.ttl}ms`}
       role={item.variant === 'error' ? 'alert' : 'status'}
     >
       <span class="v-toast__dot" aria-hidden="true"></span>

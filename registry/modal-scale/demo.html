@@ -33,6 +33,13 @@
         var panel = modal.querySelector('.v-modal__panel');
         var closing = null;
 
+        function tokenMs(name, fallback) {
+          var raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+          var n = parseFloat(raw);
+          if (!isFinite(n)) return fallback;
+          return raw.slice(-2) === 'ms' ? n : n * 1000;
+        }
+
         function open() {
           modal.hidden = false;
           requestAnimationFrame(function () {
@@ -49,9 +56,10 @@
           document.body.style.overflow = '';
           document.removeEventListener('keydown', onKey);
           clearTimeout(closing);
+          var exit = Math.max(tokenMs('--v-dur-3', 380), tokenMs('--v-dur-2', 220)) + 16;
           closing = setTimeout(function () {
             modal.hidden = true;
-          }, 420);
+          }, exit);
           trigger.focus();
         }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Visual regression for the 13 standalone demos × 3 modes (light / dark / reduced-motion).
+// Visual regression for the 41 standalone demos × 3 modes (light / dark / reduced-motion).
 // Zero framework runner: Playwright-core + pixelmatch. Baselines live in tests/visual/.
 //
 //   npm run visual            compare against baselines

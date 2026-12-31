@@ -1,6 +1,13 @@
 <script>
   import './copy-button.css';
 
+  function tokenMs(name, fallback) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return raw.endsWith('ms') ? n : n * 1000;
+  }
+
   let { value = '', label = '复制', copiedLabel = '已复制', variant = 'default', oncopied } = $props();
 
   let copied = $state(false);
@@ -12,7 +19,7 @@
     oncopied?.(value);
     navigator.clipboard?.writeText(value).catch(() => {});
     clearTimeout(timer);
-    timer = setTimeout(() => (copied = false), 1800);
+    timer = setTimeout(() => (copied = false), tokenMs('--v-dur-4', 620) * 3);
   }
 </script>
 

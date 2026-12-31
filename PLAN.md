@@ -23,7 +23,7 @@
 | 令牌源 | `packages/tokens/tokens.json` 单一数据源 | 同一份源生成 CSS 变量、Tailwind v4 `@theme`、交换 JSON |
 | 文档站 | 零依赖 Node 静态生成 + 手写 CSS/JS | 不引入构建工具链，构建即产物；每组件独立页面利于索引 |
 | 许可 | MIT（免费层） | 「集大成」靠社区供给，MIT 是企业与贡献者的最大公约数 |
-| 依赖 | 0 运行时依赖，0 devDependencies | `npm run build` 只需 Node ≥ 20；体积预算才有意义 |
+| 依赖 | 0 运行时依赖；devDependencies 仅用于构建校验与浏览器测试 | `npm run build` 只需 Node ≥ 20；体积预算才有意义 |
 
 > 合规：参考项目的设计理念（如 Transitions.dev 的命名空间 + 令牌做法）可借鉴，**代码一律重写**，不搬运 Aceternity / React Bits / Transitions.dev / Uiverse 的任何源码。
 

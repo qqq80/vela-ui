@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runtime smoke test for the Vue 3 and Svelte 5 wrappers.
+// Runtime smoke test for the React, Vue 3 and Svelte 5 wrappers.
 // Builds tests/frameworks with Vite, serves it, then drives real interactions in Chromium.
 import { build } from 'vite';
 import { chromium } from 'playwright-core';
@@ -18,7 +18,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
 };
 
-console.log('[frameworks] building Vue + Svelte harness…');
+console.log('[frameworks] building React + Vue + Svelte harness…');
 await build({ configFile: join(ROOT, 'tests', 'frameworks', 'vite.config.mjs'), logLevel: 'warn' });
 
 const server = createServer((req, res) => {
@@ -391,7 +391,7 @@ async function runFramework(framework) {
 }
 
 try {
-  for (const framework of ['vue', 'svelte']) {
+  for (const framework of ['react', 'vue', 'svelte']) {
     console.log(`[frameworks] testing ${framework}…`);
     await runFramework(framework);
   }
@@ -406,4 +406,4 @@ if (failures.length) {
   failures.forEach((failure) => console.error(`   - ${failure}`));
   process.exit(1);
 }
-console.log('  ✓ Vue & Svelte wrappers behave like the React originals\n');
+console.log('  ✓ React, Vue & Svelte wrappers behave identically\n');

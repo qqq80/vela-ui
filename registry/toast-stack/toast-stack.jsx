@@ -3,6 +3,13 @@ import './toast-stack.css';
 
 let seed = 0;
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 function Toast({ item, onClose }) {
   const [entering, setEntering] = useState(true);
 
@@ -15,6 +22,7 @@ function Toast({ item, onClose }) {
     <div
       className={`v-toast${entering ? ' is-entering' : ''}${item.leaving ? ' is-leaving' : ''}`}
       data-variant={item.variant}
+      style={{ '--v-toast-ttl': `${item.ttl}ms` }}
       role={item.variant === 'error' ? 'alert' : 'status'}
     >
       <span className="v-toast__dot" aria-hidden="true" />
@@ -30,26 +38,29 @@ function Toast({ item, onClose }) {
   );
 }
 
-export default function ToastStack({ max = 3, duration = 3720, renderTrigger }) {
+export default function ToastStack({ max = 3, duration, renderTrigger }) {
   const [items, setItems] = useState([]);
   const timers = useRef(new Map());
 
   const remove = useCallback((id) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
     setItems((list) => list.map((item) => (item.id === id ? { ...item, leaving: true } : item)));
     const timer = setTimeout(() => {
       setItems((list) => list.filter((item) => item.id !== id));
-      timers.current.delete(id);
-    }, 240);
+      timers.current.delete(`x-${id}`);
+    }, tokenMs('--v-dur-2', 220) + 16);
     timers.current.set(`x-${id}`, timer);
   }, []);
 
   const push = useCallback(
-    ({ variant = 'info', title, description }) => {
+    ({ variant = 'info', title, description } = {}) => {
       const id = ++seed;
-      setItems((list) => [...list.slice(-(max - 1)), { id, variant, title, description }]);
+      const ttl = duration ?? tokenMs('--v-dur-4', 620) * 6;
+      setItems((list) => [...list.slice(-(max - 1)), { id, variant, title, description, ttl }]);
       timers.current.set(
         id,
-        setTimeout(() => remove(id), duration),
+        setTimeout(() => remove(id), ttl),
       );
     },
     [max, duration, remove],

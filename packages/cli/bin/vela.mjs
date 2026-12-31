@@ -10,6 +10,7 @@ const LOCAL_REG = join(HERE, '..', '..', '..', 'apps', 'docs', 'r');
 const REMOTE_REG = 'https://qqq80.github.io/vela-ui/r';
 
 const args = process.argv.slice(2);
+const BOOLEAN_FLAGS = new Set(['force', 'all', 'help', 'version', 'css-only']);
 const flags = {};
 const positional = [];
 for (let i = 0; i < args.length; i += 1) {
@@ -17,7 +18,7 @@ for (let i = 0; i < args.length; i += 1) {
   if (arg.startsWith('--')) {
     const key = arg.slice(2);
     const next = args[i + 1];
-    if (next && !next.startsWith('--')) {
+    if (!BOOLEAN_FLAGS.has(key) && next && !next.startsWith('--')) {
       flags[key] = next;
       i += 1;
     } else {

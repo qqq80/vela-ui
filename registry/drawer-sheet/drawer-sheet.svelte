@@ -2,6 +2,13 @@
   import { untrack } from 'svelte';
   import './drawer-sheet.css';
 
+  function tokenMs(name, fallback) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return raw.endsWith('ms') ? n : n * 1000;
+  }
+
   let {
     open = false,
     title = '筛选',
@@ -20,6 +27,21 @@
 
   function onKey(event) {
     if (event.key === 'Escape') onclose?.();
+    else if (event.key === 'Tab') {
+      const items = panel?.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!items?.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
   }
 
   $effect(() => {
@@ -33,7 +55,8 @@
       requestAnimationFrame(() => panel?.querySelector('button')?.focus());
     } else {
       visible = false;
-      timer = setTimeout(() => (mounted = false), 420);
+      const exit = Math.max(tokenMs('--v-dur-3', 380), tokenMs('--v-dur-2', 220)) + 16;
+      timer = setTimeout(() => (mounted = false), exit);
     }
     return () => {
       clearTimeout(timer);

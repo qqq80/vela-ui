@@ -2,6 +2,13 @@
   import { untrack } from 'svelte';
   import './digit-roll.css';
 
+  function tokenMs(name, fallback) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return raw.endsWith('ms') ? n : n * 1000;
+  }
+
   let { value = 0, unit = '', duration = 1 } = $props();
 
   let display = $state(0);
@@ -15,7 +22,7 @@
     if (!delta) return;
     let frame = 0;
     const start = performance.now();
-    const total = 620 * duration;
+    const total = tokenMs('--v-dur-4', 620) * duration;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / total);
       display = Math.round(from + delta * (1 - Math.pow(1 - t, 3)));

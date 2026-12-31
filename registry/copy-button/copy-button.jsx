@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import './copy-button.css';
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 export default function CopyButton({
   value = '',
   label = '复制',
@@ -19,7 +26,7 @@ export default function CopyButton({
     onCopied?.(value);
     navigator.clipboard?.writeText(value).catch(() => {});
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1800);
+    timer.current = setTimeout(() => setCopied(false), tokenMs('--v-dur-4', 620) * 3);
   }
 
   return (

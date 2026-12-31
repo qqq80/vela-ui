@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './drawer-sheet.css';
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 export default function DrawerSheet({
   open,
   onClose,
@@ -22,7 +29,8 @@ export default function DrawerSheet({
       requestAnimationFrame(() => setVisible(true));
     } else {
       setVisible(false);
-      timer = setTimeout(() => setMounted(false), 420);
+      const exit = Math.max(tokenMs('--v-dur-3', 380), tokenMs('--v-dur-2', 220)) + 16;
+      timer = setTimeout(() => setMounted(false), exit);
     }
     return () => clearTimeout(timer);
   }, [open]);
@@ -34,6 +42,21 @@ export default function DrawerSheet({
     panelRef.current?.querySelector('button')?.focus();
     const onKey = (event) => {
       if (event.key === 'Escape') close();
+      else if (event.key === 'Tab') {
+        const items = panelRef.current?.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        if (!items?.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import ToggleSwitch from '../../registry/toggle-switch/toggle-switch.jsx';
+import CheckDraw from '../../registry/check-draw/check-draw.jsx';
+import InputFeedback from '../../registry/input-feedback/input-feedback.jsx';
+import TabsSlide from '../../registry/tabs-slide/tabs-slide.jsx';
+import TextReveal from '../../registry/text-reveal/text-reveal.jsx';
+import ShimmerText from '../../registry/shimmer-text/shimmer-text.jsx';
+import DigitRoll from '../../registry/digit-roll/digit-roll.jsx';
+import ModalScale from '../../registry/modal-scale/modal-scale.jsx';
+import ToastStack from '../../registry/toast-stack/toast-stack.jsx';
+import AccordionMorph from '../../registry/accordion-morph/accordion-morph.jsx';
+import AuroraBackground from '../../registry/aurora-bg/aurora-bg.jsx';
+import SpotlightCard from '../../registry/spotlight-card/spotlight-card.jsx';
+import TiltCard from '../../registry/tilt-card/tilt-card.jsx';
+import ThemeToggle from '../../registry/theme-toggle/theme-toggle.jsx';
+import RippleButton from '../../registry/ripple-button/ripple-button.jsx';
+import MagneticButton from '../../registry/magnetic-button/magnetic-button.jsx';
+import CopyButton from '../../registry/copy-button/copy-button.jsx';
+import Typewriter from '../../registry/typewriter/typewriter.jsx';
+import TextScramble from '../../registry/text-scramble/text-scramble.jsx';
+import WordRotate from '../../registry/word-rotate/word-rotate.jsx';
+import Marquee from '../../registry/marquee/marquee.jsx';
+import Tooltip from '../../registry/tooltip/tooltip.jsx';
+import DropdownMenu from '../../registry/dropdown-menu/dropdown-menu.jsx';
+import DrawerSheet from '../../registry/drawer-sheet/drawer-sheet.jsx';
+import GlowCard from '../../registry/glow-card/glow-card.jsx';
+import BorderBeam from '../../registry/border-beam/border-beam.jsx';
+import FlipCard from '../../registry/flip-card/flip-card.jsx';
+import LikeButton from '../../registry/like-button/like-button.jsx';
+import RatingStars from '../../registry/rating-stars/rating-stars.jsx';
+import SegmentedControl from '../../registry/segmented-control/segmented-control.jsx';
+import PinInput from '../../registry/pin-input/pin-input.jsx';
+import GradientText from '../../registry/gradient-text/gradient-text.jsx';
+import CountUp from '../../registry/count-up/count-up.jsx';
+import SplitText from '../../registry/split-text/split-text.jsx';
+import HighlightMarker from '../../registry/highlight-marker/highlight-marker.jsx';
+import Popover from '../../registry/popover/popover.jsx';
+import ContextMenu from '../../registry/context-menu/context-menu.jsx';
+import Lightbox from '../../registry/lightbox/lightbox.jsx';
+import Banner from '../../registry/banner/banner.jsx';
+import GlassCard from '../../registry/glass-card/glass-card.jsx';
+import StackCards from '../../registry/stack-cards/stack-cards.jsx';
+
+const tabs = [
+  { label: '概览', content: '第一页' },
+  { label: '价格', content: '第二页' },
+];
+const items = [
+  { title: '问题一', content: '回答一' },
+  { title: '问题二', content: '回答二' },
+];
+const menuItems = [
+  { label: '重命名', hint: 'F2' },
+  { label: '删除', danger: true },
+];
+const stackItems = [
+  { eyebrow: '01', title: '采集', text: '复制源码' },
+  { eyebrow: '02', title: '编排', text: '只认令牌' },
+];
+const thumbSrc =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%238b7bff'/%3E%3C/svg%3E";
+
+export default function App() {
+  const [modal, setModal] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+
+  return (
+    <main>
+      <section data-test="toggle"><ToggleSwitch label="开关" /></section>
+      <section data-test="check"><CheckDraw label="勾选" /></section>
+      <section data-test="tabs"><TabsSlide tabs={tabs} /></section>
+      <section data-test="accordion"><AccordionMorph items={items} /></section>
+      <section data-test="input"><InputFeedback /></section>
+      <section data-test="digit"><DigitRoll value={12} unit="天" /></section>
+      <section data-test="modal">
+        <button type="button" data-open onClick={() => setModal(true)}>open</button>
+        <ModalScale open={modal} title="标题" onClose={() => setModal(false)}><p>弹窗内容</p></ModalScale>
+      </section>
+      <section data-test="toast">
+        <ToastStack
+          renderTrigger={(push) => (
+            <button type="button" data-toast onClick={() => push({ variant: 'success', title: '已保存', description: 'React smoke' })}>
+              toast
+            </button>
+          )}
+        />
+      </section>
+      <section data-test="spot">
+        <SpotlightCard eyebrow="eyebrow" title="Spotlight" linkLabel="查看">卡片正文</SpotlightCard>
+      </section>
+      <section data-test="tilt"><TiltCard eyebrow="eyebrow" title="Tilt">卡片正文</TiltCard></section>
+      <section data-test="text"><TextReveal lines={['第一行', '第二行']} /></section>
+      <section data-test="shimmer"><ShimmerText>微光标题</ShimmerText></section>
+      <section data-test="aurora"><AuroraBackground><p>极光背景</p></AuroraBackground></section>
+      <section data-test="theme"><ThemeToggle label="深色" /></section>
+      <section data-test="ripple"><RippleButton>落盘</RippleButton></section>
+      <section data-test="magnet"><MagneticButton>磁吸</MagneticButton></section>
+      <section data-test="copy"><CopyButton value="vela-ui" /></section>
+      <section data-test="type"><Typewriter text="令牌" speed={40} /></section>
+      <section data-test="scramble"><TextScramble text="解码" /></section>
+      <section data-test="rotate"><WordRotate words={['发布', '迭代']} /></section>
+      <section data-test="marquee"><Marquee items={['甲', '乙']} /></section>
+      <section data-test="tip"><Tooltip content="提示" label="触发" /></section>
+      <section data-test="menu"><DropdownMenu items={menuItems} label="菜单" /></section>
+      <section data-test="drawer">
+        <button type="button" data-open onClick={() => setDrawer(true)}>drawer</button>
+        <DrawerSheet open={drawer} title="抽屉" onClose={() => setDrawer(false)}><p>抽屉内容</p></DrawerSheet>
+      </section>
+      <section data-test="glow"><GlowCard eyebrow="eyebrow" title="Glow">卡片正文</GlowCard></section>
+      <section data-test="beam"><BorderBeam eyebrow="eyebrow" title="Beam">卡片正文</BorderBeam></section>
+      <section data-test="flip"><FlipCard eyebrow="eyebrow" title="Flip" backTitle="背面" back="说明">卡片正文</FlipCard></section>
+      <section data-test="like"><LikeButton count={10} label="喜欢" /></section>
+      <section data-test="stars"><RatingStars defaultValue={3} label="评分" /></section>
+      <section data-test="seg"><SegmentedControl options={['列表', '网格']} label="视图" /></section>
+      <section data-test="pin"><PinInput length={4} label="验证码" /></section>
+      <section data-test="grad"><GradientText as="h2">渐变标题</GradientText></section>
+      <section data-test="count"><CountUp value={42} suffix="天" /></section>
+      <section data-test="split"><SplitText text="令牌" by="char" /></section>
+      <section data-test="mark"><HighlightMarker tone="accent2">高亮</HighlightMarker></section>
+      <section data-test="pop"><Popover label="面板"><p>面板内容</p></Popover></section>
+      <section data-test="ctx"><ContextMenu items={menuItems} label="右键菜单"><span>区域</span></ContextMenu></section>
+      <section data-test="lb"><Lightbox src={thumbSrc} alt="预览图" caption="示例" /></section>
+      <section data-test="banner"><Banner variant="success">已发布</Banner></section>
+      <section data-test="glass"><GlassCard eyebrow="eyebrow" title="Glass">卡片正文</GlassCard></section>
+      <section data-test="stack"><StackCards items={stackItems} /></section>
+    </main>
+  );
+}

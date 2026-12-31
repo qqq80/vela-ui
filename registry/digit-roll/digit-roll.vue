@@ -2,6 +2,13 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue';
 import './digit-roll.css';
 
+function tokenMs(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith('ms') ? n : n * 1000;
+}
+
 const props = defineProps({
   value: { type: Number, default: 0 },
   unit: { type: String, default: '' },
@@ -17,7 +24,7 @@ function animate() {
   const delta = target.value - from;
   if (!delta) return;
   const start = performance.now();
-  const total = 620 * props.duration;
+  const total = tokenMs('--v-dur-4', 620) * props.duration;
   const tick = (now) => {
     const t = Math.min(1, (now - start) / total);
     display.value = Math.round(from + delta * (1 - Math.pow(1 - t, 3)));

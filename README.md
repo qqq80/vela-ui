@@ -60,6 +60,10 @@ npx @vela-ui/cli add --all --css-only
 npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
 ```
 
+> **发布前可用方式**：`@vela-ui/cli` 尚未上架 npm，发布前请克隆仓库后直接运行零依赖 CLI：
+> `node packages/cli/bin/vela.mjs add toggle-switch`（或 `./packages/cli/bin/vela.mjs add toggle-switch`）。
+> `apps/docs/r/*.json` 已按 shadcn registry 协议生成，随 GitHub Pages 部署后可用。
+
 全局引入一次令牌：
 
 ```css

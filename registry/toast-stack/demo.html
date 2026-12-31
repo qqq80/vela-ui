@@ -31,12 +31,19 @@
         };
         var timers = new Set();
 
+        function tokenMs(name, fallback) {
+          var raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+          var n = parseFloat(raw);
+          if (!isFinite(n)) return fallback;
+          return raw.slice(-2) === 'ms' ? n : n * 1000;
+        }
+
         function dismiss(node) {
           if (!node || node.classList.contains('is-leaving')) return;
           node.classList.add('is-leaving');
           setTimeout(function () {
             node.remove();
-          }, 240);
+          }, tokenMs('--v-dur-2', 220) + 16);
         }
 
         function push(variant) {
@@ -62,12 +69,14 @@
             dismiss(node);
           });
           host.appendChild(node);
+          var ttl = tokenMs('--v-dur-4', 620) * 6;
+          node.style.setProperty('--v-toast-ttl', ttl + 'ms');
           requestAnimationFrame(function () {
             node.classList.remove('is-entering');
           });
           var timer = setTimeout(function () {
             dismiss(node);
-          }, 3720);
+          }, ttl);
           timers.add(timer);
         }
 
