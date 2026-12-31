@@ -28,6 +28,9 @@ jobs:
       - name: Preset gates (contrast, zero-drift, Figma parity)
         run: npm run check:presets
 
+      - name: Block gates (whitelist, namespace, token purity, size budget)
+        run: npm run check:blocks
+
       - name: CLI smoke (flags, install, registry)
         run: npm run test:cli
 

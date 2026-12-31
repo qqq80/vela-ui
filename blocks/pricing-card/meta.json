@@ -1,0 +1,13 @@
+{
+  "name": "pricing-card",
+  "title": "Pricing Card",
+  "titleZh": "定价卡",
+  "order": 1,
+  "description": "三档定价加月付/年付切换的组合区块：glow-card 做卡面、toggle-switch 切换计费周期、ripple-button 做行动按钮、gradient-text 做标题、tooltip 解释席位细则。",
+  "descriptionEn": "A three-tier pricing section with a billing-period switch, pointer-lit cards, ripple CTAs and an inline tooltip.",
+  "uses": ["glow-card", "gradient-text", "toggle-switch", "ripple-button", "tooltip"],
+  "presets": { "color": "paper-ink", "accent": "amber", "motion": "signature" },
+  "previewHeight": 720,
+  "tags": ["pricing", "marketing", "cards", "form"],
+  "a11y": "区块语义为 section + aria-labelledby 指向标题；计费切换是带可见文字标签的原生 checkbox（role=\"switch\"），Space 可切换，切换后价格与说明文本同步更新；每档套餐是 article + h3；行动按钮为原生 button 且带文字；提示气泡触发按钮有 aria-label 与 aria-describedby；禁用 JS 时仍展示默认月付价格与完整样式。"
+}

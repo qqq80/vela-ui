@@ -56,6 +56,9 @@ npx @vela-ui/cli add toggle-switch --framework svelte
 # 一次拿全部，只要 CSS（不要任何封装）
 npx @vela-ui/cli add --all --css-only
 
+# 安装场景区块（连它用到的组件一起装齐）
+npx @vela-ui/cli add --block pricing-card
+
 # 兼容 shadcn registry 协议，不用我们的 CLI 也行
 npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
 ```
@@ -95,6 +98,29 @@ node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion c
 - 动效预设：`signature` / `crisp` / `ceremonial`
 
 三者正交自由组合。每套均过 WCAG AA 对比度门禁（强调色另校验 `accent-ink/accent ≥ 4.5:1` 与 `accent-2` 在三套主题明暗底上的 `≥ 3:1`），reduced-motion 始终优先。设计工具可导入 `r/figma-variables.json`（由 `tokens.flat.json` 派生）。
+
+### 场景区块（Blocks）
+
+区块只做组合：把现有组件装配成可直接粘走的整页版块，**不改 `registry/` 任何文件**，组件计数仍是 41。每个区块只多一份布局 CSS、一份可选的渐进增强脚本和一段 HTML 片段，全部走 `--v-*` 令牌并自带 reduced-motion 守卫。
+
+```bash
+node packages/cli/bin/vela.mjs add --block pricing-card            # 区块 + 5 个依赖组件
+node packages/cli/bin/vela.mjs add --block pricing-card --framework vue
+```
+
+```css
+/* 引入顺序：tokens → 组件 CSS → 区块 CSS */
+@import './vela/vela-tokens.css';
+@import './vela/glow-card/glow-card.css'; /* …meta.uses 里的组件 */
+@import './vela/blocks/pricing-card/pricing-card.css';
+```
+
+```html
+<!-- 把 block.html 的 <section> 片段粘进页面，再在底部加载可选脚本 -->
+<script src="./vela/blocks/pricing-card/pricing-card.js"></script>
+```
+
+首批：`pricing-card`（定价卡，组合 glow-card · gradient-text · toggle-switch · ripple-button · tooltip）。每个区块有独立门禁 `npm run check:blocks`（详见下文），文档站在 `blocks.html` 画廊与 `blocks/<name>.html` 详情页，registry item 为 `r/blocks/<name>.json`（`type: "registry:block"`，`registryDependencies` 指向各组件）。
 
 React / Vue 3 / Svelte 5 中使用（三个封装行为一致，共用同一份 CSS）：
 
@@ -222,13 +248,16 @@ packages/
 registry/        唯一组件数据源，每个组件一个目录
   <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx / .vue / .svelte
   _shared/       预览页共用样式与主题桥接
+blocks/          场景区块数据源（L2，仅组合现有组件）
+  <name>/        meta.json · block.html · block.css · block.js（可选）
 scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · serve.mjs
+                 check-presets.mjs 预设门禁 · check-blocks.mjs 区块门禁
                  framework-check.mjs 跨框架冒烟 · visual.mjs 视觉回归
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
-  frameworks/    Vue / Svelte 真实交互测试页（Vite 构建）
+  frameworks/    React / Vue / Svelte 真实交互测试页（Vite 构建）
   visual/        123 张视觉基线（41 组件 × light / dark / reduced-motion）
-apps/docs/       构建产物：index / 41 个组件页 / playground / r/*.json / llms.txt
+apps/docs/       构建产物：index / 41 个组件页 / blocks 画廊与详情 / playground / r/*.json / llms.txt
 .github/         CI（verify + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
@@ -250,6 +279,15 @@ apps/docs/       构建产物：index / 41 个组件页 / playground / r/*.json 
 
 预设层由 `npm run check:presets` 单独守门：键集合、WCAG AA 对比度、时长单调、reduced-motion 收敛、Figma 适配一致与默认零漂移。
 
+区块层由 `npm run check:blocks` 单独守门（L1 的 41 组件门禁一条不放宽）：
+
+1. **元数据与白名单** — `meta.uses` 每个 slug 必须是 `registry/` 里真实存在的组件，且 `block.html` 必须真的用到了它的类；推荐预设必须在预设目录里
+2. **命名空间隔离** — `block.css` 只能定义 `.v-block` / `.vb-<name>__*`，`block.html` 只能用自有类名与 `meta.uses` 组件的类名，防止重复造组件或串改
+3. **令牌纯净** — `block.css` 禁止裸毫秒、裸 `cubic-bezier()`、裸色值（hex / rgb / hsl / 命名色）；`block.js` 禁止硬编码色值与裸计时
+4. **降级与无障碍** — 必须有真正的 `prefers-reduced-motion` 守卫；`block.js` 涉及动效时必须查询 reduced-motion；landmark + `aria-label(ledby)`、按钮必须有可访问名称、禁止内联 `style`
+5. **体积预算** — 布局 CSS ≤ 4 KB gzip，增强 JS ≤ 2 KB gzip，零 import / require
+6. **产物一致** — 构建出的 demo、`r/blocks/<name>.json`（`registry:block`，`registryDependencies` 指向各组件）、`r/blocks/index.json`、`blocks.html` 与 `blocks/<name>.html` 必须与源码逐字节一致
+
 当前 41 个组件 CSS 合计 **30.6 KB (gzip)**，三种封装合计 **76.1 KB (gzip)**，单件均 ≤ 1536 B，运行时依赖 **0**。
 
 ## 测试与验证
@@ -258,6 +296,7 @@ apps/docs/       构建产物：index / 41 个组件页 / playground / r/*.json 
 |---|---|
 | `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 9 道门禁 |
 | `npm run check:presets` | 3 色 × 7 强调色 × 3 动效预设层的对比度、覆盖范围、零漂移与导出一致性门禁 |
+| `npm run check:blocks` | 场景区块门禁：组件白名单、命名空间隔离、令牌纯净度、reduced-motion 守卫、4 KB / 2 KB 体积预算与构建产物一致性 |
 | `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
 | `npm run test:frameworks` | Vite 构建 41 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 111 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起…… |
 | `npm run visual` | 123 张截图（41 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
@@ -272,6 +311,7 @@ npm ci                  # 安装开发依赖（构建本身仍是零依赖，只
 npm run build           # tokens → docs → registry
 npm run check           # 质量门禁
 npm run check:presets   # 预设层门禁
+npm run check:blocks    # 区块门禁
 npm run test:cli        # CLI 冒烟
 npm run test:frameworks # React / Vue / Svelte 交互冒烟
 npm run visual          # 视觉回归
@@ -286,8 +326,9 @@ npm run dev             # http://127.0.0.1:4173/index.html
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
 - [x] 主题预设层（3 色 × 7 强调色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）
+- [x] 场景 blocks 层协议与首个区块 `pricing-card`（独立门禁 `check:blocks`、blocks 画廊与详情页、`vela add --block`、`registry:block`，见 [PLAN-v05.md](./PLAN-v05.md)）
+- [ ] 其余 5 个 blocks（`settings-panel` / `notification-center` / `auth-screen` / `metrics-hero` / `media-gallery`）与 18 张 blocks 专属基线（仅 Linux CI 生成）
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）
-- [ ] Pro 层：整页 blocks 与模板（见 [PLAN-v05.md](./PLAN-v05.md)）
 
 ## 贡献者
 

@@ -75,6 +75,7 @@ ${c.bold('Commands')}
   search <query>               Search by name, title, description or tag
   add <name...>                Copy component source into your project
   add --all                    Copy every component
+  add --block <name>           Copy a scene block plus every component it uses
   tokens                       Write tokens.css into your project
   preset --list                List color, accent and motion presets
   init                         Write vela.config.json, tokens + selected presets
@@ -96,6 +97,7 @@ ${c.bold('Examples')}
   npx @vela-ui/cli add spotlight-card --framework vue
   npx @vela-ui/cli add tilt-card --framework svelte --dir src/lib
   npx @vela-ui/cli add --all --css-only
+  npx @vela-ui/cli add --block pricing-card
   npx @vela-ui/cli preset --list
   npx @vela-ui/cli init --preset paper-ink --accent ocean --motion crisp --framework vue
 `);
@@ -127,31 +129,17 @@ async function list(query) {
   return 0;
 }
 
-async function add(names) {
-  const index = await readJson('index.json');
-  const known = new Set(index.items.map((item) => item.name));
-  const targets = names.includes('--all') || flags.all ? index.items.map((item) => item.name) : names;
-
-  if (!targets.length) {
-    console.log(c.red('Specify at least one component, or use --all.'));
-    return 1;
-  }
-
-  const unknown = targets.filter((name) => !known.has(name));
-  if (unknown.length) {
-    console.log(c.red(`Unknown component(s): ${unknown.join(', ')}`));
-    console.log(c.dim('Run `vela list` to see what is available.'));
-    return 1;
-  }
-
+function resolveFramework() {
   const baseDir = flags.dir || 'src/components';
   const framework = String(flags.framework || (flags['css-only'] ? 'css' : 'react')).toLowerCase();
   const allowed = ['react', 'vue', 'svelte', 'css', 'all'];
   if (!allowed.includes(framework)) {
-    console.log(c.red(`Unknown framework "${framework}". Use one of: ${allowed.join(', ')}.`));
-    return 1;
+    return { error: `Unknown framework "${framework}". Use one of: ${allowed.join(', ')}.` };
   }
-  const force = Boolean(flags.force);
+  return { baseDir, framework, force: Boolean(flags.force) };
+}
+
+async function installComponents(targets, { baseDir, framework, force }) {
   let written = 0;
   let skipped = 0;
 
@@ -197,9 +185,86 @@ async function add(names) {
     }
   }
 
+  return { written, skipped };
+}
+
+async function add(names) {
+  if (flags.block) return addBlock(flags.block);
+
+  const index = await readJson('index.json');
+  const known = new Set(index.items.map((item) => item.name));
+  const targets = names.includes('--all') || flags.all ? index.items.map((item) => item.name) : names;
+
+  if (!targets.length) {
+    console.log(c.red('Specify at least one component, or use --all.'));
+    return 1;
+  }
+
+  const unknown = targets.filter((name) => !known.has(name));
+  if (unknown.length) {
+    console.log(c.red(`Unknown component(s): ${unknown.join(', ')}`));
+    console.log(c.dim('Run `vela list` to see what is available.'));
+    return 1;
+  }
+
+  const cfg = resolveFramework();
+  if (cfg.error) {
+    console.log(c.red(cfg.error));
+    return 1;
+  }
+  const { written, skipped } = await installComponents(targets, cfg);
+
   console.log(`\n  ${c.green(`${written} file(s) written`)}, ${skipped} skipped.`);
   console.log(`  ${c.dim('Import tokens once in your global stylesheet:')} @import './vela/vela-tokens.css';`);
   console.log(`  ${c.dim('Docs:')} https://qqq80.github.io/vela-ui/components/${targets[0]}.html\n`);
+  return 0;
+}
+
+async function addBlock(name) {
+  if (name === true || !name) {
+    console.log(c.red('Usage: vela add --block <name>'));
+    return 1;
+  }
+  let item;
+  try {
+    item = await readJson(`blocks/${name}.json`);
+  } catch (error) {
+    console.log(c.red(`Unknown block "${name}".`));
+    console.log(c.dim('Registry items live at /r/blocks/<name>.json; run `vela blocks` in this repo to list blocks/.'));
+    return 1;
+  }
+  const cfg = resolveFramework();
+  if (cfg.error) {
+    console.log(c.red(cfg.error));
+    return 1;
+  }
+  const uses = (item.meta && item.meta.uses) || [];
+  console.log(`\n  ${c.accent(name)} ${c.dim(`· block, ${uses.length} component dependencies`)}`);
+  const comps = await installComponents(uses, cfg);
+
+  let written = 0;
+  let skipped = 0;
+  for (const file of item.files || []) {
+    const dest = join(cfg.baseDir, file.target);
+    if (existsSync(dest) && !cfg.force) {
+      console.log(`  ${c.dim('skip')}  ${dest} ${c.dim('(exists, use --force)')}`);
+      skipped += 1;
+      continue;
+    }
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, file.content);
+    console.log(`  ${c.green('add')}   ${dest} ${c.dim(`${kb(Buffer.byteLength(file.content))}`)}`);
+    written += 1;
+  }
+
+  const blockCss = join(cfg.baseDir, 'vela', 'blocks', name, `${name}.css`).replace(/\\/g, '/').replace(/^\.?\//, '');
+  const blockJs = `vela/blocks/${name}/${name}.js`;
+  const hasJs = (item.files || []).some((file) => file.target.endsWith('.js'));
+
+  console.log(`\n  ${c.green(`${comps.written + written} file(s) written`)}, ${comps.skipped + skipped} skipped.`);
+  console.log(`  ${c.dim('Import after component CSS:')} @import './${blockCss}';`);
+  console.log(`  ${c.dim('Markup:')} copy vela/blocks/${name}/${name}.html into your page${hasJs ? ` · load ${blockJs} at the end` : ''}`);
+  console.log(`  ${c.dim('Docs:')} https://qqq80.github.io/vela-ui/blocks/${name}.html\n`);
   return 0;
 }
 

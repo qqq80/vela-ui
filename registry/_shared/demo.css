@@ -51,6 +51,12 @@ body.demo::before {
   gap: var(--v-s-4);
 }
 
+/* Block previews: top-aligned so tall composite sections start from the heading. */
+body.demo.demo--block {
+  place-items: start center;
+  padding: var(--v-s-5);
+}
+
 .demo-note {
   margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

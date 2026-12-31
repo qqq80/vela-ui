@@ -5,6 +5,8 @@ packages/tokens/dist/
 apps/docs/r/
 apps/docs/demos/
 apps/docs/components/
+apps/docs/blocks/
+apps/docs/blocks.html
 apps/docs/assets/vela-tokens.css
 apps/docs/index.html
 apps/docs/playground.html

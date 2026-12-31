@@ -93,14 +93,15 @@ packages/tokens/
 ```
 blocks/
   <block-name>/
-    meta.json        # name, title, titleZh, description, uses:[slugs], presets:[ids], viewport, a11y
-    block.html       # 纯 HTML，仅用 .v-* 组件类 + --v-* 令牌
-    block.css        # 场景布局，仅用 --v-* 令牌，≤ 4 KB gzip
-    demo.html        # 独立预览，复用 registry/_shared/bridge.js
+    meta.json        # name, title, titleZh, order, description, descriptionEn, uses:[slugs], presets:{color,accent,motion}, previewHeight, tags, a11y
+    block.html       # 片段：<section class="v-block vb-<name>" data-block="<name>" aria-labelledby="…">，只用组件类 + 自有 .vb-<name>__* 类
+    block.css        # 场景布局，仅用 --v-* 令牌与自有命名空间，≤ 4 KB gzip，自带 reduced-motion 守卫
+    block.js         # 可选渐进增强：零 import/require、≤ 2 KB gzip、不写死色值与计时，涉及动效时查询 prefers-reduced-motion
 ```
 
 - **不改动 `registry/` 任何文件**，blocks 单独计数，不影响 `r/index.json` 的 `count: 41`。
-- shadcn 协议：`type: "registry:block"`，`registryDependencies` 指向同域 `/r/<slug>.json`（避免把组件源码重复嵌进每个 block）；`vela add --block` 则递归安装 `uses` 列表，实现一次命令开箱即用。
+- **demo 不手写**：首轮实测发现手写 `demo.html` 会和 `block.html` 形成双份真源；改为 `build-site.mjs` 用片段 + 共享壳生成 `apps/docs/demos/blocks/<name>.html`（链接 tokens / demo.css / 各组件 CSS / 区块 CSS 与可选 JS），`bridge.js` 照常接管主题、动效与 `vela:vars`。
+- shadcn 协议：`type: "registry:block"`，`registryDependencies` 指向同域 `/r/<slug>.json`（避免把组件源码重复嵌进每个 block）；`vela add --block` 则按 `meta.uses` 递归安装，实现一次命令开箱即用。
 
 ### 3.2 首批 6 个 blocks（全部由现有 41 件组合）
 
@@ -115,12 +116,19 @@ blocks/
 
 ### 3.3 门禁 `scripts/check-blocks.mjs`
 
-1. `meta.uses` 每个 slug 必须在 `registry/` 存在且通过 L1 门禁。
-2. `block.html` / `block.css` 不含裸毫秒、裸 `cubic-bezier`、非 `--v-*` 硬编码颜色。
-3. `block.css` 含 `@media (prefers-reduced-motion: reduce)` 且确实关闭动效；gzip ≤ 4 KB。
-4. `block.html` 含语义地标与可访问名称（`main`/`section`/`nav` + `aria-label` 或标题），交互元素不得仅有图标而无 `aria-label`。
-5. `demo.html` 可独立打开且通过 `bridge.js` 接受主题/动效/预设消息。
-6. 视觉基线：6 × 3 = 18 张，存 `tests/visual-blocks/`，与 L1 的 123 张分离，仅在 Linux CI 生成。
+1. `meta.uses` 每个 slug 必须在 `registry/` 存在，且 `block.html` 必须真的用到该组件的类；`meta.presets` 必须命中预设目录。
+2. `block.html` / `block.css` 不含裸毫秒、裸 `cubic-bezier`、裸色值（hex / rgb / hsl / 命名色）；`block.html` 禁用 `<script>` / `<style>` / 内联 `style`。
+3. 命名空间隔离：`block.css` 只能定义 `.v-block` 与 `.vb-<name>__*` / `.vb-<name>--*`；`block.html` 只能用自有类名、`is-*` 状态钩子与 `uses` 组件的类名。
+4. `block.css` 含 `@media (prefers-reduced-motion: reduce)` 且确实关闭动效；gzip ≤ 4 KB。`block.js` 可选，gzip ≤ 2 KB，禁 import / require / 写死色值 / 裸计时，加动效时必须查询 `prefers-reduced-motion`。
+5. `block.html` 含语义地标与可访问名称（landmark + `aria-label(ledby)`），按钮必须有可见文字或 `aria-label`；`data-block="<name>"` 必填。
+6. 构建产物一致：`apps/docs/demos/blocks/<name>.html`、`apps/docs/r/blocks/<name>.json`（`registry:block` + `registryDependencies`）、`r/blocks/index.json`、`blocks.html` 画廊与 `blocks/<name>.html` 详情页必须存在且内容与源码一致。
+7. 视觉基线：6 × 3 = 18 张，存 `tests/visual-blocks/`，与 L1 的 123 张分离，仅在 Linux CI 生成（待其余 5 个区块就位后接入）。
+
+### 3.4 实施记录
+
+- **2026-12-31 · 首个区块验证流程（`pricing-card`）**：`blocks/pricing-card/`（meta / block.html / block.css 1.2 KB gzip / block.js 0.9 KB gzip，组合 glow-card · gradient-text · toggle-switch · ripple-button · tooltip）；`scripts/check-blocks.mjs` + `npm run check:blocks` 接入 CI；`build-site.mjs` 生成 blocks demo、`r/blocks/*.json`、blocks 画廊与详情页、`llms.txt` 与导航；CLI `vela add --block <name>`（复用组件安装逻辑，`--framework` / `--dir` / `--force` 照常生效）与 `cli-check.mjs` 回归。
+- 浏览器实测：计费月/年切换（鼠标 + 键盘 Space）、tooltip 聚焦显示、ripple 水波生成与回收、glow 指针坐标、390px 无横向溢出、reduced-motion 下不生成水波但价格仍可切换。
+- **待做**：其余 5 个 blocks、18 张 blocks 基线（仅 CI 生成）、shadcn `registry:block` 跨目录解析实跑。
 
 ---
 

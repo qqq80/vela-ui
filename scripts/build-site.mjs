@@ -13,10 +13,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REG = join(ROOT, 'registry');
+const BLOCKS_SRC = join(ROOT, 'blocks');
 const DOCS = join(ROOT, 'apps', 'docs');
 const OUT_R = join(DOCS, 'r');
 const OUT_D = join(DOCS, 'demos');
 const OUT_C = join(DOCS, 'components');
+const OUT_B = join(DOCS, 'blocks');
 
 const SITE = {
   name: 'Vela UI',
@@ -95,7 +97,7 @@ if (!existsSync(distCss)) {
   process.exit(1);
 }
 
-for (const dir of [OUT_R, OUT_D, OUT_C]) {
+for (const dir of [OUT_R, OUT_D, OUT_C, OUT_B]) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
 }
@@ -131,6 +133,32 @@ const components = readdirSync(REG, { withFileTypes: true })
     };
   })
   .sort((a, b) => (a.meta.order ?? 99) - (b.meta.order ?? 99));
+
+/* -------------------------------------------------------- collect blocks */
+
+const blocks = existsSync(BLOCKS_SRC)
+  ? readdirSync(BLOCKS_SRC, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+      .map((d) => {
+        const base = join(BLOCKS_SRC, d.name);
+        const meta = JSON.parse(readFileSync(join(base, 'meta.json'), 'utf8'));
+        const html = readFileSync(join(base, 'block.html'), 'utf8').trim();
+        const css = readFileSync(join(base, 'block.css'), 'utf8');
+        const jsPath = join(base, 'block.js');
+        const js = existsSync(jsPath) ? readFileSync(jsPath, 'utf8') : '';
+        return {
+          slug: d.name,
+          meta,
+          html,
+          css,
+          js,
+          cssGzip: gz(css),
+          jsGzip: js ? gz(js) : 0,
+          tokens: [...new Set([...css.matchAll(/var\((--v-[\w-]+)/g)].map((m) => m[1]))],
+        };
+      })
+      .sort((a, b) => (a.meta.order ?? 99) - (b.meta.order ?? 99))
+  : [];
 
 /* ------------------------------------------------------- registry + demos */
 
@@ -230,6 +258,122 @@ for (const c of components) {
   });
 }
 
+/* -------------------------------------------------------- blocks artifacts */
+
+const OUT_DB = join(OUT_D, 'blocks');
+const OUT_RB = join(OUT_R, 'blocks');
+mkdirSync(OUT_DB, { recursive: true });
+mkdirSync(OUT_RB, { recursive: true });
+{
+  writeFileSync(join(OUT_DB, 'vela-tokens.css'), readFileSync(distCss, 'utf8'));
+  for (const file of ['demo.css', 'bridge.js']) {
+    writeFileSync(join(OUT_DB, file), readFileSync(join(REG, '_shared', file), 'utf8'));
+  }
+}
+const blockIndexItems = [];
+for (const b of blocks) {
+  const { slug, meta } = b;
+  const uses = meta.uses || [];
+
+  /* standalone demo: fragment + shared shell, so block.html stays the only markup source */
+  for (const used of uses) {
+    writeFileSync(join(OUT_DB, `${used}.css`), readFileSync(join(REG, used, `${used}.css`), 'utf8'));
+  }
+  writeFileSync(join(OUT_DB, `${slug}.css`), b.css);
+  if (b.js) writeFileSync(join(OUT_DB, `${slug}.js`), b.js);
+  const demo = `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(meta.title)} · Vela UI block</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+${uses.map((u) => `    <link rel="stylesheet" href="./${u}.css" />`).join('\n')}
+    <link rel="stylesheet" href="./${slug}.css" />
+  </head>
+  <body class="demo demo--block">
+${b.html}
+    <script src="./bridge.js"></script>
+${b.js ? `    <script src="./${slug}.js"></script>\n` : ''}  </body>
+</html>
+`;
+  writeFileSync(join(OUT_DB, `${slug}.html`), demo);
+
+  /* shadcn registry:block item — components stay referenced, never embedded twice */
+  const item = {
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+    name: slug,
+    type: 'registry:block',
+    title: meta.title,
+    description: meta.descriptionEn || meta.description,
+    dependencies: meta.deps || [],
+    registryDependencies: uses.map((u) => `https://qqq80.github.io/vela-ui/r/${u}.json`),
+    files: [
+      {
+        path: `vela/blocks/${slug}/${slug}.html`,
+        type: 'registry:component',
+        target: `vela/blocks/${slug}/${slug}.html`,
+        content: b.html,
+      },
+      {
+        path: `vela/blocks/${slug}/${slug}.css`,
+        type: 'registry:style',
+        target: `vela/blocks/${slug}/${slug}.css`,
+        content: b.css,
+      },
+      ...(b.js
+        ? [
+            {
+              path: `vela/blocks/${slug}/${slug}.js`,
+              type: 'registry:component',
+              target: `vela/blocks/${slug}/${slug}.js`,
+              content: b.js,
+            },
+          ]
+        : []),
+    ],
+    meta: {
+      titleZh: meta.titleZh,
+      uses,
+      presets: meta.presets || null,
+      tags: meta.tags || [],
+      a11y: meta.a11y,
+      size: { cssGzip: b.cssGzip, jsGzip: b.jsGzip },
+      previewHeight: meta.previewHeight || 720,
+    },
+  };
+  writeFileSync(join(OUT_RB, `${slug}.json`), JSON.stringify(item, null, 2));
+
+  blockIndexItems.push({
+    name: slug,
+    title: meta.title,
+    titleZh: meta.titleZh,
+    order: meta.order ?? 99,
+    description: meta.description,
+    descriptionEn: meta.descriptionEn,
+    uses,
+    presets: meta.presets || null,
+    tags: meta.tags || [],
+    cssGzip: b.cssGzip,
+    jsGzip: b.jsGzip,
+  });
+}
+writeFileSync(
+  join(OUT_RB, 'index.json'),
+  JSON.stringify(
+    {
+      name: 'vela-ui-blocks',
+      version: SITE.version,
+      generatedAt: new Date().toISOString(),
+      count: blockIndexItems.length,
+      items: blockIndexItems,
+    },
+    null,
+    2,
+  ),
+);
+
 writeFileSync(
   join(OUT_R, 'index.json'),
   JSON.stringify(
@@ -280,6 +424,7 @@ function layout({ title, description, root, content, page = 'doc', scripts = '' 
     </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="${root}index.html#components">组件</a>
+      <a href="${root}blocks.html">Blocks</a>
       <a href="${root}playground.html">Playground</a>
       <a href="${root}llms.txt">llms.txt</a>
       <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -709,6 +854,206 @@ function playgroundPage() {
   });
 }
 
+/* ----------------------------------------------------------------- blocks */
+
+function blocksPage() {
+  const cards = blocks
+    .map((b) => {
+      const { slug, meta } = b;
+      const uses = meta.uses || [];
+      return `<article class="card card--block">
+  <div class="card__preview card__preview--block">
+    <iframe class="card__frame card__frame--block" src="./demos/blocks/${slug}.html" data-demo="blocks/${slug}" loading="lazy" title="${esc(meta.title)} 区块预览，可直接操作" tabindex="-1"></iframe>
+    <span class="card__hint" aria-hidden="true">可直接交互</span>
+  </div>
+  <a class="card__meta" href="./blocks/${slug}.html" aria-label="查看 ${esc(meta.title)} 区块详情与源码">
+    <span class="card__title">${esc(meta.title)} <em>${esc(meta.titleZh)}</em></span>
+    <span class="card__uses">组合 ${uses.length} 个组件 · ${esc(uses.join(' · '))}</span>
+    <span class="card__row">
+      <span class="chip">${uses.length} 组件</span>
+      <span class="mono card__size">${kb(b.cssGzip)}${b.js ? ` + ${kb(b.jsGzip)} js` : ''}</span>
+      <span class="card__go" aria-hidden="true">详情 →</span>
+    </span>
+  </a>
+</article>`;
+    })
+    .join('\n');
+
+  const sample = blocks[0] ? blocks[0].slug : '<name>';
+  const content = `<main class="wrap pg blocks-page">
+  <header class="pg__head">
+    <p class="eyebrow">blocks · ${blocks.length}</p>
+    <h1 class="section-title">场景区块</h1>
+    <p class="pg__lead">把现有组件装配成可以直接粘走的整页版块：只多一层布局 CSS 和几十行渐进增强脚本，组件本身一行不改。用 <code>npx ${SITE.cliPkg} add --block &lt;name&gt;</code> 连用到的组件一次装齐。</p>
+  </header>
+
+  <div class="grid grid--blocks">
+    ${cards || '<p class="grid-empty">还没有区块。</p>'}
+  </div>
+
+  <section class="install__card blocks-page__install" aria-label="安装区块">
+    <div class="install__copy">
+      <p class="eyebrow">install</p>
+      <h2 class="section-title">一条命令，连依赖一起装</h2>
+      <p>区块只做组合：组件照常是组件，区块自己多一份布局 CSS、一份增强脚本和一段 HTML 片段。</p>
+    </div>
+    <div class="install__code">
+      <div class="code-row"><span class="code-row__label">vela cli</span><code>npx ${SITE.cliPkg} add --block ${sample}</code></div>
+      <div class="code-row"><span class="code-row__label">shadcn</span><code>npx shadcn@latest add https://qqq80.github.io/vela-ui/r/blocks/${sample}.json</code></div>
+      <div class="code-row"><span class="code-row__label">import</span><code>@import './vela/blocks/${sample}/${sample}.css';</code></div>
+    </div>
+  </section>
+</main>`;
+
+  return layout({
+    title: `Blocks · ${SITE.name}`,
+    description: 'Vela UI 场景区块：由现有组件组合而成的整页版块，一条命令连依赖组件一起安装。',
+    root: './',
+    content,
+    page: 'blocks',
+  });
+}
+
+function blockDetailPage(b) {
+  const { slug, meta } = b;
+  const uses = meta.uses || [];
+  const height = meta.previewHeight || 720;
+  const usedChips = uses
+    .map((u) => {
+      const comp = components.find((c) => c.slug === u);
+      return `<a class="chip" href="../components/${u}.html">${esc(comp ? comp.meta.title : u)}</a>`;
+    })
+    .join('');
+  const presetText = meta.presets
+    ? `${meta.presets.color} · ${meta.presets.accent} · ${meta.presets.motion}`
+    : '任意组合';
+  const presetChips = meta.presets
+    ? Object.entries(meta.presets)
+        .map(([kind, id]) => `<span class="chip"><span class="mono">${esc(kind)}</span> ${esc(id)}</span>`)
+        .join('')
+    : '<span class="block__hint">任意颜色 × 强调色 × 动效预设</span>';
+  const tokenChips = b.tokens.map((t) => `<code class="tok">${esc(t)}</code>`).join('');
+  const tabDefs = [
+    ['html', 'HTML', b.html, 'html'],
+    ['css', 'CSS', b.css, 'css'],
+    ...(b.js ? [['js', 'JS', b.js, 'js']] : []),
+  ];
+  const tabs = tabDefs
+    .map(
+      ([key, label], i) =>
+        `<button class="codetabs__tab${i === 0 ? ' is-active' : ''}" type="button" role="tab" aria-selected="${i === 0}" data-tab="${key}">${label}</button>`,
+    )
+    .join('');
+  const panes = tabDefs
+    .map(
+      ([key, , code, lang], i) =>
+        `<div class="codetab" data-pane="${key}"${i === 0 ? '' : ' hidden'}>
+            <button class="code-copy" type="button" data-copy-target="pane-${slug}-${key}">复制</button>
+            <pre class="code"><code id="pane-${slug}-${key}">${highlight(code, lang)}</code></pre>
+          </div>`,
+    )
+    .join('\n          ');
+
+  const installCmd = `npx ${SITE.cliPkg} add --block ${slug}`;
+  const content = `<main class="wrap detail">
+  <nav class="crumb" aria-label="面包屑">
+    <a href="../blocks.html">Blocks</a><span>/</span><b>${esc(meta.title)}</b>
+  </nav>
+
+  <header class="detail__head">
+    <div class="detail__heading">
+      <p class="eyebrow">block · ${slug}</p>
+      <h1 class="detail__title">${esc(meta.title)} <em>${esc(meta.titleZh)}</em></h1>
+      <p class="detail__lead">${esc(meta.description)}</p>
+      <p class="detail__lead-en">${esc(meta.descriptionEn)}</p>
+    </div>
+    <dl class="detail__specs">
+      <div><dt>布局 CSS gzip</dt><dd>${kb(b.cssGzip)}</dd></div>
+      <div><dt>增强 JS gzip</dt><dd>${b.js ? kb(b.jsGzip) : '—'}</dd></div>
+      <div><dt>组合组件</dt><dd>${uses.length}</dd></div>
+      <div><dt>推荐预设</dt><dd>${esc(presetText)}</dd></div>
+    </dl>
+  </header>
+
+  <section class="preview" aria-label="实时预览">
+    <div class="preview__bar">
+      <span class="preview__tag"><span class="dot dot--live"></span>live preview</span>
+      <div class="preview__actions">
+        <button class="preview__btn" type="button" data-replay>重播</button>
+        <button class="preview__btn" type="button" data-motion-toggle aria-pressed="false">减弱动效</button>
+        <a class="preview__btn" href="../demos/blocks/${slug}.html" target="_blank" rel="noreferrer">新窗口 ↗</a>
+      </div>
+    </div>
+    <div class="preview__stage">
+      <iframe class="preview__frame" id="preview-frame" style="height:${height}px" src="../demos/blocks/${slug}.html?theme=dark" data-demo="blocks/${slug}" title="${esc(meta.title)} 实时预览"></iframe>
+    </div>
+  </section>
+
+  <div class="detail__cols">
+    <div class="detail__main">
+      <section class="block">
+        <h2 class="block__title">安装区块</h2>
+        <div class="code-row code-row--wide">
+          <code>${installCmd}</code>
+          <button class="code-row__copy" type="button" data-copy="${installCmd}">复制</button>
+        </div>
+        <p class="block__hint">一条命令装上区块本体与 <code>meta.uses</code> 里的 ${uses.length} 个组件；也可以走 shadcn：<code>npx shadcn@latest add https://qqq80.github.io/vela-ui/r/blocks/${slug}.json</code></p>
+      </section>
+
+      <section class="block">
+        <div class="codetabs" data-codetabs>
+          <div class="codetabs__nav" role="tablist" aria-label="区块源码">${tabs}</div>
+          ${panes}
+        </div>
+      </section>
+
+      <section class="block">
+        <h2 class="block__title">接入顺序</h2>
+        <div class="code-row code-row--wide"><code>tokens.css → ${uses.map((u) => `${u}.css`).join(' → ')} → blocks/${slug}/${slug}.css</code></div>
+        <p class="block__hint">把 <code>${slug}.html</code> 里的 <code>&lt;section&gt;</code> 片段粘进页面即可${b.js ? `，并在页面底部加载 <code>${slug}.js</code>（无框架依赖、可重复执行）` : ''}；即使脚本没加载，版块内容与样式仍然完整可读。</p>
+      </section>
+
+      <section class="block">
+        <h2 class="block__title">无障碍</h2>
+        <p class="callout">${esc(meta.a11y)}</p>
+      </section>
+    </div>
+
+    <aside class="detail__side">
+      <section class="block">
+        <h2 class="block__title">用到的组件 <span class="count">${uses.length}</span></h2>
+        <div class="chips">${usedChips}</div>
+      </section>
+      <section class="block">
+        <h2 class="block__title">推荐预设</h2>
+        <div class="chips">${presetChips}</div>
+        <p class="block__hint">在 <code>&lt;html&gt;</code> 上声明 <code>data-preset</code> / <code>data-accent</code> / <code>data-motion-preset</code> 后生效，区块会自动跟随。</p>
+      </section>
+      <section class="block">
+        <h2 class="block__title">用到的令牌 <span class="count">${b.tokens.length}</span></h2>
+        <div class="toks">${tokenChips || '<span class="block__hint">—</span>'}</div>
+      </section>
+      <section class="block">
+        <h2 class="block__title">文件</h2>
+        <ul class="filelist">
+          <li><code>vela/blocks/${slug}/${slug}.html</code></li>
+          <li><code>vela/blocks/${slug}/${slug}.css</code></li>
+          ${b.js ? `<li><code>vela/blocks/${slug}/${slug}.js</code></li>` : ''}
+        </ul>
+      </section>
+    </aside>
+  </div>
+</main>`;
+
+  return layout({
+    title: `${meta.title}（${meta.titleZh}）· ${SITE.name} Block`,
+    description: meta.description,
+    root: '../',
+    content,
+    page: 'detail',
+  });
+}
+
 /* ---------------------------------------------------------------- llms.txt */
 
 function llmsTxt() {
@@ -742,6 +1087,15 @@ function llmsTxt() {
     lines.push(`  - registry: /r/${c.slug}.json · preview: /demos/${c.slug}.html`);
   }
   lines.push('');
+  lines.push('## Blocks');
+  lines.push('');
+  lines.push('Scene sections composed from the components above. Install a block and its component dependencies together: `npx @vela-ui/cli add --block <name>`. Layout CSS stays under 4 KB gzip and only uses `--v-*` tokens; `block.js` is optional progressive enhancement.');
+  lines.push('');
+  for (const b of blocks) {
+    lines.push(`- **${b.slug}**（${b.meta.titleZh}）: ${b.meta.descriptionEn || b.meta.description}`);
+    lines.push(`  - uses: ${(b.meta.uses || []).join(', ')} · css gzip ${kb(b.cssGzip)}${b.js ? ` · js gzip ${kb(b.jsGzip)}` : ''} · registry: /r/blocks/${b.slug}.json · preview: /demos/blocks/${b.slug}.html · docs: /blocks/${b.slug}.html`);
+  }
+  lines.push('');
   lines.push('## Conventions');
   lines.push('');
   lines.push('- Class prefix: `v-` (e.g. `.v-toggle`, `.v-spot`).');
@@ -753,6 +1107,8 @@ function llmsTxt() {
   lines.push('## Pages');
   lines.push('');
   lines.push('- /index.html — catalog');
+  lines.push('- /blocks.html — scene blocks gallery');
+  lines.push('- /blocks/<name>.html — block preview, HTML/CSS/JS source, used components, a11y notes');
   lines.push('- /playground.html — live token playground');
   lines.push(`- /components/<name>.html — preview, CSS/HTML/React source, tokens used, a11y notes`);
   lines.push('');
@@ -769,8 +1125,12 @@ writeFileSync(join(DOCS, 'index.html'), homePage());
   });
 }
 writeFileSync(join(DOCS, 'playground.html'), playgroundPage());
+writeFileSync(join(DOCS, 'blocks.html'), blocksPage());
+for (const b of blocks) {
+  writeFileSync(join(OUT_B, `${b.slug}.html`), blockDetailPage(b));
+}
 writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
 
 const totalCss = components.reduce((sum, c) => sum + c.cssGzip, 0);
-console.log(`[site] ${components.length} components · total CSS gzip ${kb(totalCss)}`);
-console.log(`[site] pages: index.html, ${components.length} detail pages, playground.html, llms.txt, r/*.json`);
+console.log(`[site] ${components.length} components · ${blocks.length} blocks · total CSS gzip ${kb(totalCss)}`);
+console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, llms.txt, r/*.json`);

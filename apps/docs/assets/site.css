@@ -1792,6 +1792,39 @@ kbd {
   }
 }
 
+/* ------------------------------------------------------------- blocks */
+
+.grid--blocks {
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+}
+
+.card__preview--block {
+  height: 380px;
+}
+
+/* Preview the whole section at desktop width, scaled down to half size. */
+.card__frame--block {
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+}
+
+.card__uses {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--v-muted);
+}
+
+.blocks-page__install {
+  margin-top: 44px;
+}
+
+@media (max-width: 760px) {
+  .grid--blocks {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

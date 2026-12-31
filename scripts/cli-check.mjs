@@ -58,6 +58,27 @@ try {
   const index = JSON.parse(readFileSync(join(ROOT, 'apps/docs/r/index.json'), 'utf8'));
   check('registry index count matches disk', index.count === 41, `got ${index.count}`);
 
+  const blockDir = mkdtempSync(join(tmpdir(), 'vela-cli-block-'));
+  try {
+    run(blockDir, ['add', '--block', 'pricing-card', '--framework', 'vue']);
+    const velaDir = join(blockDir, 'src/components/vela');
+    const blockOut = join(velaDir, 'blocks/pricing-card');
+    check(
+      'add --block installs block files + component dependencies',
+      existsSync(join(blockOut, 'pricing-card.html')) &&
+        existsSync(join(blockOut, 'pricing-card.css')) &&
+        existsSync(join(blockOut, 'pricing-card.js')) &&
+        existsSync(join(velaDir, 'vela-tokens.css')) &&
+        ['glow-card', 'gradient-text', 'toggle-switch', 'ripple-button', 'tooltip'].every(
+          (slug) => existsSync(join(velaDir, slug, `${slug}.css`)) && existsSync(join(velaDir, slug, `${slug}.vue`)),
+        ) &&
+        readFileSync(join(blockOut, 'pricing-card.html'), 'utf8').includes('data-block="pricing-card"') &&
+        !existsSync(join(velaDir, 'glow-card/glow-card.jsx')),
+    );
+  } finally {
+    rmSync(blockDir, { recursive: true, force: true });
+  }
+
   const presetList = run(tmp, ['preset', '--list']);
   check(
     'preset --list shows color + accent + motion presets',
