@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // L3 preset quality gates — runs locally and in CI (`npm run check:presets`).
-// Checks: key subsets · WCAG AA contrast · monotonic durations · reduced-motion collapse ·
-//         figma adapter parity · default zero-drift · built artifacts.
+// Checks: key subsets · WCAG AA contrast · accent overlay scope · monotonic durations ·
+//         reduced-motion collapse · figma adapter parity · default zero-drift · built artifacts.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +35,8 @@ function checkContrast(scope, c) {
     ['text', 'surface', 4.5],
     ['accent-ink', 'accent', 4.5],
     ['muted', 'bg', 3.0],
+    ['accent-2', 'bg', 3.0],
+    ['accent-2', 'surface', 3.0],
   ];
   for (const [fg, bg, min] of pairs) {
     const ratio = contrast(c[fg], c[bg]);
@@ -64,17 +66,20 @@ function resolve(kind, id) {
 
 /* 1 — catalog structure */
 const colorDir = readdirSync(join(TOKENS, 'presets', 'color')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+const accentDir = readdirSync(join(TOKENS, 'presets', 'accent')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
 const motionDir = readdirSync(join(TOKENS, 'presets', 'motion')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
 const colorIds = catalog.color.map((p) => p.id);
+const accentIds = catalog.accent.map((p) => p.id);
 const motionIds = catalog.motion.map((p) => p.id);
-for (const [kind, ids, files] of [['color', colorIds, colorDir], ['motion', motionIds, motionDir]]) {
+const idsByKind = { color: colorIds, accent: accentIds, motion: motionIds };
+for (const [kind, ids, files] of [['color', colorIds, colorDir], ['accent', accentIds, accentDir], ['motion', motionIds, motionDir]]) {
   if (ids.length !== files.length || ids.some((id) => !files.includes(id))) {
     fail(kind, `catalog ids ${ids.join(', ')} do not match files ${files.join(', ')}`);
   }
   if (new Set(ids).size !== ids.length) fail(kind, 'duplicate preset ids');
 }
-for (const key of ['color', 'motion']) {
-  if (!colorIds.includes(catalog.default[key]) && !(key === 'motion' && motionIds.includes(catalog.default[key]))) {
+for (const key of ['color', 'accent', 'motion']) {
+  if (!idsByKind[key].includes(catalog.default[key])) {
     fail('catalog', `default.${key} "${catalog.default[key]}" is not listed`);
   }
 }
@@ -88,6 +93,42 @@ for (const id of colorIds) {
       if (!(key in base.color[mode])) fail(scope, `${mode}.${key} is not a base color token`);
     }
     checkContrast(`${scope}/${mode}`, resolve('color', id)[mode]);
+  }
+}
+
+/* 2b — accent presets: overlay may only touch the accent family, and it must stay
+   legible when layered over every color preset in both modes. The default accent is
+   an empty overlay ("follow the color preset"), so it is exempt from cross checks. */
+const ACCENT_KEYS = ['accent', 'accent-ink', 'accent-2'];
+const colorThemes = colorIds.map((id) => ({ id, ...resolve('color', id) }));
+for (const id of accentIds) {
+  const overlay = loadOverlay('accent', id);
+  const scope = `accent/${id}`;
+  const isDefault = id === catalog.default.accent;
+  for (const top of Object.keys(overlay)) {
+    if (!['dark', 'light'].includes(top)) fail(scope, `unexpected top-level key "${top}"`);
+  }
+  for (const mode of ['dark', 'light']) {
+    const map = overlay[mode] || {};
+    for (const [key, value] of Object.entries(map)) {
+      if (!(key in base.color[mode])) fail(scope, `${mode}.${key} is not a base color token`);
+      else if (!ACCENT_KEYS.includes(key)) fail(scope, `${mode}.${key} is not an accent token (only ${ACCENT_KEYS.join(', ')} allowed)`);
+      if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) fail(scope, `${mode}.${key} must be #rrggbb, got ${value}`);
+    }
+    if (isDefault) continue;
+    for (const key of ACCENT_KEYS) {
+      if (!(key in map)) fail(scope, `${mode}.${key} is required for an explicit accent preset`);
+    }
+    if (!map.accent || !map['accent-ink']) continue;
+    const ink = contrast(map['accent-ink'], map.accent);
+    if (ink < 4.5) fail(scope, `${mode} accent-ink/accent contrast ${ink.toFixed(2)} < 4.5:1`);
+    if (!map['accent-2']) continue;
+    for (const theme of colorThemes) {
+      for (const bgKey of ['bg', 'surface']) {
+        const ratio = contrast(map['accent-2'], theme[mode][bgKey]);
+        if (ratio < 3.0) fail(scope, `${mode} accent-2 on ${theme.id}/${bgKey} contrast ${ratio.toFixed(2)} < 3.0:1`);
+      }
+    }
   }
 }
 
@@ -119,6 +160,15 @@ for (const mode of ['dark', 'light']) {
 for (const [key, value] of Object.entries(base.motion)) {
   if (defaultMotion[key] !== value) fail('default', `motion ${key} drifted from tokens.json`);
 }
+/* Default accent resolved against the default color theme must equal tokens.json. */
+const defaultAccentOverlay = loadOverlay('accent', catalog.default.accent) || {};
+for (const mode of ['dark', 'light']) {
+  const override = defaultAccentOverlay[mode] || {};
+  for (const key of ACCENT_KEYS) {
+    const value = key in override ? override[key] : defaultColor[mode][key];
+    if (value !== base.color[mode][key]) fail('default', `accent ${mode}.${key} drifted from tokens.json`);
+  }
+}
 
 /* 5 — built artifacts + reduced-motion collapse in motion preset CSS */
 const required = [
@@ -128,10 +178,24 @@ const required = [
   join(DIST, 'figma-variables.json'),
   join(DIST, 'presets', 'index.json'),
   ...colorIds.map((id) => join(DIST, 'presets', 'colors', `${id}.css`)),
+  ...accentIds.map((id) => join(DIST, 'presets', 'accents', `${id}.css`)),
   ...motionIds.map((id) => join(DIST, 'presets', 'motion', `${id}.css`)),
 ];
 for (const file of required) {
   if (!existsSync(file)) fail('artifacts', `missing ${file.slice(ROOT.length + 1)} — run npm run build`);
+}
+for (const id of accentIds) {
+  const path = join(DIST, 'presets', 'accents', `${id}.css`);
+  if (!existsSync(path)) continue;
+  const css = readFileSync(path, 'utf8');
+  const overlay = loadOverlay('accent', id);
+  const explicit = Boolean(Object.keys(overlay.dark || {}).length || Object.keys(overlay.light || {}).length);
+  if (explicit) {
+    if (!css.includes(`:root[data-accent='${id}']`)) fail(`accent/${id}`, 'built CSS must scope overrides with :root[data-accent] to beat color presets');
+    if (!css.includes(`:root[data-accent='${id}'][data-theme='light']`)) fail(`accent/${id}`, 'built CSS lacks a light-mode block');
+  } else if (/\{/.test(css)) {
+    fail(`accent/${id}`, 'default accent CSS must not declare overrides');
+  }
 }
 for (const id of motionIds) {
   const path = join(DIST, 'presets', 'motion', `${id}.css`);
@@ -170,4 +234,4 @@ if (errors.length) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`✓ presets: ${colorIds.length} color × ${motionIds.length} motion · AA contrast / zero-drift / figma parity OK`);
+console.log(`✓ presets: ${colorIds.length} color × ${accentIds.length} accent × ${motionIds.length} motion · AA contrast / zero-drift / figma parity OK`);

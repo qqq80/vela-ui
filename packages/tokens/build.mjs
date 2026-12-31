@@ -6,6 +6,7 @@
 //   dist/tokens.flat.json         Flat map for design tools (Figma variables, docs)
 //   dist/presets/index.json       Preset catalog with resolved values
 //   dist/presets/colors/*.css     Orthogonal color preset overlays
+//   dist/presets/accents/*.css    Orthogonal accent preset overlays (accent / accent-ink / accent-2)
 //   dist/presets/motion/*.css     Orthogonal motion preset overlays
 //   dist/figma-variables.json     Minimal Figma Variables adapter from tokens.flat.json
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -16,6 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, 'dist');
 const presetsDir = join(dist, 'presets');
 mkdirSync(join(presetsDir, 'colors'), { recursive: true });
+mkdirSync(join(presetsDir, 'accents'), { recursive: true });
 mkdirSync(join(presetsDir, 'motion'), { recursive: true });
 
 const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
@@ -57,6 +59,12 @@ function resolveColor(id) {
 
 function resolveMotion(id) {
   return { ...tokens.motion, ...readOverlay('motion', id) };
+}
+
+/* Accent presets override only the accent family. Empty overlay = "follow the color preset". */
+function resolveAccent(id) {
+  const overlay = readOverlay('accent', id);
+  return { dark: overlay.dark || {}, light: overlay.light || {} };
 }
 
 const reducedBlock = motionVars.map((v) => `  ${v}: 1ms;`).join('\n');
@@ -114,6 +122,7 @@ const presetCatalog = {
   version: catalog.version,
   default: catalog.default,
   color: [],
+  accent: [],
   motion: [],
 };
 
@@ -136,6 +145,36 @@ ${varBlock(resolved.light)}
     swatches: {
       dark: { bg: resolved.dark.bg, accent: resolved.dark.accent },
       light: { bg: resolved.light.bg, accent: resolved.light.accent },
+    },
+    vars: resolved,
+  });
+}
+
+for (const meta of catalog.accent) {
+  const resolved = resolveAccent(meta.id);
+  const isEmpty = !Object.keys(resolved.dark).length && !Object.keys(resolved.light).length;
+  /* :root[...] keeps specificity (0,2,0) / (0,3,0) above any [data-preset] rule,
+     so an accent preset always wins over the color theme regardless of import order. */
+  const file = isEmpty
+    ? `/*! Vela UI accent preset "${meta.id}" — follows the active color preset, no overrides. */\n`
+    : `/*! Vela UI accent preset "${meta.id}" — import after tokens.css. Overrides the accent family of any color preset. */
+:root[data-accent='${meta.id}'] {
+${varBlock(resolved.dark)}
+}
+
+:root[data-accent='${meta.id}'][data-theme='light'] {
+${varBlock(resolved.light)}
+}
+`;
+  writeFileSync(join(presetsDir, 'accents', `${meta.id}.css`), file);
+  const swatchSource = isEmpty
+    ? { dark: tokens.color.dark, light: tokens.color.light }
+    : resolved;
+  presetCatalog.accent.push({
+    ...meta,
+    swatches: {
+      dark: { accent: swatchSource.dark.accent, 'accent-ink': swatchSource.dark['accent-ink'], 'accent-2': swatchSource.dark['accent-2'] },
+      light: { accent: swatchSource.light.accent, 'accent-ink': swatchSource.light['accent-ink'], 'accent-2': swatchSource.light['accent-2'] },
     },
     vars: resolved,
   });
@@ -200,5 +239,5 @@ writeFileSync(join(dist, 'figma-variables.json'), JSON.stringify(figma, null, 2)
 const count = Object.keys(flat).length;
 console.log(
   `[tokens] v${tokens.version} → ${count} tokens (css / tailwind / flat json / figma json) · ` +
-  `${presetCatalog.color.length} color × ${presetCatalog.motion.length} motion presets`,
+  `${presetCatalog.color.length} color × ${presetCatalog.accent.length} accent × ${presetCatalog.motion.length} motion presets`,
 );

@@ -76,10 +76,13 @@ ${c.bold('Commands')}
   add <name...>                Copy component source into your project
   add --all                    Copy every component
   tokens                       Write tokens.css into your project
-  preset --list                List color and motion presets
+  preset --list                List color, accent and motion presets
   init                         Write vela.config.json, tokens + selected presets
 
 ${c.bold('Options')}
+  --preset <id>                Color preset for init (default: electrolime)
+  --accent <id>                Accent preset for init (default: theme, i.e. follow color)
+  --motion <id>                Motion preset for init (default: signature)
   --dir <path>                 Base directory (default: src/components)
   --framework <name>           react (default) · vue · svelte · css · all
   --css-only                   Shorthand for --framework css
@@ -94,7 +97,7 @@ ${c.bold('Examples')}
   npx @vela-ui/cli add tilt-card --framework svelte --dir src/lib
   npx @vela-ui/cli add --all --css-only
   npx @vela-ui/cli preset --list
-  npx @vela-ui/cli init --preset paper-ink --motion crisp --framework vue
+  npx @vela-ui/cli init --preset paper-ink --accent ocean --motion crisp --framework vue
 `);
 }
 
@@ -222,12 +225,18 @@ async function presets() {
     const mark = p.id === cat.default.color ? c.green(' (default)') : '';
     console.log(`  ${c.accent(pad(p.id, 14))}${pad(p.label, 12)} ${c.dim(p.description)}${mark}`);
   }
+  console.log('\n  Accent presets');
+  for (const p of cat.accent) {
+    const mark = p.id === cat.default.accent ? c.green(' (default)') : '';
+    const swatch = (p.vars && p.vars.dark && p.vars.dark.accent) || (p.swatches && p.swatches.dark && p.swatches.dark.accent) || '—';
+    console.log(`  ${c.accent(pad(p.id, 14))}${pad(p.label, 12)} ${pad(swatch, 9)} ${c.dim(p.description)}${mark}`);
+  }
   console.log('\n  Motion presets');
   for (const p of cat.motion) {
     const mark = p.id === cat.default.motion ? c.green(' (default)') : '';
     console.log(`  ${c.accent(pad(p.id, 14))}${pad(p.label, 12)} ${pad(p.dur4, 7)} ${c.dim(p.description)}${mark}`);
   }
-  console.log(`\n  Set with: ${c.dim('vela init --preset <color> --motion <motion>')}\n`);
+  console.log(`\n  Set with: ${c.dim('vela init --preset <color> --accent <accent> --motion <motion>')}\n`);
   return 0;
 }
 
@@ -240,23 +249,31 @@ async function init() {
     return 1;
   }
   const colorId = String(flags.preset || cat.default.color);
+  const accentId = String(flags.accent || cat.default.accent);
   const motionId = String(flags.motion || cat.default.motion);
   const colorIds = cat.color.map((p) => p.id);
+  const accentIds = cat.accent.map((p) => p.id);
   const motionIds = cat.motion.map((p) => p.id);
   if (!colorIds.includes(colorId)) {
     console.log(c.red(`Unknown color preset "${colorId}". Run \`vela preset --list\`.`));
+    return 1;
+  }
+  if (!accentIds.includes(accentId)) {
+    console.log(c.red(`Unknown accent preset "${accentId}". Run \`vela preset --list\`.`));
     return 1;
   }
   if (!motionIds.includes(motionId)) {
     console.log(c.red(`Unknown motion preset "${motionId}". Run \`vela preset --list\`.`));
     return 1;
   }
+  const explicitAccent = accentId !== cat.default.accent;
 
   const baseDir = flags.dir || 'src/components';
   const velaDir = join(baseDir, 'vela');
   const targets = [
     ['vela-tokens.css', 'tokens.css'],
     [join('presets', 'colors', `${colorId}.css`), `presets/colors/${colorId}.css`],
+    ...(explicitAccent ? [[join('presets', 'accents', `${accentId}.css`), `presets/accents/${accentId}.css`]] : []),
     [join('presets', 'motion', `${motionId}.css`), `presets/motion/${motionId}.css`],
   ];
   let written = 0;
@@ -277,10 +294,12 @@ async function init() {
     framework,
     dir: baseDir,
     colorPreset: colorId,
+    accentPreset: accentId,
     motionPreset: motionId,
     tokens: join(velaDir, 'vela-tokens.css').replace(/\\/g, '/'),
     presets: [
       join(velaDir, 'presets', 'colors', `${colorId}.css`).replace(/\\/g, '/'),
+      ...(explicitAccent ? [join(velaDir, 'presets', 'accents', `${accentId}.css`).replace(/\\/g, '/')] : []),
       join(velaDir, 'presets', 'motion', `${motionId}.css`).replace(/\\/g, '/'),
     ],
   };
@@ -294,7 +313,12 @@ async function init() {
 
   console.log(`\n  ${c.green(`${written} file(s) written`)}`);
   console.log(`  ${c.dim('Import in order:')} ${config.tokens} → ${config.presets.join(' → ')}`);
-  console.log(`  ${c.dim('Set on <html>:')} data-preset="${colorId}" data-motion-preset="${motionId}"\n`);
+  const htmlAttrs = [
+    `data-preset="${colorId}"`,
+    ...(explicitAccent ? [`data-accent="${accentId}"`] : []),
+    `data-motion-preset="${motionId}"`,
+  ];
+  console.log(`  ${c.dim('Set on <html>:')} ${htmlAttrs.join(' ')}\n`);
   return 0;
 }
 

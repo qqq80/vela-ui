@@ -72,24 +72,29 @@ npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
 
 ### 主题预设（正交覆盖）
 
-默认即 `electrolime × signature`，与 `tokens.json` 完全一致。想换气质只需追加所选预设（按此顺序引入），并在 `<html>` 上声明属性：
+默认即 `electrolime × theme × signature`，与 `tokens.json` 完全一致。想换气质只需追加所选预设（按此顺序引入），并在 `<html>` 上声明属性：
 
 ```bash
 node packages/cli/bin/vela.mjs preset --list
-node packages/cli/bin/vela.mjs init --preset paper-ink --motion crisp
+node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion crisp
 ```
 
 ```css
 @import './vela/vela-tokens.css';
 @import './vela/presets/colors/paper-ink.css';
+@import './vela/presets/accents/ocean.css';
 @import './vela/presets/motion/crisp.css';
 ```
 
 ```html
-<html data-preset="paper-ink" data-motion-preset="crisp">
+<html data-preset="paper-ink" data-accent="ocean" data-motion-preset="crisp">
 ```
 
-颜色预设：`electrolime` / `paper-ink` / `noir-neon`；动效预设：`signature` / `crisp` / `ceremonial`，二者自由组合。每套均过 WCAG AA 对比度门禁，reduced-motion 始终优先。设计工具可导入 `r/figma-variables.json`（由 `tokens.flat.json` 派生）。
+- 颜色预设：`electrolime` / `paper-ink` / `noir-neon`
+- 强调色预设：`theme`（默认，跟随颜色预设）/ `lime` / `ocean` / `rose` / `amber` / `violet` / `teal` —— 只覆盖 `--v-accent`、`--v-accent-ink`、`--v-accent-2`，可叠加到任意颜色预设上
+- 动效预设：`signature` / `crisp` / `ceremonial`
+
+三者正交自由组合。每套均过 WCAG AA 对比度门禁（强调色另校验 `accent-ink/accent ≥ 4.5:1` 与 `accent-2` 在三套主题明暗底上的 `≥ 3:1`），reduced-motion 始终优先。设计工具可导入 `r/figma-variables.json`（由 `tokens.flat.json` 派生）。
 
 React / Vue 3 / Svelte 5 中使用（三个封装行为一致，共用同一份 CSS）：
 
@@ -186,7 +191,7 @@ const lossless = ref(true);
 - `dist/tailwind.css` — Tailwind CSS v4 `@theme` 桥接
 - `dist/tokens.flat.json` — 扁平表，供设计工具消费
 - `dist/figma-variables.json` — 由扁平表派生的 Figma Variables 最小适配
-- `dist/presets/` — 3 色 × 3 动效正交预设 CSS 与 `index.json`
+- `dist/presets/` — 3 色 × 7 强调色 × 3 动效正交预设 CSS 与 `index.json`
 
 | 组 | 令牌 |
 |---|---|
@@ -252,7 +257,7 @@ apps/docs/       构建产物：index / 41 个组件页 / playground / r/*.json 
 | 命令 | 做什么 |
 |---|---|
 | `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 9 道门禁 |
-| `npm run check:presets` | 3 色 × 3 动效预设层的对比度、零漂移与导出一致性门禁 |
+| `npm run check:presets` | 3 色 × 7 强调色 × 3 动效预设层的对比度、覆盖范围、零漂移与导出一致性门禁 |
 | `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
 | `npm run test:frameworks` | Vite 构建 41 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 111 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起…… |
 | `npm run visual` | 123 张截图（41 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
@@ -280,7 +285,7 @@ npm run dev             # http://127.0.0.1:4173/index.html
 - [x] 组件扩充 13 → 27（v0.3）然后 27 → 41（v0.4：补微交互、文本特效、浮层与卡片，全部带三框架封装、跨框架断言与基线）
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
-- [x] 主题预设层（3 色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）
+- [x] 主题预设层（3 色 × 7 强调色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）
 - [ ] Pro 层：整页 blocks 与模板（见 [PLAN-v05.md](./PLAN-v05.md)）
 

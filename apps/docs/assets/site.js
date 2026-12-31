@@ -305,28 +305,34 @@
     var easeInput = document.getElementById('pg-ease');
     var accentInput = document.getElementById('pg-accent');
     var colorSelect = document.getElementById('pg-color-preset');
+    var accentSelect = document.getElementById('pg-accent-preset');
     var motionSelect = document.getElementById('pg-motion-preset');
     var durOut = document.getElementById('pg-dur-out');
     var stagOut = document.getElementById('pg-stagger-out');
     var accentOut = document.getElementById('pg-accent-out');
     var pgFrames = Array.prototype.slice.call(document.querySelectorAll('.pg-grid iframe'));
-    var presets = window.VELA_PRESETS || { default: { color: 'electrolime', motion: 'signature' }, color: [], motion: [] };
+    var presets = window.VELA_PRESETS || { default: { color: 'electrolime', accent: 'theme', motion: 'signature' }, color: [], accent: [], motion: [] };
 
     function findPreset(list, id) {
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
       return list[0] || null;
     }
     function activePreset(kind) {
-      var select = kind === 'color' ? colorSelect : motionSelect;
+      var select = kind === 'color' ? colorSelect : kind === 'accent' ? accentSelect : motionSelect;
       return findPreset(presets[kind] || [], select ? select.value : presets.default[kind]);
     }
 
     function currentVars() {
       var cp = activePreset('color');
+      var ap = activePreset('accent');
       var mp = activePreset('motion');
       var vars = {};
       if (cp && cp.vars && cp.vars.dark) {
         Object.keys(cp.vars.dark).forEach(function (k) { vars['--v-' + k] = cp.vars.dark[k]; });
+      }
+      // Accent presets override only accent / accent-ink / accent-2; "theme" carries an empty overlay.
+      if (ap && ap.vars && ap.vars.dark) {
+        Object.keys(ap.vars.dark).forEach(function (k) { vars['--v-' + k] = ap.vars.dark[k]; });
       }
       if (mp && mp.vars) {
         Object.keys(mp.vars).forEach(function (k) { vars['--v-' + k] = mp.vars[k]; });
@@ -374,17 +380,21 @@
 
     function applyPreset() {
       var cp = activePreset('color');
+      var ap = activePreset('accent');
       var mp = activePreset('motion');
       if (mp && mp.vars) {
         durInput.value = parseInt(mp.vars['dur-4'], 10) || 620;
         stagInput.value = parseInt(mp.vars.stagger, 10) || 0;
         if (mp.vars['ease-out']) easeInput.value = mp.vars['ease-out'];
       }
-      if (cp && cp.vars && cp.vars.dark && cp.vars.dark.accent) accentInput.value = cp.vars.dark.accent;
+      var explicitAccent = ap && ap.vars && ap.vars.dark && ap.vars.dark.accent;
+      if (explicitAccent) accentInput.value = ap.vars.dark.accent;
+      else if (cp && cp.vars && cp.vars.dark && cp.vars.dark.accent) accentInput.value = cp.vars.dark.accent;
       syncOutputs();
       sendVars();
     }
     if (colorSelect) colorSelect.addEventListener('change', applyPreset);
+    if (accentSelect) accentSelect.addEventListener('change', applyPreset);
     if (motionSelect) motionSelect.addEventListener('change', applyPreset);
 
     pgFrames.forEach(function (frame) {
@@ -402,6 +412,7 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         if (colorSelect) colorSelect.value = presets.default.color;
+        if (accentSelect) accentSelect.value = presets.default.accent;
         if (motionSelect) motionSelect.value = presets.default.motion;
         applyPreset();
       });

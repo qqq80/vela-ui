@@ -1,0 +1,12 @@
+{
+  "dark": {
+    "accent": "#b49bff",
+    "accent-ink": "#170a3f",
+    "accent-2": "#ff8fd0"
+  },
+  "light": {
+    "accent": "#5b2ed0",
+    "accent-ink": "#ffffff",
+    "accent-2": "#a8288c"
+  }
+}

@@ -1,8 +1,9 @@
 {
-  "version": "0.1.0",
-  "description": "Orthogonal color and motion presets layered over tokens.json. Default presets are empty overlays.",
+  "version": "0.2.0",
+  "description": "Orthogonal color, accent and motion presets layered over tokens.json. Default presets are empty overlays.",
   "default": {
     "color": "electrolime",
+    "accent": "theme",
     "motion": "signature"
   },
   "color": [
@@ -23,6 +24,50 @@
       "label": "暗夜霓虹",
       "labelEn": "Noir Neon",
       "description": "深紫底青/紫双强调，适合展示页与夜间场景。"
+    }
+  ],
+  "accent": [
+    {
+      "id": "theme",
+      "label": "跟随主题",
+      "labelEn": "Follow Theme",
+      "description": "沿用所选颜色预设自带的强调色与副色，换主题即换气质。"
+    },
+    {
+      "id": "lime",
+      "label": "电光青柠",
+      "labelEn": "Lime",
+      "description": "高明度青柠配靛紫副色，最接近 Vela 原始身份，跨主题叠加仍醒目。"
+    },
+    {
+      "id": "ocean",
+      "label": "海盐蓝",
+      "labelEn": "Ocean",
+      "description": "冷静蓝配松石副色，适合工具、数据与后台界面。"
+    },
+    {
+      "id": "rose",
+      "label": "绯霞",
+      "labelEn": "Rose",
+      "description": "暖调玫瑰配琥珀副色，适合社交、内容与消费类界面。"
+    },
+    {
+      "id": "amber",
+      "label": "琥珀金",
+      "labelEn": "Amber",
+      "description": "琥珀金配赤橙副色，复古温热，适合营销与活动页。"
+    },
+    {
+      "id": "violet",
+      "label": "鸢尾紫",
+      "labelEn": "Violet",
+      "description": "紫罗兰配洋红副色，适合品牌展示与创意类界面。"
+    },
+    {
+      "id": "teal",
+      "label": "松石青",
+      "labelEn": "Teal",
+      "description": "青绿配暖黄副色，清爽有辨识度，适合健康与效率类产品。"
     }
   ],
   "motion": [

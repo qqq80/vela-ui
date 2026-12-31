@@ -144,8 +144,9 @@ if (existsSync(join(DIST_TOKENS, 'figma-variables.json'))) {
 }
 const PRESETS_R = join(OUT_R, 'presets');
 mkdirSync(join(PRESETS_R, 'colors'), { recursive: true });
+mkdirSync(join(PRESETS_R, 'accents'), { recursive: true });
 mkdirSync(join(PRESETS_R, 'motion'), { recursive: true });
-for (const kind of ['colors', 'motion']) {
+for (const kind of ['colors', 'accents', 'motion']) {
   const src = join(DIST_TOKENS, 'presets', kind);
   if (!existsSync(src)) continue;
   for (const file of readdirSync(src)) {
@@ -624,6 +625,12 @@ function playgroundPage() {
   const colorOptions = presetCatalog.color
     .map((p) => `<option value="${esc(p.id)}">${esc(p.label)} · ${esc(p.labelEn)}</option>`)
     .join('');
+  const accentOptions = presetCatalog.accent
+    .map((p) => {
+      const a = p.swatches && p.swatches.dark ? p.swatches.dark.accent : '';
+      return `<option value="${esc(p.id)}">${esc(p.label)} · ${esc(p.labelEn)}${a ? ` · ${esc(a)}` : ''}</option>`;
+    })
+    .join('');
   const motionOptions = presetCatalog.motion
     .map((p) => `<option value="${esc(p.id)}">${esc(p.label)} · ${esc(p.dur4)}</option>`)
     .join('');
@@ -644,7 +651,7 @@ function playgroundPage() {
   <header class="pg__head">
     <p class="eyebrow">playground</p>
     <h1 class="section-title">改令牌，看所有组件一起变</h1>
-    <p class="pg__lead">先选一组「颜色预设 × 动效预设」，再用滑块微调；所有 <code>--v-*</code> 通过 <code>postMessage</code> 实时覆盖到右侧预览。这就是「令牌即契约」的意思。</p>
+    <p class="pg__lead">先选一组「颜色预设 × 强调色预设 × 动效预设」，再用滑块微调；所有 <code>--v-*</code> 通过 <code>postMessage</code> 实时覆盖到右侧预览。这就是「令牌即契约」的意思。</p>
   </header>
 
   <div class="pg__layout">
@@ -652,6 +659,10 @@ function playgroundPage() {
       <div class="pg-field">
         <label for="pg-color-preset">颜色预设</label>
         <select id="pg-color-preset">${colorOptions}</select>
+      </div>
+      <div class="pg-field">
+        <label for="pg-accent-preset">强调色预设</label>
+        <select id="pg-accent-preset">${accentOptions}</select>
       </div>
       <div class="pg-field">
         <label for="pg-motion-preset">动效预设</label>
@@ -670,7 +681,7 @@ function playgroundPage() {
         <select id="pg-ease">${easeOptions}</select>
       </div>
       <div class="pg-field">
-        <label for="pg-accent">强调色 <code>--v-accent</code></label>
+        <label for="pg-accent">强调色微调 <code>--v-accent</code></label>
         <div class="pg-color">
           <input id="pg-accent" type="color" value="#c8f751" />
           <code id="pg-accent-out">#c8f751</code>
@@ -721,7 +732,7 @@ function llmsTxt() {
   lines.push('');
   lines.push('Always import tokens first: `@import "./vela-tokens.css";`');
   lines.push('');
-  lines.push('Presets (orthogonal, import after tokens.css): `/r/presets/colors/<id>.css` — electrolime | paper-ink | noir-neon; `/r/presets/motion/<id>.css` — signature | crisp | ceremonial. Set `data-preset` and `data-motion-preset` on `<html>`. Catalog: `/r/presets/index.json`; design-tool adapter: `/r/figma-variables.json`. Run `vela init --preset <color> --motion <motion>` to install selected presets.');
+  lines.push('Presets (orthogonal, import after tokens.css): `/r/presets/colors/<id>.css` — electrolime | paper-ink | noir-neon; `/r/presets/accents/<id>.css` — theme (follows color) | lime | ocean | rose | amber | violet | teal; `/r/presets/motion/<id>.css` — signature | crisp | ceremonial. Set `data-preset`, `data-accent` and `data-motion-preset` on `<html>`. Accent presets override `--v-accent`, `--v-accent-ink` and `--v-accent-2` on top of any color preset. Catalog: `/r/presets/index.json`; design-tool adapter: `/r/figma-variables.json`. Run `vela init --preset <color> --accent <accent> --motion <motion>` to install selected presets.');
   lines.push('');
   lines.push('## Components');
   lines.push('');

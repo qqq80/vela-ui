@@ -34,7 +34,7 @@
 
 ### 2.1 正交数据模型
 
-避免「颜色 × 动效」组合爆炸，预设分两类独立覆盖，而不是 N×M 个套餐：
+避免「颜色 × 强调色 × 动效」组合爆炸，预设分三类独立覆盖，而不是 N×M×K 个套餐：
 
 ```
 packages/tokens/
@@ -44,6 +44,10 @@ packages/tokens/
       electrolime.json              # 默认 = 当前 tokens.json 数值（零漂移）
       paper-ink.json                # 纸感克制：低饱和暖灰 + 墨蓝强调
       noir-neon.json                # 暗夜霓虹：高对比紫/青
+    accent/
+      theme.json                    # 默认 = 空覆盖，跟随颜色预设自带的强调色
+      lime.json / ocean.json / rose.json / amber.json / violet.json / teal.json
+                                    # 只覆盖 accent / accent-ink / accent-2，可叠加到任意颜色预设
     motion/
       signature.json                # 默认 = 当前 motion 数值
       crisp.json                    # 干脆：时长 -35%，spring 回弹收敛
@@ -51,13 +55,14 @@ packages/tokens/
   presets.json                      # 索引：id / label / description / swatches / a11y 结果
 ```
 
-每个文件只写**覆盖键**（不复制全量），合成规则 `base ⊕ colorPreset ⊕ motionPreset`。
+每个文件只写**覆盖键**（不复制全量），合成规则 `base ⊕ colorPreset ⊕ accentPreset ⊕ motionPreset`。
+强调色选择器用 `:root[data-accent="<id>"]`（特异度 0,2,0）与 `:root[data-accent="<id>"][data-theme="light"]`（0,3,0），始终压过 `[data-preset]` 规则，与引入顺序无关。
 
 ### 2.2 扩展 `packages/tokens/build.mjs`
 
 在现有 3 个产物之外新增：
 
-- `dist/presets/colors/<id>.css`：`[data-preset="<id>"]` 与 `[data-preset="<id>"][data-theme="light"]` 下的颜色覆盖；`dist/presets/motion/<id>.css` 同理。
+- `dist/presets/colors/<id>.css`：`[data-preset="<id>"]` 与 `[data-preset="<id>"][data-theme="light"]` 下的颜色覆盖；`dist/presets/accents/<id>.css` 只覆盖 `accent / accent-ink / accent-2`；`dist/presets/motion/<id>.css` 同理。
 - `dist/presets/index.json`：预设清单与默认组合，供 CLI / 文档站 / `llms.txt` 消费。
 - `dist/figma-variables.json`：由现有 `tokens.flat.json` 转换的 Figma Variables 导入格式（Collections: `Color` / `Motion` / `Radius` / `Space` / `Shadow`，modes: `dark` / `light`）。**只做格式适配，不新增第二套真源**；先交付最小可用结构，待 Figma 端实测后校准 schema。
 - `apps/docs/r/presets/*.css` 与 `apps/docs/r/figma-variables.json`：随 registry 一起发布，CLI 可按需取。
@@ -67,17 +72,17 @@ packages/tokens/
 ### 2.3 门禁 `scripts/check-presets.mjs`
 
 1. 键集合校验：每个预设的键必须是 base 对应分组的子集，不得新增令牌名。
-2. 对比度校验（WCAG AA）：`text/bg`、`text/surface`、`accent-ink/accent` ≥ 4.5:1，`muted/bg` ≥ 3:1，dark 与 light 双向检查。
+2. 对比度校验（WCAG AA）：`text/bg`、`text/surface`、`accent-ink/accent` ≥ 4.5:1，`muted/bg`、`accent-2/bg`、`accent-2/surface` ≥ 3:1，dark 与 light 双向检查。强调色预设另需在**每一套**颜色预设的明暗底上校验 `accent-ink/accent` ≥ 4.5:1 与 `accent-2` ≥ 3:1，并限制键集合只能是 `accent / accent-ink / accent-2`（不得借强调色预设改底色）。
 3. 动效校验：`dur-1 < dur-2 < dur-3 < dur-4`，reduced-motion 块仍覆盖全部 `--v-dur-*` 为 1ms。
 4. 一致性校验：`dist/figma-variables.json` 每个值等于 `dist/tokens.flat.json` 对应值（默认预设）。
 5. 零漂移校验：默认预设合成结果 === `tokens.json`，防止默认值被误改导致 123 张基线失效。
 
 ### 2.4 CLI 与文档站接入
 
-- `vela preset --list`：列出可用颜色/动效预设及对比度结论。
-- `vela init --preset paper-ink --motion crisp --framework vue`：生成 `vela.config.json`（记录默认框架、预设组合、输出目录）+ 复制 `vela-tokens.css` 与**仅所选**预设 CSS 到全局样式目录，并打印一行 `@import`。不复制全部预设，保持「复制即拥有」。
+- `vela preset --list`：列出可用颜色/强调色/动效预设及对比度结论。
+- `vela init --preset paper-ink --accent ocean --motion crisp --framework vue`：生成 `vela.config.json`（记录默认框架、预设组合、输出目录）+ 复制 `vela-tokens.css` 与**仅所选**预设 CSS 到全局样式目录，并打印一行 `@import`。不复制全部预设，保持「复制即拥有」；强调色为默认 `theme` 时不复制任何强调色文件。
 - `vela add --block <name>`（见 §3）：读取 `vela.config.json` 决定默认框架。
-- `playground.html`：新增「颜色预设 × 动效预设」两个下拉，通过既有 `vela:vars` 通道把合成后的 `--v-*` 推给预览 iframe；首页加「三套气质」并排对照卡片。
+- `playground.html`：新增「颜色预设 × 强调色预设 × 动效预设」三个下拉，通过既有 `vela:vars` 通道把合成后的 `--v-*` 推给预览 iframe；首页加「三套气质」并排对照卡片。
 
 ---
 

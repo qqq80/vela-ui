@@ -59,20 +59,38 @@ try {
   check('registry index count matches disk', index.count === 41, `got ${index.count}`);
 
   const presetList = run(tmp, ['preset', '--list']);
-  check('preset --list shows 3 color + 3 motion presets', /paper-ink/.test(presetList) && /crisp/.test(presetList));
+  check(
+    'preset --list shows color + accent + motion presets',
+    /paper-ink/.test(presetList) && /ocean/.test(presetList) && /crisp/.test(presetList),
+  );
 
-  run(tmp, ['init', '--preset', 'paper-ink', '--motion', 'crisp', '--framework', 'vue']);
+  run(tmp, ['init', '--preset', 'paper-ink', '--accent', 'ocean', '--motion', 'crisp', '--framework', 'vue']);
   const cfg = JSON.parse(readFileSync(join(tmp, 'vela.config.json'), 'utf8'));
   check(
     'init writes config + tokens + selected presets only',
     cfg.colorPreset === 'paper-ink' &&
+      cfg.accentPreset === 'ocean' &&
       cfg.motionPreset === 'crisp' &&
       cfg.framework === 'vue' &&
       existsSync(join(tmp, 'src/components/vela/vela-tokens.css')) &&
       existsSync(join(tmp, 'src/components/vela/presets/colors/paper-ink.css')) &&
+      existsSync(join(tmp, 'src/components/vela/presets/accents/ocean.css')) &&
       existsSync(join(tmp, 'src/components/vela/presets/motion/crisp.css')) &&
-      !existsSync(join(tmp, 'src/components/vela/presets/colors/noir-neon.css')),
+      !existsSync(join(tmp, 'src/components/vela/presets/colors/noir-neon.css')) &&
+      !existsSync(join(tmp, 'src/components/vela/presets/accents/teal.css')),
   );
+
+  const defDir = mkdtempSync(join(tmpdir(), 'vela-cli-default-'));
+  try {
+    run(defDir, ['init']);
+    check(
+      'init with default accent copies no accent css',
+      JSON.parse(readFileSync(join(defDir, 'vela.config.json'), 'utf8')).accentPreset === 'theme' &&
+        !existsSync(join(defDir, 'src/components/vela/presets/accents/theme.css')),
+    );
+  } finally {
+    rmSync(defDir, { recursive: true, force: true });
+  }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
