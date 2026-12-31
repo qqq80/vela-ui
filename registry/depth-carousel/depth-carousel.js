@@ -186,8 +186,11 @@ export function initDepthCarousel(root, options = {}) {
     }
     const ease = makeEase(o.ease);
     const t0 = performance.now();
-    const tick = (now) => {
-      const t = Math.min((now - t0) / dur, 1);
+    const tick = () => {
+      // Read the clock here instead of trusting the rAF timestamp: some embedded
+      // webviews hand rAF a timestamp from a different time origin (e.g. system
+      // uptime), which makes (now - t0) hugely negative and the tween never ends.
+      const t = Math.min(Math.max((performance.now() - t0) / dur, 0), 1);
       pos = from + (target - from) * ease(t);
       layout(pos);
       if (t < 1) raf = requestAnimationFrame(tick);

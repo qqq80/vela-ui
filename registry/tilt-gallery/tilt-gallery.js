@@ -376,11 +376,12 @@ export function initTiltGallery(root, options = {}) {
     }
     card.classList.add('is-bending');
     const t0 = performance.now();
-    (function tick(now) {
-      const p = Math.min((now - t0) / durMs, 1);
+    (function tick() {
+      const now = performance.now();
+      const p = Math.min(Math.max((now - t0) / durMs, 0), 1);
       const e = Math.min(Math.max(ease(p), 0), 1);
       const env = Math.sin(Math.PI * e);
-      const p2 = Math.min((now - t0) / Math.max(flightMs, 1), 1);
+      const p2 = Math.min(Math.max((now - t0) / Math.max(flightMs, 1), 0), 1);
       try {
         renderBend(strength * sign * env, rFrom + (rTo - rFrom) * flightEase(p2));
       } catch (err) {
@@ -391,7 +392,7 @@ export function initTiltGallery(root, options = {}) {
         bendRaf = null;
         card.classList.remove('is-bending');
       }
-    })(t0);
+    })();
   }
 
   function bendWhenReady(sign, flightMs, thumb) {

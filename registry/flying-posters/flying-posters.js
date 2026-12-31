@@ -496,7 +496,10 @@ export function initFlyingPosters(root, options = {}) {
     gl.bindVertexArray(null);
   };
 
-  const frame = (now) => {
+  const frame = () => {
+    // performance.now() rather than the rAF timestamp: some webviews pass a
+    // timestamp from another time origin, which would skew every delta.
+    const now = performance.now();
     raf = 0;
     if (!alive || !visible) return;
     const reduce = isReduce();

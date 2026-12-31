@@ -179,8 +179,11 @@ export function initScrollStack(root, options = {}) {
     if (!frame) frame = requestAnimationFrame(update);
   }
 
-  function step(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+  function step() {
+    // performance.now() rather than the rAF timestamp: glideTo seeds `last` from
+    // performance.now(), so mixing in a rAF clock from another origin breaks dt.
+    const now = performance.now();
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
     last = now;
     if (Math.abs(readScroll() - written) > 2) {
       gliding = false;

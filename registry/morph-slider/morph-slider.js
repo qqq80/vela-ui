@@ -507,7 +507,10 @@ export function initMorphSlider(root, options = {}) {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
-  const frame = (now) => {
+  const frame = () => {
+    // performance.now() rather than the rAF timestamp: some webviews pass a
+    // timestamp from another time origin, which would freeze the tween.
+    const now = performance.now();
     raf = 0;
     if (!alive) return;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
