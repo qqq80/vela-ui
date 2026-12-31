@@ -1,0 +1,30 @@
+{
+  "name": "scroll-stack",
+  "title": "Scroll Stack",
+  "titleZh": "滚动叠卡",
+  "category": "motion",
+  "order": 43,
+  "description": "滚动时卡片依次吸附叠放：被盖住的卡片按覆盖进度缩小、变暗、可选模糊与轻微倾斜，支持容器内滚动或整页滚动、平滑滚轮与吸附归位。",
+  "descriptionEn": "Cards pin and stack as you scroll, settling back into a dimmed deck with smooth, jitter-free motion.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "motion",
+    "scroll",
+    "stack",
+    "cards"
+  ],
+  "a11y": "根节点是带 aria-label 的 role=group 容器，装饰性的占位与阴影带 aria-hidden；卡片内容就是普通语义 HTML，脚本只写 transform / filter / opacity 这类视觉属性，不改变阅读顺序；键盘聚焦被盖住的卡片时，平滑滚轮不会抢滚动（滚轮只接管不在内部可滚动区域里的滚动）；prefers-reduced-motion 下关闭平滑滚动与吸附，卡片变换仍按滚动位置即时计算。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 3072,
+    "core": 8192
+  },
+  "previewHeight": 520
+}

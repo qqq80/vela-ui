@@ -1,0 +1,32 @@
+{
+  "name": "circular-gallery",
+  "title": "Circular Gallery",
+  "titleZh": "圆环画廊",
+  "category": "motion",
+  "order": 47,
+  "description": "WebGL2 弧形画廊：卡片沿弧线排布并向两侧纵深弯折，可无限滚动；拖拽、滚轮、方向键与吸附定位，点中间卡片展开成带标题与说明的大图，边缘渐隐。",
+  "descriptionEn": "A WebGL2 gallery that lays cards along an arc bending into depth and scrolls forever; drag, wheel, arrow keys and snapping, with the centre card opening into a captioned frame and edges fading out.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "motion",
+    "webgl",
+    "gallery",
+    "carousel",
+    "arc",
+    "3d"
+  ],
+  "a11y": "根节点为 role=region、aria-roledescription=carousel、带 aria-label 的可聚焦区域；真实可交互的图项是一个视觉隐藏的列表（每项按钮带「名称，第 N 张，共 M 张」标签，roving tabindex + aria-current），canvas 标 aria-hidden；左右方向键逐张移动，Enter 打开当前卡，Esc 关闭并回焦；展开时通过 aria-live 播报，关闭按钮可见且有中文 label；WebGL2 不可用时降级为普通图片网格；prefers-reduced-motion 下关闭入场与滚动惯性。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "core": 12288
+  },
+  "previewHeight": 500
+}

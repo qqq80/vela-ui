@@ -1,0 +1,216 @@
+/* Vela UI · morph-slider
+   A shader-driven image slider that melts / ripples / shears / swirls into the next image.
+   Ported from the ReactBits "Morph Slider" (ogl + gsap in the original): the renderer is
+   plain WebGL and the tweens are rAF, so the core has zero dependencies. */
+
+.v-morph {
+  --vm-ink: #fff;
+  --vm-chip: rgb(0 0 0 / 0.42);
+  --vm-chip-strong: rgb(24 24 28 / 0.62);
+  --vm-line: rgb(255 255 255 / 0.24);
+  --vm-line-strong: rgb(255 255 255 / 0.5);
+  --vm-dot: rgb(255 255 255 / 0.35);
+  --vm-dot-active: rgb(255 255 255 / 0.95);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: var(--v-r-4);
+  background: var(--v-surface);
+  color: var(--vm-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.v-morph__stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  outline: none;
+}
+
+.v-morph__stage:active {
+  cursor: grabbing;
+}
+
+.v-morph__stage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--vm-line-strong);
+}
+
+.v-morph__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.v-morph__caption {
+  position: absolute;
+  left: var(--v-s-5);
+  bottom: var(--v-s-5);
+  z-index: 2;
+  max-width: 70%;
+  display: grid;
+  pointer-events: none;
+}
+
+.v-morph__caption-text {
+  grid-area: 1 / 1;
+  justify-self: start;
+  padding: var(--v-s-2) var(--v-s-4);
+  border-radius: var(--v-r-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--vm-ink);
+  background: var(--vm-chip);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(6px);
+  transition:
+    opacity var(--v-dur-3) var(--v-ease-out),
+    transform var(--v-dur-3) var(--v-ease-out),
+    filter var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-morph__caption-text.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.v-morph__controls {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--v-s-4);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.v-morph__btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--vm-line);
+  border-radius: var(--v-r-full);
+  color: var(--vm-ink);
+  background: var(--vm-chip);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    transform var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-morph__btn:hover {
+  background: var(--vm-chip-strong);
+  border-color: var(--vm-line-strong);
+  transform: scale(1.06);
+}
+
+.v-morph__btn:active {
+  transform: scale(0.96);
+}
+
+.v-morph__btn:focus-visible {
+  outline: 2px solid var(--vm-line-strong);
+  outline-offset: 2px;
+}
+
+.v-morph__dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--v-s-5);
+  z-index: 3;
+  display: flex;
+  gap: var(--v-s-2);
+  justify-content: center;
+  align-items: center;
+}
+
+.v-morph__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: var(--v-r-full);
+  background: var(--vm-dot);
+  cursor: pointer;
+  transition:
+    width var(--v-dur-3) var(--v-ease-out),
+    background var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-morph__dot.is-active {
+  width: 22px;
+  background: var(--vm-dot-active);
+}
+
+.v-morph__dot:focus-visible {
+  outline: 2px solid var(--vm-line-strong);
+  outline-offset: 2px;
+}
+
+.v-morph__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--v-s-3);
+  align-content: center;
+  margin: 0;
+  padding: var(--v-s-4);
+  overflow: auto;
+  list-style: none;
+}
+
+.v-morph__fallback img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--v-r-3);
+}
+
+.v-morph--reduced .v-morph__caption-text,
+.v-morph--reduced .v-morph__btn,
+.v-morph--reduced .v-morph__dot {
+  transition: none;
+}
+
+@media (max-width: 420px) {
+  .v-morph__btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .v-morph__caption-text {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-morph__caption-text,
+  .v-morph__btn,
+  .v-morph__dot {
+    animation: none;
+    transition: none;
+  }
+}

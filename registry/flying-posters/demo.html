@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>flying-posters · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./flying-posters.css" />
+    <style>
+      .fp-frame {
+        width: min(760px, 100%);
+        height: 460px;
+        border-radius: var(--v-r-4);
+        overflow: hidden;
+        border: 1px solid var(--v-border);
+        background: var(--v-bg);
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="fp-frame">
+        <div class="v-posters" id="fp-demo" aria-label="飞行海报"></div>
+      </div>
+      <p class="demo-note">拖拽 · 滚轮 · 方向键 · 海报随滚动翻飞</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script type="module">
+      import { initFlyingPosters } from './flying-posters.js';
+
+      function poster(from, to, label, seed) {
+        const c = document.createElement('canvas');
+        c.width = 320;
+        c.height = 400;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 320, 400);
+        grad.addColorStop(0, from);
+        grad.addColorStop(1, to);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 320, 400);
+        g.fillStyle = 'rgba(255,255,255,.22)';
+        g.beginPath();
+        g.arc(210 - seed * 22, 120 + seed * 10, 70, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.9)';
+        g.font = '700 42px ui-sans-serif, system-ui, sans-serif';
+        g.fillText(label, 28, 340);
+        g.font = '500 16px ui-sans-serif, system-ui, sans-serif';
+        g.fillStyle = 'rgba(255,255,255,.7)';
+        g.fillText('VELA UI · 0' + (seed + 1), 28, 368);
+        return c.toDataURL('image/jpeg', 0.85);
+      }
+
+      const titles = ['清晨', '海风', '山谷', '城市', '夜航', '雨后'];
+      const palette = [
+        ['#38bdf8', '#0f172a'],
+        ['#fb7185', '#4c1d95'],
+        ['#34d399', '#064e3b'],
+        ['#fbbf24', '#7c2d12'],
+        ['#a78bfa', '#1e1b4b'],
+        ['#22d3ee', '#155e75'],
+      ];
+      const items = palette.map(([from, to], i) => ({
+        image: poster(from, to, titles[i], i),
+        alt: titles[i],
+      }));
+
+      const handle = initFlyingPosters(document.getElementById('fp-demo'), {
+        items,
+        planeWidth: 260,
+        planeHeight: 340,
+        radius: 18,
+        gap: 46,
+        lean: 1.2,
+        shading: 0.45,
+        fade: 0.14,
+        speed: 24,
+      });
+      window.__fp = handle;
+    </script>
+  </body>
+</html>

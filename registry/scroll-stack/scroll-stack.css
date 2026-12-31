@@ -1,0 +1,78 @@
+/* Vela UI · scroll-stack
+   Cards pin and stack as you scroll, settling back into a dimmed deck.
+   Ported from the ReactBits "ScrollStack" component (JS + CSS):
+
+   Notes: layout heights/offsets are written inline by scroll-stack.js each frame;
+   colours, radii and shadows come from --v-* tokens. */
+
+.v-scroll {
+  position: relative;
+  width: 100%;
+}
+
+.v-scroll--contained {
+  /* Fill a sized parent; if the parent has no height, stay within the viewport
+     instead of growing to the full stacked content height. */
+  height: 100%;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.v-scroll--window {
+  overflow: visible;
+  height: auto;
+}
+
+.v-scroll__inner {
+  position: relative;
+  padding-inline: clamp(1rem, 6%, 5rem);
+}
+
+.v-scroll__slot {
+  position: sticky;
+}
+
+.v-scroll__card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 20rem;
+  padding: var(--v-s-5);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-4);
+  background: var(--v-surface);
+  color: var(--v-text);
+  box-shadow: var(--v-shadow-2);
+  transform-origin: 50% 0;
+  will-change: transform;
+  overflow: hidden;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-scroll__card:hover {
+  border-color: var(--v-border-strong);
+}
+
+.v-scroll__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(0 0 0);
+  opacity: var(--scroll-dim, 0);
+  pointer-events: none;
+}
+
+.v-scroll__end {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-scroll__card {
+    will-change: auto;
+    transition: none;
+  }
+}

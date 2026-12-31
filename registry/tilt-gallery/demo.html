@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tilt-gallery · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./tilt-gallery.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <section class="v-gallery" id="tilt-gallery-demo" aria-label="旅行相册"></section>
+      <p class="demo-note">悬停展开 · 点最前面的照片倾斜放大</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script type="module">
+      import { initTiltGallery } from './tilt-gallery.js';
+
+      function paint(from, to, seed) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 320;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 256, 320);
+        grad.addColorStop(0, from);
+        grad.addColorStop(1, to);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 320);
+        g.fillStyle = 'rgba(255,255,255,.72)';
+        g.beginPath();
+        g.arc(176 - seed * 16, 82 + seed * 6, 28, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(0,0,0,.26)';
+        g.beginPath();
+        g.moveTo(0, 320);
+        g.lineTo(64 + seed * 24, 190 - seed * 12);
+        g.lineTo(140 + seed * 10, 252);
+        g.lineTo(196, 204 + seed * 8);
+        g.lineTo(256, 240);
+        g.lineTo(256, 320);
+        g.closePath();
+        g.fill();
+        return c.toDataURL('image/jpeg', 0.82);
+      }
+
+      const photos = [
+        ['梦莲湖', '#7cc6fe', '#1f3b73'],
+        ['雪峰', '#e6f0ff', '#5b6b8c'],
+        ['金色海岸', '#ffd36e', '#c2410c'],
+        ['沙丘', '#f3c98b', '#7c4a1e'],
+        ['林间光', '#a3e635', '#14532d'],
+        ['海岸线', '#67e8f9', '#0e7490'],
+      ].map(([title, from, to], i) => ({ title, src: paint(from, to, i) }));
+
+      initTiltGallery(document.getElementById('tilt-gallery-demo'), { title: '旅行相册', items: photos });
+    </script>
+  </body>
+</html>

@@ -5,7 +5,7 @@
 框架无关、令牌驱动、源码可拷的动效 UI 组件库。组件只有一份纯 CSS + 少量渐进增强脚本，外面套一层薄的 React / Vue 3 / Svelte 5 封装，也可以完全不用框架、直接写 HTML；所有时长、缓动、位移、模糊、缩放只从 `tokens.css` 取值。
 
 [![ci](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml)
-![components](https://img.shields.io/badge/components-41%20%2F%204%20categories-c8f751)
+![components](https://img.shields.io/badge/components-47%20%2F%205%20categories-c8f751)
 ![wrappers](https://img.shields.io/badge/wrappers-React%20%C2%B7%20Vue%203%20%C2%B7%20Svelte%205-c8f751)
 ![deps](https://img.shields.io/badge/runtime%20deps-0-c8f751)
 ![license](https://img.shields.io/badge/license-MIT-c8f751)
@@ -18,11 +18,11 @@
 
 | 维度 | 常见做法 | Vela 的做法 |
 |---|---|---|
-| 卸载成本 | lock-in 到运行时包 | **复制源码**，一个组件 = 1 个 CSS + 1 个 JSX，随便改 |
+| 卸载成本 | lock-in 到运行时包 | **复制源码**，一个组件 = 1 个 CSS（+ 可选零依赖 JS 核心）+ 薄封装，随便改 |
 | 动效风格 | 每个组件各写各的 `300ms ease` | **只认令牌**：`--v-dur-3`、`--v-ease-spring`… 改一处，全站跟着变 |
 | 框架绑定 | React only、Vue only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React / Vue 3 / Svelte 5 只是薄壳，同一套类名与行为 |
 | 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫 |
-| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；123 张视觉基线防回归 |
+| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；141 张视觉基线防回归 |
 
 ## 参考与同类项目
 
@@ -101,7 +101,7 @@ node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion c
 
 ### 场景区块（Blocks）
 
-区块只做组合：把现有组件装配成可直接粘走的整页版块，**不改 `registry/` 任何文件**，组件计数仍是 41。每个区块只多一份布局 CSS、一份可选的渐进增强脚本和一段 HTML 片段，全部走 `--v-*` 令牌并自带 reduced-motion 守卫。
+区块只做组合：把现有组件装配成可直接粘走的整页版块，**不改 `registry/` 任何文件**，组件计数仍是 47。每个区块只多一份布局 CSS、一份可选的渐进增强脚本和一段 HTML 片段，全部走 `--v-*` 令牌并自带 reduced-motion 守卫。
 
 ```bash
 node packages/cli/bin/vela.mjs add --block pricing-card            # 区块 + 5 个依赖组件
@@ -159,7 +159,7 @@ const lossless = ref(true);
 </label>
 ```
 
-## 组件目录（41 个 / 4 类）
+## 组件目录（47 个 / 5 类）
 
 | 类别 | 组件 | 一句话 |
 |---|---|---|
@@ -204,8 +204,14 @@ const lossless = ref(true);
 | | `flip-card` | 悬停 / 聚焦 / 受控 `data-flipped` 翻面，透视 900px |
 | | `glass-card` | backdrop-filter 毛玻璃 + 悬停反光斜扫 |
 | | `stack-cards` | 卡片叠成一摞，悬停或按钮扇形展开 |
+| **motion** 场景动效 | `tilt-gallery` | 相册卡片堆扇形展开，点开倾斜翻转，关闭时按缩略图当前角度飞回 |
+| | `scroll-stack` | 卡片随滚动吸附叠放，被盖住的卡片缩小变暗 |
+| | `depth-carousel` | 卡片沿 Z 轴排成纵深轨道，拖拽 / 滚轮 / 方向键 / 圆点切换 |
+| | `flying-posters` | WebGL2 海报墙，经过视口时绕轴在 3D 里翻飞 |
+| | `morph-slider` | 着色器滑块，四张图按融化 / 涟漪 / 剪切 / 旋涡互相替代 |
+| | `circular-gallery` | WebGL2 弧形画廊，卡片沿弧线弯折无限滚动，点中间展开 |
 
-每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS / HTML / React / Vue / Svelte 五段源码、用到的令牌清单、无障碍说明、gzip 体积。
+每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS /（含核心 JS 时）JS / HTML / React / Vue / Svelte 源码、用到的令牌清单、无障碍说明、gzip 体积。6 个场景动效组件共用一份零依赖核心 `<slug>.js`（无 import、无第三方库，WebGL 组件用裸 WebGL2 + rAF 补间），三框架封装只做挂载与销毁，CLI 安装时自动一并带上。
 
 ![组件详情页（浅色）](docs/screenshots/detail-light.png)
 
@@ -221,8 +227,8 @@ const lossless = ref(true);
 
 | 组 | 令牌 |
 |---|---|
-| duration | `--v-dur-1..4`（120 / 220 / 380 / 620ms）、`--v-stagger`（70ms） |
-| easing | `--v-ease-out` `--v-ease-spring` `--v-ease-in-out` `--v-ease-in` |
+| duration | `--v-dur-1..4`（120 / 220 / 380 / 620ms）、`--v-stagger`（70ms）、场景动效刻度 `--v-dur-press` `--v-dur-fade` `--v-dur-bend` `--v-dur-stack-close` `--v-dur-stack-open` `--v-dur-tilt-close` `--v-dur-stack-scale` `--v-dur-morph`（100 / 130 / 190 / 230 / 260 / 270 / 390 / 1100ms） |
+| easing | `--v-ease-out` `--v-ease-spring` `--v-ease-in-out` `--v-ease-in` `--v-ease-out-quad` `--v-ease-spring-strong` `--v-ease-spring-soft` |
 | distance / blur / scale | `--v-dist-1..4` `--v-blur-1..3` `--v-scale-1..3` |
 | color | `--v-bg` `--v-surface` `--v-surface-2` `--v-border` `--v-text` `--v-muted` `--v-accent` `--v-accent-ink` `--v-accent-2` `--v-success` `--v-danger` `--v-warning` |
 | radius / space / shadow | `--v-r-1..4` `--v-r-full` `--v-s-1..7` `--v-shadow-1..3` |
@@ -246,7 +252,7 @@ packages/
   tokens/        tokens.json 单一数据源 + 零依赖构建脚本
   cli/           @vela-ui/cli（list / search / add / tokens，支持 --framework）
 registry/        唯一组件数据源，每个组件一个目录
-  <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx / .vue / .svelte
+  <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx / .vue / .svelte · 可选 <slug>.js（零依赖核心，可显式 meta.budget 提额）
   _shared/       预览页共用样式与主题桥接
 blocks/          场景区块数据源（L2，仅组合现有组件）
   <name>/        meta.json · block.html · block.css · block.js（可选）
@@ -256,8 +262,8 @@ scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · ser
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
   frameworks/    React / Vue / Svelte 真实交互测试页（Vite 构建）
-  visual/        123 张视觉基线（41 组件 × light / dark / reduced-motion）
-apps/docs/       构建产物：index / 41 个组件页 / blocks 画廊与详情 / playground / r/*.json / llms.txt
+  visual/        141 张视觉基线（47 组件 × light / dark / reduced-motion）
+apps/docs/       构建产物：index / 47 个组件页 / blocks 画廊与详情 / playground / r/*.json / llms.txt
 .github/         CI（verify + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
@@ -279,7 +285,7 @@ apps/docs/       构建产物：index / 41 个组件页 / blocks 画廊与详情
 
 预设层由 `npm run check:presets` 单独守门：键集合、WCAG AA 对比度、时长单调、reduced-motion 收敛、Figma 适配一致与默认零漂移。
 
-区块层由 `npm run check:blocks` 单独守门（L1 的 41 组件门禁一条不放宽）：
+区块层由 `npm run check:blocks` 单独守门（L1 的 47 组件门禁一条不放宽）：
 
 1. **元数据与白名单** — `meta.uses` 每个 slug 必须是 `registry/` 里真实存在的组件，且 `block.html` 必须真的用到了它的类；推荐预设必须在预设目录里
 2. **命名空间隔离** — `block.css` 只能定义 `.v-block` / `.vb-<name>__*`，`block.html` 只能用自有类名与 `meta.uses` 组件的类名，防止重复造组件或串改
@@ -288,7 +294,7 @@ apps/docs/       构建产物：index / 41 个组件页 / blocks 画廊与详情
 5. **体积预算** — 布局 CSS ≤ 4 KB gzip，增强 JS ≤ 2 KB gzip，零 import / require
 6. **产物一致** — 构建出的 demo、`r/blocks/<name>.json`（`registry:block`，`registryDependencies` 指向各组件）、`r/blocks/index.json`、`blocks.html` 与 `blocks/<name>.html` 必须与源码逐字节一致
 
-当前 41 个组件 CSS 合计 **30.6 KB (gzip)**，三种封装合计 **76.1 KB (gzip)**，单件均 ≤ 1536 B，运行时依赖 **0**。
+当前 47 个组件 CSS 合计 **37.3 KB (gzip)**，零依赖核心 JS 合计 **41.1 KB (gzip)**，三种封装合计 **85.5 KB (gzip)**，运行时依赖 **0**。默认体积预算 CSS / 封装 1536 B、核心 2048 B；6 个场景动效组件在 `meta.budget` 里显式提额（上限 CSS 8192 / 核心 16384 / 封装 4096 B），门禁只认显式声明。
 
 ## 测试与验证
 
@@ -298,8 +304,8 @@ apps/docs/       构建产物：index / 41 个组件页 / blocks 画廊与详情
 | `npm run check:presets` | 3 色 × 7 强调色 × 3 动效预设层的对比度、覆盖范围、零漂移与导出一致性门禁 |
 | `npm run check:blocks` | 场景区块门禁：组件白名单、命名空间隔离、令牌纯净度、reduced-motion 守卫、4 KB / 2 KB 体积预算与构建产物一致性 |
 | `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
-| `npm run test:frameworks` | Vite 构建 41 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 111 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起…… |
-| `npm run visual` | 123 张截图（41 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
+| `npm run test:frameworks` | Vite 构建 47 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 129 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起、相册翻卡、滚动叠卡、纵深轮播、WebGL 海报墙、着色器滑块与弧形画廊…… |
+| `npm run visual` | 141 张截图（47 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
 | `npm run visual:update` | 有意改视觉时更新基线；diff 图写入 `tests/visual/diffs/` |
 
 视觉基线对无限动画做「暂停在固定时刻」处理，连跑两次为 0 像素差异。
@@ -320,9 +326,10 @@ npm run dev             # http://127.0.0.1:4173/index.html
 
 ## 路线图
 
-- [x] Vue 3 / Svelte 5 薄封装（41 × 2，已通过真实浏览器交互测试）
-- [x] 视觉回归 CI 对齐（123 张基线：明 / 暗 / reduced-motion；Linux 基线 + 字体锁定 + 固定 Chromium，CI 全绿，见 [PLAN §11](./PLAN.md)）
+- [x] Vue 3 / Svelte 5 薄封装（47 × 2，已通过真实浏览器交互测试）
+- [x] 视觉回归 CI 对齐（141 张基线：明 / 暗 / reduced-motion；Linux 基线 + 字体锁定 + 固定 Chromium，CI 全绿，见 [PLAN §11](./PLAN.md)）
 - [x] 组件扩充 13 → 27（v0.3）然后 27 → 41（v0.4：补微交互、文本特效、浮层与卡片，全部带三框架封装、跨框架断言与基线）
+- [x] 场景动效 `motion` 分类 41 → 47（v0.5：tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery；零依赖核心 + 三框架薄包装，WebGL 组件用裸 WebGL2 + rAF，不引 gsap / ogl）
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
 - [x] 主题预设层（3 色 × 7 强调色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）

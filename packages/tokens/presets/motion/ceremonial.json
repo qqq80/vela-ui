@@ -5,5 +5,15 @@
   "dur-4": "860ms",
   "stagger": "110ms",
   "ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
-  "ease-spring": "cubic-bezier(0.3, 1.45, 0.55, 1)"
+  "ease-spring": "cubic-bezier(0.3, 1.45, 0.55, 1)",
+  "dur-press": "210ms",
+  "dur-fade": "290ms",
+  "dur-bend": "430ms",
+  "dur-stack-close": "510ms",
+  "dur-stack-open": "580ms",
+  "dur-tilt-close": "590ms",
+  "dur-stack-scale": "860ms",
+  "dur-morph": "1500ms",
+  "ease-spring-strong": "cubic-bezier(0.3, 1.5, 0.55, 1)",
+  "ease-spring-soft": "cubic-bezier(0.3, 1.35, 0.55, 1)"
 }

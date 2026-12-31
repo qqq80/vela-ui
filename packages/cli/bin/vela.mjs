@@ -148,6 +148,9 @@ async function installComponents(targets, { baseDir, framework, force }) {
     const files = item.files.filter((file) => file.path.endsWith('.css'));
     if (framework === 'react' || framework === 'all') {
       files.push(...item.files.filter((file) => !file.path.endsWith('.css')));
+    } else {
+      // The shared framework-agnostic core (e.g. motion components) is imported by every wrapper.
+      files.push(...item.files.filter((file) => file.target.endsWith('/' + name + '.js')));
     }
     if (framework === 'vue' || framework === 'all') {
       if (item.meta?.wrappers?.vue) files.push(item.meta.wrappers.vue);

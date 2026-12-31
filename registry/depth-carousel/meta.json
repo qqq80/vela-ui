@@ -1,0 +1,32 @@
+{
+  "name": "depth-carousel",
+  "title": "Depth Carousel",
+  "titleZh": "纵深轮播",
+  "category": "motion",
+  "order": 44,
+  "description": "卡片沿 Z 轴排成一条纵深轨道：越靠后的卡片越远、越小、越暗、越模糊，倾斜角随深度递进；支持拖拽甩动、滚轮、方向键与可选自动轮播。",
+  "descriptionEn": "Cards recede along a Z-axis rail — farther cards shrink, dim and blur as the tilt steps back with depth — with drag, wheel, arrow keys and optional autoplay.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "motion",
+    "carousel",
+    "slider",
+    "3d",
+    "depth",
+    "gallery"
+  ],
+  "a11y": "根节点是 role=group、aria-roledescription=carousel 的可聚焦区域，带 aria-label；每张卡片是原生 button 并带「序号 / 总数」标签，非当前卡片设 aria-hidden；底部圆点是 role=tablist 的 tab，选中态用 aria-selected 同步；左右方向键翻页，上一张 / 下一张按钮带可配置的中文标签，焦点环可见；卡片只写 transform / filter / opacity，不改阅读顺序；prefers-reduced-motion 下补间直接跳到位、自动轮播停止、按压过渡取消。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 4096,
+    "core": 8192
+  },
+  "previewHeight": 460
+}

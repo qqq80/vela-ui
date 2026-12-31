@@ -1,0 +1,32 @@
+{
+  "name": "morph-slider",
+  "title": "Morph Slider",
+  "titleZh": "变形滑块",
+  "category": "motion",
+  "order": 46,
+  "description": "着色器驱动的整屏滑块：换页时上一张图与下一张图按「融化 / 涟漪 / 剪切 / 旋涡」四种变形互相替代，带色散、漂移与暗角；支持拖拽跟手、方向键、圆点与自动播放。",
+  "descriptionEn": "A shader-driven slider that morphs one image into the next — melt, ripple, shear or swirl — with chromatic aberration, idle drift and a soft vignette; drag, arrow keys, dots and autoplay.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "motion",
+    "webgl",
+    "slider",
+    "gallery",
+    "shader",
+    "transition"
+  ],
+  "a11y": "根节点是 role=region、aria-roledescription=carousel 的区域；画布宿主 role=group 可聚焦，左右方向键翻页；上一张 / 下一张按钮与圆点（按钮带「第 N 张」标签，当前页用 aria-current 标记，点击圆点按上游逻辑逐页步进）都有中文标签且焦点环可见；图注容器 aria-live=polite，只让当前图注可读，其余 aria-hidden；WebGL 不可用时降级为普通图片列表；prefers-reduced-motion 下着色器切到纯交叉淡入（uReduce=1）并缩短补间、停止漂移与自动播放。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "core": 10240
+  },
+  "previewHeight": 460
+}

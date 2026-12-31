@@ -1,0 +1,66 @@
+/* Vela UI · flying-posters
+   A WebGL2 wall of posters that loops forever and rotates in 3D as they cross the viewport.
+   Ported from the ReactBits "Flying Posters" component: the React shell is replaced by a
+   framework-agnostic core, and motion timing reads the --v-dur-* tokens. */
+
+.v-posters {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: var(--v-r-4);
+  background: var(--v-surface);
+  touch-action: pan-y;
+}
+
+.v-posters:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 4px;
+}
+
+.v-posters__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.v-posters__canvas:active {
+  cursor: grabbing;
+}
+
+.v-posters--still .v-posters__canvas {
+  cursor: default;
+}
+
+.v-posters__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--v-s-3);
+  align-content: center;
+  margin: 0;
+  padding: var(--v-s-4);
+  overflow: auto;
+  list-style: none;
+  background: var(--v-surface);
+}
+
+.v-posters__fallback img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--v-r-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-posters__canvas {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>circular-gallery · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./circular-gallery.css" />
+    <style>
+      .cg-frame {
+        width: min(820px, 100%);
+        height: 480px;
+        border-radius: var(--v-r-4);
+        overflow: hidden;
+        border: 1px solid var(--v-border);
+        background: var(--v-bg);
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="cg-frame">
+        <div class="v-arc" id="cg-demo" aria-label="圆环画廊"></div>
+      </div>
+      <p class="demo-note">拖拽 · 滚轮 · 方向键 · 点中间卡片展开</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script type="module">
+      import { initCircularGallery } from './circular-gallery.js';
+
+      function plate(from, to, title, seed) {
+        const c = document.createElement('canvas');
+        c.width = 420;
+        c.height = 560;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 420, 560);
+        grad.addColorStop(0, from);
+        grad.addColorStop(1, to);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 420, 560);
+        g.fillStyle = 'rgba(255,255,255,.2)';
+        g.beginPath();
+        g.arc(300 - seed * 18, 170 + seed * 12, 96, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.9)';
+        g.font = '700 54px ui-sans-serif, system-ui, sans-serif';
+        g.fillText(title, 32, 480);
+        g.font = '500 20px ui-sans-serif, system-ui, sans-serif';
+        g.fillStyle = 'rgba(255,255,255,.68)';
+        g.fillText('VELA UI · 0' + (seed + 1), 32, 516);
+        return c.toDataURL('image/jpeg', 0.86);
+      }
+
+      const entries = [
+        ['晨雾', '山脊之上', '#7dd3fc', '#0c4a6e'],
+        ['海岸', '潮线退去以后', '#fda4af', '#4c1d95'],
+        ['林间', '光从树隙落下', '#6ee7b7', '#064e3b'],
+        ['沙丘', '风刻出的弧线', '#fcd34d', '#7c2d12'],
+        ['夜航', '灯与海面平行', '#c4b5fd', '#1e1b4b'],
+        ['雪原', '没有脚印的地方', '#93c5fd', '#1e3a8a'],
+        ['旧港', '缆绳与锈', '#fca5a5', '#7f1d1d'],
+        ['雨夜', '玻璃上的水痕', '#67e8f9', '#155e75'],
+      ];
+      const items = entries.map(([text, description, from, to], i) => ({
+        image: plate(from, to, text, i),
+        text,
+        description,
+        alt: text,
+      }));
+
+      const handle = initCircularGallery(document.getElementById('cg-demo'), {
+        items,
+        bend: 3,
+        gap: 0.26,
+        itemAspect: 0.78,
+        autoScroll: 0,
+        showTitles: true,
+        snap: true,
+      });
+      window.__cg = handle;
+    </script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: vela-ui
-description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 41 components across micro-interactions, text effects, overlays (tooltip / dropdown / drawer) and cards.
+description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 47 components across micro-interactions, text effects, overlays (tooltip / dropdown / drawer), cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
 ---
 
 # Vela UI skill
@@ -11,24 +11,26 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 
 1. Pick component names from the catalog below (or `https://qqq80.github.io/vela-ui/r/index.json`).
 2. Copy the files from the registry item: `https://qqq80.github.io/vela-ui/r/<name>.json` (or local `apps/docs/r/<name>.json`). Each item embeds `files[].content`.
-3. Write them to `vela/<name>/<name>.{css,jsx}` — Vue/Svelte wrappers live in the item's `meta.wrappers.vue` / `meta.wrappers.svelte` (embed their `content` as `vela/<name>/<name>.vue|.svelte`).
+3. Write them to `vela/<name>/<name>.{css,jsx}` — Vue/Svelte wrappers live in the item's `meta.wrappers.vue` / `meta.wrappers.svelte` (embed their `content` as `vela/<name>/<name>.vue|.svelte`). Motion components also ship a zero-dependency core `vela/<name>/<name>.js` (listed in `files[]` with `target` ending in `/<name>.js`); the wrappers import it, the CLI installs it for every framework.
 4. Or just run the CLI with the right framework: `npx @vela-ui/cli add <name>` (React) · `--framework vue` · `--framework svelte` · `--framework css`. Until `@vela-ui/cli` is published to npm, use `node packages/cli/bin/vela.mjs add <name>` from a repo clone.
 5. Make sure `vela-tokens.css` (from `/r/tokens.css`) is imported once globally.
 
 ## Hard rules
 
 - Import `tokens.css` before any component CSS.
-- Never hardcode durations or cubic-bezier values when modifying a component; use `--v-dur-1..4`, `--v-ease-out`, `--v-ease-spring`, `--v-stagger`, `--v-dist-*`, `--v-blur-*`, `--v-scale-*`.
+- Never hardcode durations or cubic-bezier values when modifying a component; use `--v-dur-1..4`, `--v-dur-press/fade/bend/stack-close/stack-open/tilt-close/stack-scale/morph`, `--v-ease-out`, `--v-ease-out-quad`, `--v-ease-spring`, `--v-ease-spring-strong`, `--v-ease-spring-soft`, `--v-ease-in-out`, `--v-ease-in`, `--v-stagger`, `--v-dist-*`, `--v-blur-*`, `--v-scale-*`.
+- Core `<name>.js` files must stay dependency-free: no `import`, no `require`, no gsap/ogl — WebGL components use raw WebGL2 + rAF tweens, and timers read `--v-dur-*` via `getComputedStyle`.
 - Keep the `@media (prefers-reduced-motion: reduce)` guard in every component file.
 - Variants are attributes: `data-variant`, `data-size`, `data-state`; theme is `data-theme="light"` on `<html>`; the motion kill-switch is `data-motion="reduce"`.
 - JS may set state/coordinates (`--mx`, `--my`, `--rx`, `--ry`, `--d`, `--x`, `--w`), but animation curves stay in CSS.
 
-## Catalog (41)
+## Catalog (47)
 
 micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button · like-button · rating-stars · segmented-control · pin-input
 text: text-reveal · shimmer-text · digit-roll · typewriter · text-scramble · word-rotate · marquee · gradient-text · count-up · split-text · highlight-marker
 overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-menu · drawer-sheet · popover · context-menu · lightbox · banner
 surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards
+motion: tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery
 
 ## Typical React usage
 

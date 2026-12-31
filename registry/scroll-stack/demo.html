@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>scroll-stack · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./scroll-stack.css" />
+    <style>
+      .ss-frame {
+        width: min(400px, 100%);
+        height: 400px;
+        border-radius: var(--v-r-4);
+        overflow: hidden;
+        border: 1px solid var(--v-border);
+        background: var(--v-bg);
+      }
+      .ss-eyebrow {
+        margin: 0 0 var(--v-s-2);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        color: var(--v-accent);
+      }
+      .ss-title {
+        margin: 0 0 var(--v-s-2);
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--v-text);
+      }
+      .ss-text {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--v-muted);
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="ss-frame">
+        <section class="v-scroll" id="ss-demo" aria-label="堆叠滚动卡片"></section>
+      </div>
+      <p class="demo-note">向下滚动 · 卡片依次吸附叠放</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script type="module">
+      import { initScrollStack } from './scroll-stack.js';
+
+      const cards = [
+        ['01 · 采集', '复制源码', '一个组件就是一份 CSS 加一份薄封装，落进仓库随便改。'],
+        ['02 · 编排', '只认令牌', '时长、缓动、位移全部来自 --v-*，改一处全站跟着变。'],
+        ['03 · 滚动', '吸附叠放', '卡片滚到顶部就停住，后来的卡片带着透视缩放到它身上。'],
+        ['04 · 状态', '逐层变暗', '被盖住的卡片按覆盖进度缩放、变暗、模糊，露出堆叠的层次。'],
+        ['05 · 收尾', '平滑回弹', '可选平滑滚动与吸附，reduced-motion 时全部直给。'],
+      ];
+      const items = cards.map(
+        ([eyebrow, title, text]) =>
+          `<p class="ss-eyebrow">${eyebrow}</p><h3 class="ss-title">${title}</h3><p class="ss-text">${text}</p>`,
+      );
+
+      initScrollStack(document.getElementById('ss-demo'), { items, itemDistance: 70, itemStackDistance: 18 });
+    </script>
+  </body>
+</html>

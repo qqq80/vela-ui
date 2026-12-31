@@ -40,6 +40,12 @@
   import Banner from '../../registry/banner/banner.svelte';
   import GlassCard from '../../registry/glass-card/glass-card.svelte';
   import StackCards from '../../registry/stack-cards/stack-cards.svelte';
+import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.svelte';
+import ScrollStack from '../../registry/scroll-stack/scroll-stack.svelte';
+import DepthCarousel from '../../registry/depth-carousel/depth-carousel.svelte';
+import FlyingPosters from '../../registry/flying-posters/flying-posters.svelte';
+import MorphSlider from '../../registry/morph-slider/morph-slider.svelte';
+import CircularGallery from '../../registry/circular-gallery/circular-gallery.svelte';
 
   let checked = $state(false);
   let modal = $state(false);
@@ -54,6 +60,32 @@
   let dismissed = $state(false);
   const thumbSrc =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%238b7bff'/%3E%3C/svg%3E";
+const motionItems = [
+  { src: thumbSrc, title: '一' },
+  { src: thumbSrc, title: '二' },
+  { src: thumbSrc, title: '三' },
+];
+const railItems = [
+  { image: thumbSrc, alt: '图一' },
+  { image: thumbSrc, alt: '图二' },
+  { image: thumbSrc, alt: '图三' },
+];
+const posterItems = [
+  { image: thumbSrc, alt: '海报一' },
+  { image: thumbSrc, alt: '海报二' },
+  { image: thumbSrc, alt: '海报三' },
+];
+const morphItems = [
+  { image: thumbSrc, caption: '一', alt: '图一' },
+  { image: thumbSrc, caption: '二', alt: '图二' },
+  { image: thumbSrc, caption: '三', alt: '图三' },
+];
+const arcItems = [
+  { image: thumbSrc, text: '一', description: '说明一', alt: '图一' },
+  { image: thumbSrc, text: '二', description: '说明二', alt: '图二' },
+  { image: thumbSrc, text: '三', description: '说明三', alt: '图三' },
+];
+const deckItems = ['<p>一</p>', '<p>二</p>', '<p>三</p>'];
   const stackItems = [
     { eyebrow: '01', title: '采集', text: '复制源码' },
     { eyebrow: '02', title: '编排', text: '只认令牌' },
@@ -132,4 +164,10 @@
   <section data-test="banner"><Banner variant="success" ondismiss={() => (dismissed = true)}>已发布</Banner></section>
   <section data-test="glass"><GlassCard eyebrow="eyebrow" title="Glass">卡片正文</GlassCard></section>
   <section data-test="stack"><StackCards items={stackItems} /></section>
+  <section data-test="gallery"><TiltGallery items={motionItems} title="相册" /></section>
+  <section data-test="deck"><ScrollStack items={deckItems} /></section>
+  <section data-test="rail"><DepthCarousel items={railItems} /></section>
+  <section data-test="posters"><FlyingPosters items={posterItems} /></section>
+  <section data-test="morph"><MorphSlider items={morphItems} /></section>
+  <section data-test="arc"><CircularGallery items={arcItems} /></section>
 </main>

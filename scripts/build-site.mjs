@@ -49,9 +49,10 @@ const CATEGORIES = {
   text: { zh: '文本与数字', en: 'Text' },
   overlay: { zh: '浮层与折叠', en: 'Overlay' },
   surface: { zh: '背景与卡片', en: 'Surface' },
+  motion: { zh: '场景动效', en: 'Motion' },
 };
 
-const PREVIEW_HEIGHT = { micro: 300, text: 340, overlay: 420, surface: 400 };
+const PREVIEW_HEIGHT = { micro: 300, text: 340, overlay: 420, surface: 400, motion: 460 };
 
 /* ------------------------------------------------------------------ utils */
 
@@ -110,6 +111,8 @@ const components = readdirSync(REG, { withFileTypes: true })
     const base = join(REG, slug);
     const meta = JSON.parse(readFileSync(join(base, 'meta.json'), 'utf8'));
     const css = readFileSync(join(base, `${slug}.css`), 'utf8');
+    const corePath = join(base, `${slug}.js`);
+    const core = existsSync(corePath) ? readFileSync(corePath, 'utf8') : '';
     const jsx = readFileSync(join(base, `${slug}.jsx`), 'utf8');
     const vue = readFileSync(join(base, `${slug}.vue`), 'utf8');
     const svelte = readFileSync(join(base, `${slug}.svelte`), 'utf8');
@@ -119,6 +122,7 @@ const components = readdirSync(REG, { withFileTypes: true })
       slug,
       meta,
       css,
+      core,
       jsx,
       vue,
       svelte,
@@ -126,6 +130,7 @@ const components = readdirSync(REG, { withFileTypes: true })
       markup: extractMarkup(demo),
       tokens,
       cssGzip: gz(css),
+      coreGzip: core ? gz(core) : 0,
       jsxGzip: gz(jsx),
       vueGzip: gz(vue),
       svelteGzip: gz(svelte),
@@ -195,12 +200,19 @@ for (const c of components) {
   const { slug, meta } = c;
 
   writeFileSync(join(OUT_D, `${slug}.css`), c.css);
+  if (c.core) writeFileSync(join(OUT_D, `${slug}.js`), c.core);
   writeFileSync(join(OUT_D, `${slug}.html`), c.demo);
 
   const cssTarget = `vela/${slug}/${slug}.css`;
+  const coreTarget = `vela/${slug}/${slug}.js`;
   const jsxTarget = `vela/${slug}/${slug}.jsx`;
   const vueTarget = `vela/${slug}/${slug}.vue`;
   const svelteTarget = `vela/${slug}/${slug}.svelte`;
+  const files = [
+    { path: cssTarget, type: 'registry:style', target: cssTarget, content: c.css },
+    ...(c.core ? [{ path: coreTarget, type: 'registry:component', target: coreTarget, content: c.core }] : []),
+    { path: jsxTarget, type: 'registry:component', target: jsxTarget, content: c.jsx },
+  ];
 
   const item = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
@@ -210,10 +222,7 @@ for (const c of components) {
     description: meta.descriptionEn || meta.description,
     dependencies: meta.deps || [],
     registryDependencies: [],
-    files: [
-      { path: cssTarget, type: 'registry:style', target: cssTarget, content: c.css },
-      { path: jsxTarget, type: 'registry:component', target: jsxTarget, content: c.jsx },
-    ],
+    files,
     meta: {
       titleZh: meta.titleZh,
       category: meta.category,
@@ -223,6 +232,7 @@ for (const c of components) {
       a11y: meta.a11y,
       size: {
         cssGzip: c.cssGzip,
+        coreGzip: c.coreGzip,
         jsxGzip: c.jsxGzip,
         vueGzip: c.vueGzip,
         svelteGzip: c.svelteGzip,
@@ -249,11 +259,13 @@ for (const c of components) {
     variants: meta.variants,
     tags: meta.tags || [],
     cssGzip: c.cssGzip,
+    coreGzip: c.coreGzip,
     jsxGzip: c.jsxGzip,
     vueGzip: c.vueGzip,
     svelteGzip: c.svelteGzip,
     frameworks: meta.frameworks || ['react'],
     deps: meta.deps || [],
+    budget: meta.budget || null,
     tokens: c.tokens,
   });
 }
@@ -649,6 +661,7 @@ function detailPage(c, prev, next) {
     </div>
     <dl class="detail__specs">
       <div><dt>CSS gzip</dt><dd>${kb(c.cssGzip)}</dd></div>
+      ${c.core ? `<div><dt>Core JS gzip</dt><dd>${kb(c.coreGzip)}</dd></div>` : ''}
       <div><dt>React</dt><dd>${kb(c.jsxGzip)}</dd></div>
       <div><dt>Vue / Svelte</dt><dd>${kb(c.vueGzip)} / ${kb(c.svelteGzip)}</dd></div>
       <div><dt>依赖</dt><dd>${(meta.deps || []).length ? esc((meta.deps || []).join(', ')) : '0'}</dd></div>
@@ -685,6 +698,7 @@ function detailPage(c, prev, next) {
           <div class="codetabs__nav" role="tablist" aria-label="代码类型">
             <button class="codetabs__tab is-active" type="button" role="tab" aria-selected="true" data-tab="css">CSS</button>
             <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="html">HTML</button>
+            ${c.core ? '<button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="core">JS</button>' : ''}
             <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="jsx">React</button>
             <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="vue">Vue</button>
             <button class="codetabs__tab" type="button" role="tab" aria-selected="false" data-tab="svelte">Svelte</button>
@@ -697,6 +711,10 @@ function detailPage(c, prev, next) {
             <button class="code-copy" type="button" data-copy-target="pane-html">复制</button>
             <pre class="code"><code id="pane-html">${highlight(c.markup, 'html')}</code></pre>
           </div>
+          ${c.core ? `<div class="codetab" data-pane="core" hidden>
+            <button class="code-copy" type="button" data-copy-target="pane-core">复制</button>
+            <pre class="code"><code id="pane-core">${highlight(c.core, 'js')}</code></pre>
+          </div>` : ''}
           <div class="codetab" data-pane="jsx" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-jsx">复制</button>
             <pre class="code"><code id="pane-jsx">${highlight(c.jsx, 'jsx')}</code></pre>
@@ -732,6 +750,7 @@ function detailPage(c, prev, next) {
         <h2 class="block__title">文件</h2>
         <ul class="filelist">
           <li><code>vela/${slug}/${slug}.css</code></li>
+          ${c.core ? `<li><code>vela/${slug}/${slug}.js</code></li>` : ''}
           <li><code>vela/${slug}/${slug}.jsx</code></li>
           <li><code>vela/${slug}/${slug}.vue</code></li>
           <li><code>vela/${slug}/${slug}.svelte</code></li>
@@ -1083,7 +1102,7 @@ function llmsTxt() {
   lines.push('');
   for (const c of components) {
     lines.push(`- **${c.slug}** (${c.meta.category} / ${CATEGORIES[c.meta.category].zh}) — ${c.meta.title}（${c.meta.titleZh}）: ${c.meta.descriptionEn || c.meta.description}`);
-    lines.push(`  - variants: ${(c.meta.variants || []).join(', ')} · css gzip ${kb(c.cssGzip)} · wrappers: react ${kb(c.jsxGzip)}, vue ${kb(c.vueGzip)}, svelte ${kb(c.svelteGzip)} · deps: ${(c.meta.deps || []).length ? c.meta.deps.join(', ') : 'none'}`);
+    lines.push(`  - variants: ${(c.meta.variants || []).join(', ')} · css gzip ${kb(c.cssGzip)}${c.core ? ` · core js gzip ${kb(c.coreGzip)}` : ''} · wrappers: react ${kb(c.jsxGzip)}, vue ${kb(c.vueGzip)}, svelte ${kb(c.svelteGzip)} · deps: ${(c.meta.deps || []).length ? c.meta.deps.join(', ') : 'none'}`);
     lines.push(`  - registry: /r/${c.slug}.json · preview: /demos/${c.slug}.html`);
   }
   lines.push('');

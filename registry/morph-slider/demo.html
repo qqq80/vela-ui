@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>morph-slider · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./morph-slider.css" />
+    <style>
+      .ms-frame {
+        width: min(760px, 100%);
+        height: 440px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="ms-frame">
+        <div class="v-morph" id="ms-demo" aria-label="变形滑块"></div>
+      </div>
+      <p class="demo-note">拖拽 · 方向键 · 按钮切换 · 四种变形里默认「融化」</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script type="module">
+      import { initMorphSlider } from './morph-slider.js';
+
+      function scene(from, to, title, seed) {
+        const c = document.createElement('canvas');
+        c.width = 720;
+        c.height = 440;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 720, 440);
+        grad.addColorStop(0, from);
+        grad.addColorStop(1, to);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 720, 440);
+        g.fillStyle = 'rgba(255,255,255,.22)';
+        g.beginPath();
+        g.arc(520 - seed * 60, 140 + seed * 22, 110, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(0,0,0,.22)';
+        g.beginPath();
+        g.moveTo(0, 440);
+        g.lineTo(180 + seed * 50, 300 - seed * 16);
+        g.lineTo(400 + seed * 30, 360);
+        g.lineTo(560, 290 + seed * 10);
+        g.lineTo(720, 340);
+        g.lineTo(720, 440);
+        g.closePath();
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.92)';
+        g.font = '700 56px ui-sans-serif, system-ui, sans-serif';
+        g.fillText(title, 44, 380);
+        return c.toDataURL('image/jpeg', 0.86);
+      }
+
+      const slides = [
+        ['晨雾', '山谷还睡着，光先醒了', '#7dd3fc', '#1e3a8a'],
+        ['潮汐', '退潮以后，沙滩留下整片天空', '#67e8f9', '#0e7490'],
+        ['麦田', '风从西边来，麦浪向东倒', '#fcd34d', '#b45309'],
+        ['夜路', '最后一盏路灯，送人回家', '#c4b5fd', '#1e1b4b'],
+      ];
+      const items = slides.map(([caption, alt, from, to], i) => ({
+        image: scene(from, to, caption, i),
+        caption,
+        alt,
+      }));
+
+      const handle = initMorphSlider(document.getElementById('ms-demo'), { items });
+      window.__ms = handle;
+    </script>
+  </body>
+</html>

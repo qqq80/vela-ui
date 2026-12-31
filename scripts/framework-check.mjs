@@ -78,9 +78,9 @@ async function runFramework(framework) {
   await page.goto(`http://127.0.0.1:${port}/${framework}.html`, { waitUntil: 'load' });
   const tag = (name) => `${framework} · ${name}`;
 
-  await expect(tag('mounts all 41 components'), async () => {
+  await expect(tag('mounts all 47 components'), async () => {
     const count = await page.locator('main > section').count();
-    await assert(count === 41, `expected 41 sections, got ${count}`);
+    await assert(count === 47, `expected 47 sections, got ${count}`);
   });
 
   await expect(tag('toggle-switch toggles'), async () => {
@@ -381,6 +381,83 @@ async function runFramework(framework) {
     await assert((await stack.getAttribute('data-open')) === 'true', 'stack did not open');
     const offset = await page.locator('[data-test="stack"] .v-stack__card').first().evaluate((el) => el.style.getPropertyValue('--o'));
     await assert(offset !== '', 'stack card offset missing');
+  });
+
+  await expect(tag('tilt-gallery renders fan + focuses front card'), async () => {
+    const gallery = page.locator('[data-test="gallery"] .v-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await assert((await gallery.getAttribute('aria-label')) === '相册', 'gallery aria-label missing');
+    await assert((await gallery.locator('.v-gallery__card').count()) === 3, 'gallery cards missing');
+    const focusable = await gallery.locator('.v-gallery__card[tabindex="0"]').count();
+    await assert(focusable === 1, `expected 1 tabbable card, got ${focusable}`);
+  });
+
+  await expect(tag('scroll-stack renders deck + cards'), async () => {
+    const stack = page.locator('[data-test="deck"] .v-scroll');
+    await stack.scrollIntoViewIfNeeded();
+    await assert((await stack.locator('.v-scroll__card').count()) === 3, 'scroll-stack cards missing');
+    await assert((await stack.locator('.v-scroll__slot').count()) === 3, 'scroll-stack slots missing');
+    const top = await stack.locator('.v-scroll__slot').first().evaluate((el) => getComputedStyle(el).top);
+    await assert(top && top !== 'auto', 'scroll-stack slot top not computed');
+  });
+
+  await expect(tag('depth-carousel arrows navigate rail'), async () => {
+    const rail = page.locator('[data-test="rail"] .v-depth');
+    await rail.scrollIntoViewIfNeeded();
+    await assert((await rail.locator('.v-depth__card').count()) === 3, 'depth cards missing');
+    await rail.locator('.v-depth__arrow--next').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-test="rail"] .v-depth__dot:nth-child(2)')?.getAttribute('aria-selected') === 'true',
+      null,
+      { timeout: 2500 },
+    );
+    const hidden = await rail.locator('.v-depth__card').first().getAttribute('aria-hidden');
+    await assert(hidden === 'true', 'first card should be hidden after advancing');
+    await rail.locator('.v-depth__arrow--prev').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-test="rail"] .v-depth__dot:nth-child(1)')?.getAttribute('aria-selected') === 'true',
+      null,
+      { timeout: 2500 },
+    );
+  });
+
+  await expect(tag('flying-posters mounts a WebGL canvas'), async () => {
+    const posters = page.locator('[data-test="posters"] .v-posters');
+    await posters.scrollIntoViewIfNeeded();
+    await assert((await posters.locator('canvas.v-posters__canvas').count()) === 1, 'posters canvas missing');
+  });
+
+  await expect(tag('morph-slider advances with next button'), async () => {
+    const morph = page.locator('[data-test="morph"] .v-morph');
+    await morph.scrollIntoViewIfNeeded();
+    await assert((await morph.locator('.v-morph__dot').count()) === 3, 'morph dots missing');
+    await morph.locator('.v-morph__btn--next').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-test="morph"] .v-morph__dot[aria-current="true"]')?.getAttribute('aria-label') === '第 2 张',
+      null,
+      { timeout: 3000 },
+    );
+  });
+
+  await expect(tag('circular-gallery mounts canvas + moves with handle'), async () => {
+    const arc = page.locator('[data-test="arc"] .v-arc');
+    await arc.scrollIntoViewIfNeeded();
+    await assert((await arc.locator('canvas.v-arc__canvas').count()) === 1, 'arc canvas missing');
+    await assert((await arc.locator('.v-arc__item').count()) === 3, 'arc items missing');
+    const moved = await arc.evaluate((el) => {
+      const items = [...el.querySelectorAll('.v-arc__item')];
+      const before = items.findIndex((b) => b.getAttribute('aria-current') === 'true');
+      el.__velaCircularGallery.next();
+      return before;
+    });
+    await page.waitForFunction(
+      (prev) => {
+        const items = [...document.querySelectorAll('[data-test="arc"] .v-arc__item')];
+        return items.findIndex((b) => b.getAttribute('aria-current') === 'true') === (prev + 1) % items.length;
+      },
+      moved,
+      { timeout: 3000 },
+    );
   });
 
   await expect(tag('no runtime console errors'), async () => {

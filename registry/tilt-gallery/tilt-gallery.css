@@ -1,0 +1,331 @@
+/* Vela UI · tilt-gallery
+   A fanned photo stack that opens into a tilting lightbox.
+   Geometry is instance-scoped (--tg-*); every duration and easing is a --v-* token.
+   Ported from the transitions.dev "Tilt photo gallery" recipe (Community). */
+
+.v-gallery {
+  /* geometry knobs — override on the instance */
+  --tg-card-w: 128px;
+  --tg-card-h: 160px;
+  --tg-stack-w: 184px;
+  --tg-stack-h: 196px;
+  --tg-spread: 1.42;
+  --tg-rotation: 1;
+  --tg-scale: 1.04;
+  --tg-press: 0.97;
+  --tg-nav-press: 0.95;
+  --tg-open-w: 192px;
+  --tg-open-h: 240px;
+  --tg-closed-scale: 0.3;
+  --tg-r-open: 18px;
+  --tg-r-closed: 26px;
+  --tg-bend: 28;
+
+  position: relative;
+  box-sizing: border-box;
+  width: min(300px, 100%);
+  padding: var(--v-s-4);
+  border-radius: var(--v-r-4);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+  display: grid;
+  gap: var(--v-s-3);
+  color: var(--v-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.v-gallery *,
+.v-gallery *::before,
+.v-gallery *::after {
+  box-sizing: border-box;
+}
+
+.v-gallery__head {
+  display: grid;
+  min-width: 0;
+}
+
+.v-gallery__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--v-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v-gallery__meta {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--v-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v-gallery__viewport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v-s-2);
+}
+
+.v-gallery__stack {
+  position: relative;
+  flex: none;
+  width: var(--tg-stack-w);
+  height: var(--tg-stack-h);
+}
+
+.v-gallery__card {
+  --z: 0;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z);
+  width: var(--tg-card-w);
+  height: var(--tg-card-h);
+  border-radius: var(--tg-r-open);
+  overflow: hidden;
+  background: var(--v-surface-2);
+  box-shadow: var(--v-shadow-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  translate: var(--cx, 0px) var(--cy, 0px);
+  rotate: var(--rot, 0deg);
+  scale: 1;
+  opacity: 1;
+  transition:
+    translate var(--v-dur-stack-close) var(--v-ease-spring-soft),
+    rotate var(--v-dur-stack-close) var(--v-ease-spring-soft),
+    scale var(--v-dur-stack-scale) var(--v-ease-out),
+    opacity var(--v-dur-fade) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-out);
+}
+
+.v-gallery__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.v-gallery__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--v-border);
+  pointer-events: none;
+}
+
+.v-gallery__card.is-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v-gallery__card.is-lifted {
+  opacity: 0;
+  transition: none;
+}
+
+/* The fan is a class set from JS (not :hover), so it holds while the photo is open. */
+.v-gallery__stack.is-fanned .v-gallery__card {
+  translate: calc(var(--cx, 0px) + var(--dx, 0px)) calc(var(--cy, 0px) + var(--dy, 0px) * var(--tg-spread));
+  rotate: calc(var(--rot, 0deg) + var(--drot, 0deg) * var(--tg-rotation));
+  transition:
+    translate var(--v-dur-stack-open) var(--v-ease-spring-strong),
+    rotate var(--v-dur-stack-open) var(--v-ease-spring-strong),
+    scale var(--v-dur-stack-scale) var(--v-ease-out),
+    opacity var(--v-dur-fade) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-out);
+}
+
+@media (hover: hover) {
+  .v-gallery__stack:not(.is-held) .v-gallery__card.is-front:hover {
+    scale: var(--tg-scale);
+  }
+}
+
+.v-gallery__card:not(.is-front) {
+  cursor: default;
+}
+
+.v-gallery__card.is-front:is(:active, .is-pressed) {
+  transform: scale(var(--tg-press));
+}
+
+.v-gallery__card:focus-visible {
+  outline: none;
+}
+
+.v-gallery__card:focus-visible::after {
+  box-shadow:
+    inset 0 0 0 2px var(--v-accent),
+    inset 0 0 0 4px var(--v-surface);
+}
+
+.v-gallery__nav {
+  position: relative;
+  z-index: 40;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v-r-full);
+  display: grid;
+  place-items: center;
+  background: var(--v-surface-2);
+  color: var(--v-muted);
+  box-shadow: var(--v-shadow-1);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--v-dur-press) var(--v-ease-out),
+    opacity var(--v-dur-fade) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v-gallery__nav:hover {
+    color: var(--v-text);
+  }
+}
+
+.v-gallery__nav:is(:active, .is-pressed) {
+  transform: scale(var(--tg-nav-press));
+}
+
+.v-gallery :focus-visible:not(.v-gallery__card),
+.v-gallery__lb :focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--v-surface),
+    0 0 0 4px var(--v-accent);
+}
+
+/* Lightbox: no backdrop, the photo itself is the surface. */
+.v-gallery__lb {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--v-s-4);
+  pointer-events: none;
+}
+
+.v-gallery__lb.is-open {
+  pointer-events: auto;
+}
+
+.v-gallery__lb[hidden] {
+  display: none;
+}
+
+.v-gallery__photo {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  display: block;
+  width: var(--tg-open-w);
+  height: var(--tg-open-h);
+  border-radius: var(--tg-r-closed);
+  overflow: visible;
+  cursor: pointer;
+  background: var(--v-surface-2);
+  box-shadow: var(--v-shadow-3);
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: center;
+  /* The thumbnail's position is a translate, so the flight starts exactly on the card. */
+  translate: var(--from-x, 0px) var(--from-y, 0px);
+  scale: var(--tg-closed-scale);
+  rotate: var(--from-rot, 0deg);
+  transform: rotateX(0deg) rotateY(0deg) translateZ(0);
+  will-change: scale, transform;
+  transition:
+    rotate var(--v-dur-tilt-close) var(--v-ease-out),
+    scale var(--v-dur-tilt-close) var(--v-ease-out),
+    translate var(--v-dur-tilt-close) var(--v-ease-out),
+    border-radius var(--v-dur-tilt-close) var(--v-ease-out);
+}
+
+.v-gallery__photo.is-prep {
+  transition: none;
+  animation: none;
+}
+
+.v-gallery__canvas {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.v-gallery__photo.is-bending {
+  background: transparent;
+}
+
+.v-gallery__photo.is-bending .v-gallery__img {
+  visibility: hidden;
+}
+
+.v-gallery__photo.is-bending .v-gallery__canvas {
+  display: block;
+}
+
+.v-gallery__photo.is-open {
+  border-radius: var(--tg-r-open);
+  scale: 1;
+  rotate: 0deg;
+  translate: 0px 0px;
+  transition:
+    rotate var(--v-dur-4) var(--v-ease-out),
+    scale var(--v-dur-4) var(--v-ease-out),
+    translate var(--v-dur-4) var(--v-ease-out),
+    border-radius var(--v-dur-4) var(--v-ease-out);
+}
+
+.v-gallery__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-gallery__card,
+  .v-gallery__stack.is-fanned .v-gallery__card {
+    transition: opacity var(--v-dur-fade) linear !important;
+  }
+
+  .v-gallery__stack:not(.is-held) .v-gallery__card.is-front:hover {
+    scale: 1;
+  }
+
+  .v-gallery__card.is-front:is(:active, .is-pressed),
+  .v-gallery__nav:is(:active, .is-pressed) {
+    transform: none;
+  }
+
+  .v-gallery__photo,
+  .v-gallery__photo.is-open {
+    animation: none !important;
+    transition: none !important;
+  }
+}

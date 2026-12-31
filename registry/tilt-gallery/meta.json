@@ -1,0 +1,32 @@
+{
+  "name": "tilt-gallery",
+  "title": "Tilt Gallery",
+  "titleZh": "倾斜相册",
+  "category": "motion",
+  "order": 42,
+  "description": "扇形叠卡相册：悬停展开卡片堆，点最前面的照片倾斜翻转放大，关闭时按缩略图的实时位置与旋转角飞回原位，飞行途中由 canvas 逐像素把画面弯折。",
+  "descriptionEn": "A fanned photo stack that opens into a tilting lightbox; the photo flies back to the thumbnail's live position and angle while a canvas bend warps it in flight.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "motion",
+    "gallery",
+    "photo",
+    "lightbox",
+    "stack",
+    "tilt"
+  ],
+  "a11y": "卡片堆是 role=group 的一组原生 button：只有最前面的卡片进入 Tab 顺序（roving tabindex），其余有 aria-hidden；左右方向键翻卡、Enter 打开、Esc 关闭，关闭后焦点回到缩略图；放大层是 aria-modal=true 的 dialog，背景用 inert 隔离，打开期间 Tab 焦点锁在照片上；触屏没有 hover 时卡片堆默认已展开；prefers-reduced-motion 下位移与飞行过渡全部关闭，canvas 弯折不启动。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 4096,
+    "core": 8192
+  },
+  "previewHeight": 480
+}

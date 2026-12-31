@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>depth-carousel · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./depth-carousel.css" />
+    <style>
+      .dc-frame {
+        width: min(820px, 100%);
+        height: 420px;
+        border-radius: var(--v-r-4);
+        overflow: hidden;
+        border: 1px solid var(--v-border);
+        background: var(--v-bg);
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="dc-frame">
+        <section class="v-depth" id="dc-demo" aria-label="深度轮播"></section>
+      </div>
+      <p class="demo-note">拖拽 · 滚轮 · 方向键 · 点后排卡片切到前景</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script type="module">
+      import { initDepthCarousel } from './depth-carousel.js';
+
+      function paint(from, to, seed) {
+        const c = document.createElement('canvas');
+        c.width = 300;
+        c.height = 380;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 300, 380);
+        grad.addColorStop(0, from);
+        grad.addColorStop(1, to);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 300, 380);
+        g.fillStyle = 'rgba(255,255,255,.7)';
+        g.beginPath();
+        g.arc(210 - seed * 18, 96 + seed * 8, 30, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(0,0,0,.28)';
+        g.beginPath();
+        g.moveTo(0, 380);
+        g.lineTo(72 + seed * 26, 224 - seed * 14);
+        g.lineTo(164 + seed * 12, 296);
+        g.lineTo(228, 244 + seed * 8);
+        g.lineTo(300, 280);
+        g.lineTo(300, 380);
+        g.closePath();
+        g.fill();
+        return c.toDataURL('image/jpeg', 0.84);
+      }
+
+      const items = [
+        ['极光', '#7dd3fc', '#0f172a'],
+        ['暮色', '#fb923c', '#581c87'],
+        ['湖蓝', '#67e8f9', '#0e7490'],
+        ['沙丘', '#fcd34d', '#7c2d12'],
+        ['林雾', '#86efac', '#14532d'],
+        ['夜行', '#c4b5fd', '#1e1b4b'],
+      ].map(([alt, from, to], i) => ({ alt, image: paint(from, to, i) }));
+
+      initDepthCarousel(document.getElementById('dc-demo'), {
+        items,
+        cardWidth: 280,
+        cardHeight: 360,
+        depth: 190,
+        spread: 78,
+        blur: 0,
+      });
+    </script>
+  </body>
+</html>

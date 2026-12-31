@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Vela UI quality gates — runs locally and in CI (`npm run check`).
 // Gates: metadata · token compliance · reduced-motion guard · focus visibility · size budget · demo sanity · built artifacts.
+// Motion components may ship a framework-agnostic core (`<slug>.js`, zero deps, imported by all wrappers).
+// Their default budgets can be raised per component via `meta.budget = { css, core, wrapper }` (hard caps enforced).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -11,8 +13,9 @@ import { compile as compileSvelte } from 'svelte/compiler';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REG = join(ROOT, 'registry');
 const DOCS = join(ROOT, 'apps', 'docs');
-const CATEGORIES = ['micro', 'text', 'overlay', 'surface'];
-const BUDGET = { cssGzip: 1536, jsxGzip: 1536, vueGzip: 1536, svelteGzip: 1536 };
+const CATEGORIES = ['micro', 'text', 'overlay', 'surface', 'motion'];
+const BUDGET = { cssGzip: 1536, jsxGzip: 1536, vueGzip: 1536, svelteGzip: 1536, coreGzip: 2048 };
+const BUDGET_CAP = { cssGzip: 8192, coreGzip: 16384, wrapperGzip: 4096 };
 
 const errors = [];
 const warnings = [];
@@ -71,6 +74,9 @@ for (const slug of slugs) {
   if (need.some((f) => !existsSync(join(base, f)))) continue;
 
   const meta = JSON.parse(readFileSync(join(base, 'meta.json'), 'utf8'));
+  const corePath = join(base, `${slug}.js`);
+  const hasCore = existsSync(corePath);
+  const core = hasCore ? readFileSync(corePath, 'utf8') : '';
   const css = readFileSync(join(base, `${slug}.css`), 'utf8');
   const jsx = readFileSync(join(base, `${slug}.jsx`), 'utf8');
   const vue = readFileSync(join(base, `${slug}.vue`), 'utf8');
@@ -87,6 +93,20 @@ for (const slug of slugs) {
   if (!Array.isArray(meta.deps)) fail(slug, 'meta.deps must be an array (use [] for none)');
   if (!Array.isArray(meta.frameworks) || !['react', 'vue', 'svelte'].every((f) => meta.frameworks.includes(f))) {
     fail(slug, 'meta.frameworks must include react, vue and svelte');
+  }
+  const budget = { cssGzip: BUDGET.cssGzip, coreGzip: BUDGET.coreGzip, wrapperGzip: BUDGET.jsxGzip };
+  if (meta.budget !== undefined) {
+    const keys = { css: 'cssGzip', core: 'coreGzip', wrapper: 'wrapperGzip' };
+    if (!meta.budget || typeof meta.budget !== 'object' || Array.isArray(meta.budget)) {
+      fail(slug, 'meta.budget must be an object like { css, core, wrapper } (bytes, gzip)');
+    } else {
+      for (const [key, value] of Object.entries(meta.budget)) {
+        if (!(key in keys)) { fail(slug, `meta.budget.${key} is not one of css / core / wrapper`); continue; }
+        if (!Number.isInteger(value) || value <= 0) { fail(slug, `meta.budget.${key} must be a positive integer`); continue; }
+        if (value > BUDGET_CAP[keys[key]]) { fail(slug, `meta.budget.${key} ${value} exceeds hard cap ${BUDGET_CAP[keys[key]]}`); continue; }
+        if (value > BUDGET[keys[key]]) budget[keys[key]] = value;
+      }
+    }
   }
 
   /* 2 — token compliance */
@@ -116,10 +136,31 @@ for (const slug of slugs) {
   const jsxGzip = gzipSync(Buffer.from(jsx, 'utf8')).length;
   const vueGzip = gzipSync(Buffer.from(vue, 'utf8')).length;
   const svelteGzip = gzipSync(Buffer.from(svelte, 'utf8')).length;
-  if (cssGzip > BUDGET.cssGzip) fail(slug, `CSS gzip ${cssGzip}B exceeds budget ${BUDGET.cssGzip}B`);
-  if (jsxGzip > BUDGET.jsxGzip) fail(slug, `React gzip ${jsxGzip}B exceeds budget ${BUDGET.jsxGzip}B`);
-  if (vueGzip > BUDGET.vueGzip) fail(slug, `Vue gzip ${vueGzip}B exceeds budget ${BUDGET.vueGzip}B`);
-  if (svelteGzip > BUDGET.svelteGzip) fail(slug, `Svelte gzip ${svelteGzip}B exceeds budget ${BUDGET.svelteGzip}B`);
+  const coreGzip = hasCore ? gzipSync(Buffer.from(core, 'utf8')).length : 0;
+  if (cssGzip > budget.cssGzip) fail(slug, `CSS gzip ${cssGzip}B exceeds budget ${budget.cssGzip}B`);
+  if (coreGzip > budget.coreGzip) fail(slug, `core JS gzip ${coreGzip}B exceeds budget ${budget.coreGzip}B`);
+  for (const [label, size] of [['React', jsxGzip], ['Vue', vueGzip], ['Svelte', svelteGzip]]) {
+    if (size > budget.wrapperGzip) fail(slug, `${label} wrapper gzip ${size}B exceeds budget ${budget.wrapperGzip}B`);
+  }
+
+  /* 5b — optional framework-agnostic core (zero deps, imported by every wrapper) */
+  if (hasCore) {
+    if (/(^|\n)\s*import\s+[^('"\s]/.test(core) || /\brequire\s*\(/.test(core)) {
+      fail(slug, `${slug}.js core must stay dependency-free (no import / require)`);
+    }
+    if (!/export\s+(default|function|const)/.test(core)) fail(slug, `${slug}.js core must export its initializer`);
+    for (const [ext, code] of [['jsx', jsx], ['vue', vue], ['svelte', svelte]]) {
+      if (!code.includes(`./${slug}.js`)) fail(slug, `${ext} wrapper must reuse the core: import './${slug}.js' instead of re-implementing it`);
+    }
+    const coreTimers = [...core.matchAll(/setTimeout\([^,]+,\s*(\d+(?:\.\d+)?)\s*\)/g)]
+      .map((m) => Number(m[1]))
+      .filter((n) => n >= 100);
+    if (coreTimers.length) fail(slug, `core raw setTimeout duration(s) ${coreTimers.join(', ')} — read --v-dur-* via getComputedStyle`);
+  } else {
+    for (const [ext, code] of [['jsx', jsx], ['vue', vue], ['svelte', svelte]]) {
+      if (code.includes(`./${slug}.js`)) fail(slug, `${ext} imports ./${slug}.js but registry/${slug}/${slug}.js is missing`);
+    }
+  }
 
   /* 6 — demo sanity */
   if (!demo.includes('./vela-tokens.css')) fail(slug, 'demo.html must link ./vela-tokens.css');
@@ -191,9 +232,11 @@ for (const slug of slugs) {
     slug,
     category: meta.category,
     cssGzip,
+    coreGzip,
     jsxGzip,
     vueGzip,
     svelteGzip,
+    budget: meta.budget ? budget : null,
     tokens: [...new Set([...css.matchAll(/var\((--v-[\w-]+)/g)].map((m) => m[1]))].length,
   });
 }
@@ -211,20 +254,26 @@ if (existsSync(indexFile)) {
 const pad = (s, n) => String(s).padEnd(n);
 console.log(`\nVela UI · quality gates (${slugs.length} components)\n`);
 console.log(
-  `  ${pad('component', 18)} ${pad('category', 9)} ${pad('css', 9)} ${pad('react', 9)} ${pad('vue', 9)} ${pad('svelte', 9)} tokens`,
+  `  ${pad('component', 18)} ${pad('category', 9)} ${pad('css', 9)} ${pad('core', 9)} ${pad('react', 9)} ${pad('vue', 9)} ${pad('svelte', 9)} tokens`,
 );
-console.log(`  ${'-'.repeat(72)}`);
+console.log(`  ${'-'.repeat(81)}`);
 for (const r of rows) {
   console.log(
-    `  ${pad(r.slug, 18)} ${pad(r.category, 9)} ${pad(r.cssGzip + ' B', 9)} ${pad(r.jsxGzip + ' B', 9)} ${pad(r.vueGzip + ' B', 9)} ${pad(r.svelteGzip + ' B', 9)} ${r.tokens}`,
+    `  ${pad(r.slug, 18)} ${pad(r.category, 9)} ${pad(r.cssGzip + ' B', 9)} ${pad(r.coreGzip ? r.coreGzip + ' B' : '—', 9)} ${pad(r.jsxGzip + ' B', 9)} ${pad(r.vueGzip + ' B', 9)} ${pad(r.svelteGzip + ' B', 9)} ${r.tokens}${r.budget ? ' *' : ''}`,
   );
 }
 
 const totalCss = rows.reduce((sum, r) => sum + r.cssGzip, 0);
+const totalCore = rows.reduce((sum, r) => sum + r.coreGzip, 0);
 const totalJs = rows.reduce((sum, r) => sum + r.jsxGzip + r.vueGzip + r.svelteGzip, 0);
 console.log(
-  `\n  total CSS gzip: ${(totalCss / 1024).toFixed(1)} KB · wrappers gzip: ${(totalJs / 1024).toFixed(1)} KB · budgets: ≤ ${BUDGET.cssGzip} B per file`,
+  `\n  total CSS gzip: ${(totalCss / 1024).toFixed(1)} KB · core gzip: ${(totalCore / 1024).toFixed(1)} KB · wrappers gzip: ${(totalJs / 1024).toFixed(1)} KB · default budgets: ≤ ${BUDGET.cssGzip} B css / ${BUDGET.coreGzip} B core / ${BUDGET.jsxGzip} B wrapper`,
 );
+const raised = rows.filter((r) => r.budget);
+if (raised.length) {
+  console.log('  * raised via meta.budget:');
+  raised.forEach((r) => console.log(`    ${r.slug} → css ≤ ${r.budget.cssGzip} B · core ≤ ${r.budget.coreGzip} B · wrapper ≤ ${r.budget.wrapperGzip} B`));
+}
 
 if (warnings.length) {
   console.log('\nwarnings:');

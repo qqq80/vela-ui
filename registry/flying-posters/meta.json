@@ -1,0 +1,31 @@
+{
+  "name": "flying-posters",
+  "title": "Flying Posters",
+  "titleZh": "飞行海报",
+  "category": "motion",
+  "order": 45,
+  "description": "WebGL2 海报墙：海报纵向无缝循环，经过视口时绕选定轴在 3D 里翻飞、受透视与畸变拉伸，越靠边缘越淡；支持拖拽、滚轮、方向键与点击命中。",
+  "descriptionEn": "A WebGL2 poster wall that loops forever while each poster flips in 3D around a chosen axis, warped by perspective and distortion, fading toward the edges; drag, wheel, arrow keys and tap-to-hit.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "motion",
+    "webgl",
+    "carousel",
+    "gallery",
+    "posters",
+    "3d"
+  ],
+  "a11y": "根节点是带 aria-label 的可聚焦 region（role=region、aria-roledescription=carousel），方向键按一格滚动、Home/End 之外不抢按键；canvas 标 aria-hidden，因为内容同时由调用方提供的 items.alt 承担语义；WebGL2 不可用时降级为普通图片列表（ul/li + img alt），不丢内容；reduced-motion 下关闭自动滚动与倾斜惯性、入场淡入改为即时；焦点环可见。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "core": 10240
+  },
+  "previewHeight": 480
+}
