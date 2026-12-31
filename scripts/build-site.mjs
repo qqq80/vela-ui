@@ -22,7 +22,7 @@ const OUT_B = join(DOCS, 'blocks');
 
 const SITE = {
   name: 'Vela UI',
-  version: '0.5.0',
+  version: '0.5.1',
   tagline: 'Copy the source. Keep the tokens.',
   repo: 'https://github.com/qqq80/vela-ui',
   cliPkg: '@vela-ui/cli',

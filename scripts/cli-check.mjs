@@ -53,7 +53,7 @@ try {
   check('list reports 47 components', /47/.test(list));
 
   const version = run(tmp, ['--version']).trim();
-  check('--version prints 0.5.0', version === '0.5.0', version);
+  check('--version prints 0.5.1', version === '0.5.1', version);
 
   const index = JSON.parse(readFileSync(join(ROOT, 'apps/docs/r/index.json'), 'utf8'));
   check('registry index count matches disk', index.count === 47, `got ${index.count}`);
