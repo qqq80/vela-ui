@@ -1,0 +1,62 @@
+<section class="v-block vb-auth-screen" data-block="auth-screen" aria-labelledby="auth-screen-title">
+  <span class="vb-auth-screen__glow" aria-hidden="true"></span>
+  <span class="vb-auth-screen__glow vb-auth-screen__glow--b" aria-hidden="true"></span>
+
+  <div class="vb-auth-screen__intro">
+    <p class="vb-auth-screen__eyebrow">account · sign in</p>
+    <h2 class="vb-auth-screen__title" id="auth-screen-title">
+      <span class="v-shimmer vb-auth-screen__shimmer">欢迎回来</span>
+    </h2>
+    <p class="vb-auth-screen__lead">用邮箱接收一次性验证码，两步完成登录。不用记密码，也不需要任何后端——这份区块只负责界面与交互本身。</p>
+    <ul class="vb-auth-screen__points">
+      <li>一次性验证码，4 位数字，可整串粘贴</li>
+      <li>错误与成功同时给出颜色、动效与文案</li>
+      <li>键盘可完整操作：方向键、退格、回车提交</li>
+    </ul>
+    <p class="vb-auth-screen__foot">由 Vela UI 令牌与预设驱动 · 演示内容不连接任何服务</p>
+  </div>
+
+  <article class="v-glass vb-auth-screen__card" aria-labelledby="auth-screen-card-title">
+    <div class="v-glass__inner vb-auth-screen__card-inner">
+      <p class="v-glass__eyebrow">step 1 · email</p>
+      <h3 class="v-glass__title" id="auth-screen-card-title">邮箱登录</h3>
+      <p class="v-glass__text">先验证邮箱，再输入 4 位验证码。</p>
+
+      <form class="v-field vb-auth-screen__field" data-auth-email novalidate>
+        <div class="v-field__box">
+          <input
+            class="v-field__input"
+            id="auth-screen-email"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            aria-describedby="auth-screen-email-hint"
+          />
+          <span class="v-field__mark" aria-hidden="true">
+            <svg viewBox="0 0 12 12">
+              <path d="M2 6.2 L4.8 9 L10 3" />
+            </svg>
+          </span>
+          <button class="v-field__submit" type="submit">发送验证码</button>
+        </div>
+        <p class="v-field__hint" id="auth-screen-email-hint" role="status" aria-live="polite">输入邮箱后点击「发送验证码」</p>
+      </form>
+
+      <div class="vb-auth-screen__divider" aria-hidden="true"><span>验证码</span></div>
+
+      <div class="vb-auth-screen__step">
+        <p class="vb-auth-screen__label" id="auth-screen-pin-label">输入 4 位验证码</p>
+        <div class="v-pin vb-auth-screen__pin" role="group" aria-labelledby="auth-screen-pin-label" data-complete="false" data-auth-pin>
+          <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="第 1 位" placeholder=" " />
+          <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="第 2 位" placeholder=" " />
+          <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="第 3 位" placeholder=" " />
+          <input class="v-pin__cell" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="第 4 位" placeholder=" " />
+        </div>
+        <p class="vb-auth-screen__status" data-auth-status role="status" aria-live="polite">发送验证码后在此填写</p>
+      </div>
+
+      <button class="v-ripple vb-auth-screen__submit" type="button" data-auth-submit>登录</button>
+    </div>
+  </article>
+</section>

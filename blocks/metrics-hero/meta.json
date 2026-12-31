@@ -1,0 +1,13 @@
+{
+  "name": "metrics-hero",
+  "title": "Metrics Hero",
+  "titleZh": "数据看板 Hero",
+  "order": 5,
+  "description": "数据看板首屏区块：aurora-bg 做流动背景、count-up 做缓动计数、digit-roll 做逐位滚动的实时在线人数、spotlight-card 做解读卡片、marquee 做底部指标滚动条。",
+  "descriptionEn": "An analytics hero: drifting aurora backdrop, eased count-up stats, a per-digit odometer for live users, spotlight insight cards and a metrics ticker.",
+  "uses": ["aurora-bg", "count-up", "digit-roll", "spotlight-card", "marquee"],
+  "presets": { "color": "electrolime", "accent": "lime", "motion": "crisp" },
+  "previewHeight": 760,
+  "tags": ["dashboard", "metrics", "stats", "hero"],
+  "a11y": "区块语义为 section + aria-labelledby 指向标题；极光背景整组 aria-hidden 且不拦截指针；每个计数器的最终值以真实文本呈现，并在容器上用 aria-label 给出完整数值，动画期间不加 aria-live；数字滚轮的列对读屏隐藏，容器 aria-label 随数值更新；滚动指标条的重复组 aria-hidden，悬停暂停且 reduced-motion 下改为可横向滚动；聚光卡片可用键盘聚焦并保留 focus-visible 描边；禁用 JS 时所有数字与文案仍然静态可读。"
+}

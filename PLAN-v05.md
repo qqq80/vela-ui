@@ -130,7 +130,8 @@ blocks/
 
 - **2026-12-31 · 首个区块验证流程（`pricing-card`）**：`blocks/pricing-card/`（meta / block.html / block.css 1.2 KB gzip / block.js 0.9 KB gzip，组合 glow-card · gradient-text · toggle-switch · ripple-button · tooltip）；`scripts/check-blocks.mjs` + `npm run check:blocks` 接入 CI；`build-site.mjs` 生成 blocks demo、`r/blocks/*.json`、blocks 画廊与详情页、`llms.txt` 与导航；CLI `vela add --block <name>`（复用组件安装逻辑，`--framework` / `--dir` / `--force` 照常生效）与 `cli-check.mjs` 回归。
 - 浏览器实测：计费月/年切换（鼠标 + 键盘 Space）、tooltip 聚焦显示、ripple 水波生成与回收、glow 指针坐标、390px 无横向溢出、reduced-motion 下不生成水波但价格仍可切换。
-- **待做**：其余 5 个 blocks、18 张 blocks 基线（仅 CI 生成）、shadcn `registry:block` 跨目录解析实跑。
+- **2026-12-31 · 第二批区块（`auth-screen` · `metrics-hero`）**：`blocks/auth-screen/`（shimmer 标题 + glass-card 表单 + input-feedback 邮箱校验 + pin-input 4 位验证码 + ripple 提交；布局 CSS 1.3 KB gzip / JS 1.8 KB gzip）与 `blocks/metrics-hero/`（aurora-bg 背景 + 两个 count-up + digit-roll 逐位滚轮 + spotlight-card + marquee 指标条；布局 CSS 1.2 KB gzip / JS 1.3 KB gzip）；`cli-check.mjs` 新增 `add --block auth-screen` 安装回归。实测 44 项（Chromium）：邮箱错误/成功两态、自动跳格、整串粘贴、退格与方向键、ripple 回收、reduced-motion 关动画但交互可用、无 JS 降级、390px 无横向溢出（marquee 轨道靠 `contain: inline-size` 不撑破区块）、digits 跨位数重建、marquee 悬停暂停、spotlight 指针坐标、画廊与详情页、registry 与 llms.txt 一致。
+- **待做**：其余 3 个 blocks（`settings-panel` / `notification-center` / `media-gallery`）、18 张 blocks 基线（仅 CI 生成）、shadcn `registry:block` 跨目录解析实跑。
 
 ---
 

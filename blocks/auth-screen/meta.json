@@ -1,0 +1,13 @@
+{
+  "name": "auth-screen",
+  "title": "Auth Screen",
+  "titleZh": "登录 / 验证码",
+  "order": 4,
+  "description": "邮箱 + 一次性验证码的两步登录区块：glass-card 承载表单、shimmer-text 做品牌标题、input-feedback 做邮箱校验、pin-input 做 4 位验证码、ripple-button 做提交。",
+  "descriptionEn": "A two-step email and one-time-code sign-in section with a frosted form card, shimmer headline, inline validation, a 4-cell PIN input and a ripple submit.",
+  "uses": ["glass-card", "shimmer-text", "input-feedback", "pin-input", "ripple-button"],
+  "presets": { "color": "paper-ink", "accent": "ocean", "motion": "signature" },
+  "previewHeight": 680,
+  "tags": ["auth", "login", "form", "otp"],
+  "a11y": "区块语义为 section + aria-labelledby 指向标题；邮箱提示与验证码状态均通过 role=\"status\" aria-live=\"polite\" 播报；验证码容器为 role=\"group\" 并以 aria-labelledby 指向说明，每格有 aria-label「第 n 位」且首格 autocomplete=\"one-time-code\"；错误态同时有颜色、抖动与文案三种信号；提交按钮为原生 button 带可见文字；禁用 JS 时邮箱与验证码输入框、提交按钮仍完整可用，样式不依赖脚本。"
+}

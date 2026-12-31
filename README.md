@@ -120,7 +120,7 @@ node packages/cli/bin/vela.mjs add --block pricing-card --framework vue
 <script src="./vela/blocks/pricing-card/pricing-card.js"></script>
 ```
 
-首批：`pricing-card`（定价卡，组合 glow-card · gradient-text · toggle-switch · ripple-button · tooltip）。每个区块有独立门禁 `npm run check:blocks`（详见下文），文档站在 `blocks.html` 画廊与 `blocks/<name>.html` 详情页，registry item 为 `r/blocks/<name>.json`（`type: "registry:block"`，`registryDependencies` 指向各组件）。
+已有 3 个：`pricing-card`（定价卡，组合 glow-card · gradient-text · toggle-switch · ripple-button · tooltip）、`auth-screen`（登录 / 验证码，组合 glass-card · shimmer-text · input-feedback · pin-input · ripple-button）、`metrics-hero`（数据看板 Hero，组合 aurora-bg · count-up · digit-roll · spotlight-card · marquee）；计划中的 `settings-panel` / `notification-center` / `media-gallery` 尚未实现。每个区块有独立门禁 `npm run check:blocks`（详见下文），文档站在 `blocks.html` 画廊与 `blocks/<name>.html` 详情页，registry item 为 `r/blocks/<name>.json`（`type: "registry:block"`，`registryDependencies` 指向各组件）。
 
 React / Vue 3 / Svelte 5 中使用（三个封装行为一致，共用同一份 CSS）：
 
@@ -333,8 +333,8 @@ npm run dev             # http://127.0.0.1:4173/index.html
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
 - [x] 主题预设层（3 色 × 7 强调色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）
-- [x] 场景 blocks 层协议与首个区块 `pricing-card`（独立门禁 `check:blocks`、blocks 画廊与详情页、`vela add --block`、`registry:block`，见 [PLAN-v05.md](./PLAN-v05.md)）
-- [ ] 其余 5 个 blocks（`settings-panel` / `notification-center` / `auth-screen` / `metrics-hero` / `media-gallery`）与 18 张 blocks 专属基线（仅 Linux CI 生成）
+- [x] 场景 blocks 层协议与 3 个区块 `pricing-card` / `auth-screen` / `metrics-hero`（独立门禁 `check:blocks`、blocks 画廊与详情页、`vela add --block`、`registry:block`，见 [PLAN-v05.md](./PLAN-v05.md)）
+- [ ] 其余 3 个 blocks（`settings-panel` / `notification-center` / `media-gallery`）与 18 张 blocks 专属基线（仅 Linux CI 生成，6 个区块齐了再接入）
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）
 
 ## 贡献者

@@ -79,6 +79,26 @@ try {
     rmSync(blockDir, { recursive: true, force: true });
   }
 
+  const authDir = mkdtempSync(join(tmpdir(), 'vela-cli-block-auth-'));
+  try {
+    run(authDir, ['add', '--block', 'auth-screen']);
+    const velaDir = join(authDir, 'src/components/vela');
+    const blockOut = join(velaDir, 'blocks/auth-screen');
+    check(
+      'add --block auth-screen installs block files + its five components',
+      existsSync(join(blockOut, 'auth-screen.html')) &&
+        existsSync(join(blockOut, 'auth-screen.css')) &&
+        existsSync(join(blockOut, 'auth-screen.js')) &&
+        ['glass-card', 'shimmer-text', 'input-feedback', 'pin-input', 'ripple-button'].every(
+          (slug) => existsSync(join(velaDir, slug, `${slug}.css`)) && existsSync(join(velaDir, slug, `${slug}.jsx`)),
+        ) &&
+        readFileSync(join(blockOut, 'auth-screen.html'), 'utf8').includes('data-block="auth-screen"') &&
+        !existsSync(join(blockOut, 'pricing-card.html')),
+    );
+  } finally {
+    rmSync(authDir, { recursive: true, force: true });
+  }
+
   const presetList = run(tmp, ['preset', '--list']);
   check(
     'preset --list shows color + accent + motion presets',

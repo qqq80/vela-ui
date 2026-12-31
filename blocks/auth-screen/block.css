@@ -1,0 +1,212 @@
+/* Vela UI · block: auth-screen
+   Layout only — components keep their own CSS. Every value comes from --v-* tokens.
+   Import after tokens.css and the CSS of every component listed in meta.uses. */
+
+.v-block.vb-auth-screen {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: center;
+  gap: var(--v-s-7);
+  width: min(1040px, 100%);
+  padding: var(--v-s-6) var(--v-s-5);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--v-text);
+}
+
+/* Ambient light sitting behind the glass card. */
+.vb-auth-screen__glow,
+.vb-auth-screen__glow--b {
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  border-radius: var(--v-r-full);
+  filter: blur(calc(var(--v-blur-3) * 5));
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.vb-auth-screen__glow {
+  top: -120px;
+  right: -70px;
+  background: radial-gradient(circle at 40% 40%, var(--v-accent), transparent 68%);
+  animation: vb-auth-screen-drift calc(var(--v-dur-4) * 18) var(--v-ease-in-out) infinite alternate;
+}
+
+.vb-auth-screen__glow--b {
+  bottom: -160px;
+  left: -90px;
+  background: radial-gradient(circle at 55% 45%, var(--v-accent-2), transparent 66%);
+  animation: vb-auth-screen-drift-b calc(var(--v-dur-4) * 22) var(--v-ease-in-out) infinite alternate;
+}
+
+@keyframes vb-auth-screen-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-28px, 20px, 0) scale(1.14); }
+}
+
+@keyframes vb-auth-screen-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to { transform: translate3d(24px, -18px, 0) scale(0.94); }
+}
+
+.vb-auth-screen__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-4);
+  max-width: 460px;
+}
+
+.vb-auth-screen__eyebrow {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.vb-auth-screen__title {
+  margin: 0;
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.vb-auth-screen__shimmer {
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.vb-auth-screen__lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--v-muted);
+}
+
+.vb-auth-screen__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+  margin: var(--v-s-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--v-text);
+}
+
+.vb-auth-screen__points li {
+  display: flex;
+  align-items: center;
+  gap: var(--v-s-3);
+}
+
+.vb-auth-screen__points li::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+}
+
+.vb-auth-screen__foot {
+  margin: var(--v-s-1) 0 0;
+  font-size: 12px;
+  color: var(--v-muted);
+}
+
+.vb-auth-screen__card {
+  width: 100%;
+}
+
+.vb-auth-screen__card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-3);
+}
+
+.vb-auth-screen__field {
+  width: 100%;
+  margin-top: var(--v-s-1);
+}
+
+.vb-auth-screen__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--v-s-3);
+  margin-top: var(--v-s-2);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.vb-auth-screen__divider::before,
+.vb-auth-screen__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--v-border);
+}
+
+.vb-auth-screen__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+}
+
+.vb-auth-screen__label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--v-text);
+}
+
+.vb-auth-screen__pin {
+  gap: var(--v-s-2);
+}
+
+.vb-auth-screen__status {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--v-muted);
+}
+
+.vb-auth-screen__submit {
+  width: 100%;
+  margin-top: var(--v-s-1);
+}
+
+@media (max-width: 860px) {
+  .v-block.vb-auth-screen {
+    grid-template-columns: 1fr;
+    gap: var(--v-s-6);
+    padding: var(--v-s-5) var(--v-s-4);
+  }
+
+  .vb-auth-screen__intro {
+    max-width: none;
+  }
+
+  .vb-auth-screen__glow,
+  .vb-auth-screen__glow--b {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-auth-screen__glow,
+  .vb-auth-screen__glow--b {
+    animation: none;
+  }
+}

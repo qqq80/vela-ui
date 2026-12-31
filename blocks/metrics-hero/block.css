@@ -1,0 +1,180 @@
+/* Vela UI · block: metrics-hero
+   Layout only — components keep their own CSS. Every value comes from --v-* tokens.
+   Import after tokens.css and the CSS of every component listed in meta.uses. */
+
+.v-block.vb-metrics-hero {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-4);
+  width: min(1040px, 100%);
+  padding: var(--v-s-5);
+  color: var(--v-text);
+}
+
+.vb-metrics-hero__stage {
+  width: 100%;
+  min-height: 480px;
+  border-radius: var(--v-r-4);
+  box-shadow: var(--v-shadow-3);
+}
+
+.vb-metrics-hero__content {
+  justify-content: flex-start;
+  gap: var(--v-s-4);
+  padding: var(--v-s-7) var(--v-s-6) var(--v-s-6);
+}
+
+.vb-metrics-hero__eyebrow {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.vb-metrics-hero__title {
+  max-width: 20ch;
+  margin: 0;
+  font-size: clamp(28px, 4.6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.vb-metrics-hero__lead {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--v-muted);
+}
+
+.vb-metrics-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v-s-4);
+  margin-top: var(--v-s-2);
+}
+
+.vb-metrics-hero__stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-1);
+  min-width: 0;
+  padding: var(--v-s-4);
+  border: 1px solid color-mix(in srgb, var(--v-text) 14%, transparent);
+  border-radius: var(--v-r-3);
+  background: color-mix(in srgb, var(--v-bg) 46%, transparent);
+  -webkit-backdrop-filter: blur(var(--v-blur-2));
+  backdrop-filter: blur(var(--v-blur-2));
+}
+
+.vb-metrics-hero__label {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--v-muted);
+}
+
+.vb-metrics-hero__count {
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--v-text);
+}
+
+.vb-metrics-hero__digits {
+  font-size: clamp(26px, 3.4vw, 38px);
+}
+
+.vb-metrics-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v-s-3);
+}
+
+.vb-metrics-hero__bump {
+  padding: var(--v-s-2) var(--v-s-4);
+  border: 1px solid var(--v-border-strong);
+  border-radius: var(--v-r-full);
+  background: color-mix(in srgb, var(--v-bg) 62%, transparent);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-1) var(--v-ease-out);
+}
+
+.vb-metrics-hero__bump:hover {
+  border-color: var(--v-accent);
+  background: color-mix(in srgb, var(--v-accent) 18%, transparent);
+}
+
+.vb-metrics-hero__bump:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.vb-metrics-hero__bump:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.vb-metrics-hero__hint {
+  font-size: 12px;
+  color: var(--v-muted);
+}
+
+.vb-metrics-hero__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v-s-4);
+  margin-top: var(--v-s-1);
+}
+
+.vb-metrics-hero__card {
+  width: 100%;
+  background: color-mix(in srgb, var(--v-surface) 82%, transparent);
+}
+
+/* The nowrap marquee track must not inflate the section's intrinsic width on narrow screens. */
+.vb-metrics-hero__ticker {
+  contain: inline-size;
+  width: 100%;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-full);
+  padding: var(--v-s-2) var(--v-s-3);
+  background: var(--v-surface);
+}
+
+@media (max-width: 760px) {
+  .vb-metrics-hero__content {
+    padding: var(--v-s-6) var(--v-s-5) var(--v-s-5);
+  }
+
+  .vb-metrics-hero__stats,
+  .vb-metrics-hero__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .vb-metrics-hero__stage {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-metrics-hero__bump {
+    transition-duration: 1ms;
+  }
+
+  .vb-metrics-hero__bump:active {
+    transform: none;
+  }
+}
