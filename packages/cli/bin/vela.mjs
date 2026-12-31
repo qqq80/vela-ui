@@ -10,7 +10,7 @@ const LOCAL_REG = join(HERE, '..', '..', '..', 'apps', 'docs', 'r');
 const REMOTE_REG = 'https://qqq80.github.io/vela-ui/r';
 
 const args = process.argv.slice(2);
-const BOOLEAN_FLAGS = new Set(['force', 'all', 'help', 'version', 'css-only']);
+const BOOLEAN_FLAGS = new Set(['force', 'all', 'help', 'version', 'css-only', 'list']);
 const flags = {};
 const positional = [];
 for (let i = 0; i < args.length; i += 1) {
@@ -76,6 +76,8 @@ ${c.bold('Commands')}
   add <name...>                Copy component source into your project
   add --all                    Copy every component
   tokens                       Write tokens.css into your project
+  preset --list                List color and motion presets
+  init                         Write vela.config.json, tokens + selected presets
 
 ${c.bold('Options')}
   --dir <path>                 Base directory (default: src/components)
@@ -91,6 +93,8 @@ ${c.bold('Examples')}
   npx @vela-ui/cli add spotlight-card --framework vue
   npx @vela-ui/cli add tilt-card --framework svelte --dir src/lib
   npx @vela-ui/cli add --all --css-only
+  npx @vela-ui/cli preset --list
+  npx @vela-ui/cli init --preset paper-ink --motion crisp --framework vue
 `);
 }
 
@@ -210,6 +214,90 @@ async function tokens() {
   return 0;
 }
 
+async function presets() {
+  const cat = await readJson('presets/index.json');
+  const pad = (s, n) => String(s).padEnd(n);
+  console.log('\n  Color presets');
+  for (const p of cat.color) {
+    const mark = p.id === cat.default.color ? c.green(' (default)') : '';
+    console.log(`  ${c.accent(pad(p.id, 14))}${pad(p.label, 12)} ${c.dim(p.description)}${mark}`);
+  }
+  console.log('\n  Motion presets');
+  for (const p of cat.motion) {
+    const mark = p.id === cat.default.motion ? c.green(' (default)') : '';
+    console.log(`  ${c.accent(pad(p.id, 14))}${pad(p.label, 12)} ${pad(p.dur4, 7)} ${c.dim(p.description)}${mark}`);
+  }
+  console.log(`\n  Set with: ${c.dim('vela init --preset <color> --motion <motion>')}\n`);
+  return 0;
+}
+
+async function init() {
+  const cat = await readJson('presets/index.json');
+  const framework = String(flags.framework || 'react').toLowerCase();
+  const allowed = ['react', 'vue', 'svelte', 'css', 'all'];
+  if (!allowed.includes(framework)) {
+    console.log(c.red(`Unknown framework "${framework}". Use one of: ${allowed.join(', ')}.`));
+    return 1;
+  }
+  const colorId = String(flags.preset || cat.default.color);
+  const motionId = String(flags.motion || cat.default.motion);
+  const colorIds = cat.color.map((p) => p.id);
+  const motionIds = cat.motion.map((p) => p.id);
+  if (!colorIds.includes(colorId)) {
+    console.log(c.red(`Unknown color preset "${colorId}". Run \`vela preset --list\`.`));
+    return 1;
+  }
+  if (!motionIds.includes(motionId)) {
+    console.log(c.red(`Unknown motion preset "${motionId}". Run \`vela preset --list\`.`));
+    return 1;
+  }
+
+  const baseDir = flags.dir || 'src/components';
+  const velaDir = join(baseDir, 'vela');
+  const targets = [
+    ['vela-tokens.css', 'tokens.css'],
+    [join('presets', 'colors', `${colorId}.css`), `presets/colors/${colorId}.css`],
+    [join('presets', 'motion', `${motionId}.css`), `presets/motion/${motionId}.css`],
+  ];
+  let written = 0;
+  for (const [rel, src] of targets) {
+    const dest = join(velaDir, rel);
+    if (existsSync(dest) && !flags.force) {
+      console.log(`  ${c.dim('skip')}  ${dest} ${c.dim('(exists, use --force)')}`);
+      continue;
+    }
+    const content = await readText(src);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, content);
+    console.log(`  ${c.green('add')}   ${dest}`);
+    written += 1;
+  }
+
+  const config = {
+    framework,
+    dir: baseDir,
+    colorPreset: colorId,
+    motionPreset: motionId,
+    tokens: join(velaDir, 'vela-tokens.css').replace(/\\/g, '/'),
+    presets: [
+      join(velaDir, 'presets', 'colors', `${colorId}.css`).replace(/\\/g, '/'),
+      join(velaDir, 'presets', 'motion', `${motionId}.css`).replace(/\\/g, '/'),
+    ],
+  };
+  if (existsSync('vela.config.json') && !flags.force) {
+    console.log(`  ${c.dim('skip')}  vela.config.json ${c.dim('(exists, use --force)')}`);
+  } else {
+    writeFileSync('vela.config.json', `${JSON.stringify(config, null, 2)}\n`);
+    console.log(`  ${c.green('add')}   vela.config.json`);
+    written += 1;
+  }
+
+  console.log(`\n  ${c.green(`${written} file(s) written`)}`);
+  console.log(`  ${c.dim('Import in order:')} ${config.tokens} → ${config.presets.join(' → ')}`);
+  console.log(`  ${c.dim('Set on <html>:')} data-preset="${colorId}" data-motion-preset="${motionId}"\n`);
+  return 0;
+}
+
 async function main() {
   const command = positional[0];
   if (flags.help || command === 'help' || (!command && !flags.version)) {
@@ -234,6 +322,10 @@ async function main() {
       return add(rest);
     case 'tokens':
       return tokens();
+    case 'preset':
+      return presets();
+    case 'init':
+      return init();
     default:
       console.log(c.red(`Unknown command: ${command}`));
       help();

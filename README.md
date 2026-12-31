@@ -70,6 +70,27 @@ npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
 @import './vela/vela-tokens.css';
 ```
 
+### 主题预设（正交覆盖）
+
+默认即 `electrolime × signature`，与 `tokens.json` 完全一致。想换气质只需追加所选预设（按此顺序引入），并在 `<html>` 上声明属性：
+
+```bash
+node packages/cli/bin/vela.mjs preset --list
+node packages/cli/bin/vela.mjs init --preset paper-ink --motion crisp
+```
+
+```css
+@import './vela/vela-tokens.css';
+@import './vela/presets/colors/paper-ink.css';
+@import './vela/presets/motion/crisp.css';
+```
+
+```html
+<html data-preset="paper-ink" data-motion-preset="crisp">
+```
+
+颜色预设：`electrolime` / `paper-ink` / `noir-neon`；动效预设：`signature` / `crisp` / `ceremonial`，二者自由组合。每套均过 WCAG AA 对比度门禁，reduced-motion 始终优先。设计工具可导入 `r/figma-variables.json`（由 `tokens.flat.json` 派生）。
+
 React / Vue 3 / Svelte 5 中使用（三个封装行为一致，共用同一份 CSS）：
 
 ```jsx
@@ -159,11 +180,13 @@ const lossless = ref(true);
 
 ## 设计令牌
 
-`packages/tokens/tokens.json` 是唯一数据源，`npm run build:tokens` 生成三份产物：
+`packages/tokens/tokens.json` 是唯一数据源，`npm run build:tokens` 生成令牌产物：
 
 - `dist/tokens.css` — CSS 变量（默认深色，`[data-theme="light"]` 覆盖为浅色）
 - `dist/tailwind.css` — Tailwind CSS v4 `@theme` 桥接
 - `dist/tokens.flat.json` — 扁平表，供设计工具消费
+- `dist/figma-variables.json` — 由扁平表派生的 Figma Variables 最小适配
+- `dist/presets/` — 3 色 × 3 动效正交预设 CSS 与 `index.json`
 
 | 组 | 令牌 |
 |---|---|
@@ -218,15 +241,20 @@ apps/docs/       构建产物：index / 41 个组件页 / playground / r/*.json 
 6. **Demo 完整** — 必须链接 tokens / bridge / 自身 CSS，且具备 landmark 或 ARIA 语义
 7. **封装可用** — JSX 导出与 `className` 约定；Vue SFC 经 `@vue/compiler-sfc` 编译；Svelte 5 经 `svelte/compiler` 编译且 0 warning
 8. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
+9. **计时跟令牌** — JSX / Vue / Svelte 禁止裸 `setTimeout` 毫秒数，必须从 `--v-dur-*` 读取
 
-当前 41 个组件 CSS 合计 **30.2 KB (gzip)**，三种封装合计 **71.2 KB (gzip)**，单件 CSS 最大 1165 B，运行时依赖 **0**。
+预设层由 `npm run check:presets` 单独守门：键集合、WCAG AA 对比度、时长单调、reduced-motion 收敛、Figma 适配一致与默认零漂移。
+
+当前 41 个组件 CSS 合计 **30.6 KB (gzip)**，三种封装合计 **76.1 KB (gzip)**，单件均 ≤ 1536 B，运行时依赖 **0**。
 
 ## 测试与验证
 
 | 命令 | 做什么 |
 |---|---|
-| `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 8 道门禁 |
-| `npm run test:frameworks` | Vite 构建 41 个组件的 Vue 3 与 Svelte 5 测试页，Chromium 里真实操作 74 项：开关、标签滑动、校验、弹窗 Esc、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起…… |
+| `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 9 道门禁 |
+| `npm run check:presets` | 3 色 × 3 动效预设层的对比度、零漂移与导出一致性门禁 |
+| `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
+| `npm run test:frameworks` | Vite 构建 41 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 111 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起…… |
 | `npm run visual` | 123 张截图（41 组件 × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
 | `npm run visual:update` | 有意改视觉时更新基线；diff 图写入 `tests/visual/diffs/` |
 
@@ -238,7 +266,9 @@ apps/docs/       构建产物：index / 41 个组件页 / playground / r/*.json 
 npm ci                  # 安装开发依赖（构建本身仍是零依赖，只需 Node ≥ 20）
 npm run build           # tokens → docs → registry
 npm run check           # 质量门禁
-npm run test:frameworks # Vue / Svelte 交互冒烟
+npm run check:presets   # 预设层门禁
+npm run test:cli        # CLI 冒烟
+npm run test:frameworks # React / Vue / Svelte 交互冒烟
 npm run visual          # 视觉回归
 npm run dev             # http://127.0.0.1:4173/index.html
 ```
@@ -250,8 +280,9 @@ npm run dev             # http://127.0.0.1:4173/index.html
 - [x] 组件扩充 13 → 27（v0.3）然后 27 → 41（v0.4：补微交互、文本特效、浮层与卡片，全部带三框架封装、跨框架断言与基线）
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
+- [x] 主题预设层（3 色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）
-- [ ] Pro 层：整页 blocks 与模板
+- [ ] Pro 层：整页 blocks 与模板（见 [PLAN-v05.md](./PLAN-v05.md)）
 
 ## 贡献者
 

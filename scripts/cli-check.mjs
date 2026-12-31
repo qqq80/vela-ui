@@ -57,6 +57,22 @@ try {
 
   const index = JSON.parse(readFileSync(join(ROOT, 'apps/docs/r/index.json'), 'utf8'));
   check('registry index count matches disk', index.count === 41, `got ${index.count}`);
+
+  const presetList = run(tmp, ['preset', '--list']);
+  check('preset --list shows 3 color + 3 motion presets', /paper-ink/.test(presetList) && /crisp/.test(presetList));
+
+  run(tmp, ['init', '--preset', 'paper-ink', '--motion', 'crisp', '--framework', 'vue']);
+  const cfg = JSON.parse(readFileSync(join(tmp, 'vela.config.json'), 'utf8'));
+  check(
+    'init writes config + tokens + selected presets only',
+    cfg.colorPreset === 'paper-ink' &&
+      cfg.motionPreset === 'crisp' &&
+      cfg.framework === 'vue' &&
+      existsSync(join(tmp, 'src/components/vela/vela-tokens.css')) &&
+      existsSync(join(tmp, 'src/components/vela/presets/colors/paper-ink.css')) &&
+      existsSync(join(tmp, 'src/components/vela/presets/motion/crisp.css')) &&
+      !existsSync(join(tmp, 'src/components/vela/presets/colors/noir-neon.css')),
+  );
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

@@ -25,6 +25,9 @@ jobs:
       - name: Quality gates (metadata, tokens, a11y guards, compilers, size budget)
         run: npm run check
 
+      - name: Preset gates (contrast, zero-drift, Figma parity)
+        run: npm run check:presets
+
       - name: CLI smoke (flags, install, registry)
         run: npm run test:cli
 

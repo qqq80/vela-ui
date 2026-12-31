@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "description": "Orthogonal color and motion presets layered over tokens.json. Default presets are empty overlays.",
+  "default": {
+    "color": "electrolime",
+    "motion": "signature"
+  },
+  "color": [
+    {
+      "id": "electrolime",
+      "label": "电光青柠",
+      "labelEn": "Electrolime",
+      "description": "默认气质：暗底青柠高亮，明底纸白配青柠。"
+    },
+    {
+      "id": "paper-ink",
+      "label": "纸感墨蓝",
+      "labelEn": "Paper Ink",
+      "description": "低饱和暖纸与墨蓝，克制、适合长文与工具类界面。"
+    },
+    {
+      "id": "noir-neon",
+      "label": "暗夜霓虹",
+      "labelEn": "Noir Neon",
+      "description": "深紫底青/紫双强调，适合展示页与夜间场景。"
+    }
+  ],
+  "motion": [
+    {
+      "id": "signature",
+      "label": "原生节奏",
+      "labelEn": "Signature",
+      "description": "默认节奏：620ms 基准、70ms 错开、弹性回弹。"
+    },
+    {
+      "id": "crisp",
+      "label": "干脆利落",
+      "labelEn": "Crisp",
+      "description": "时长约 -35%、错开 45ms，适合高频操作界面。"
+    },
+    {
+      "id": "ceremonial",
+      "label": "舒展叙事",
+      "labelEn": "Ceremonial",
+      "description": "时长约 +40%、错开 110ms，适合首屏与叙事型页面。"
+    }
+  ]
+}

@@ -13,6 +13,7 @@
     "build:site": "node scripts/build-site.mjs",
     "build": "npm run build:tokens && npm run build:site",
     "check": "node scripts/check.mjs",
+    "check:presets": "node scripts/check-presets.mjs",
     "dev": "node scripts/serve.mjs",
     "verify": "npm run build && npm run check",
     "test:cli": "node scripts/cli-check.mjs",

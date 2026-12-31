@@ -26,6 +26,11 @@ const SITE = {
   cliPkg: '@vela-ui/cli',
 };
 
+const DIST_TOKENS = join(ROOT, 'packages', 'tokens', 'dist');
+const presetCatalog = existsSync(join(DIST_TOKENS, 'presets', 'index.json'))
+  ? JSON.parse(readFileSync(join(DIST_TOKENS, 'presets', 'index.json'), 'utf8'))
+  : { version: '0.1.0', default: { color: 'electrolime', motion: 'signature' }, color: [], motion: [] };
+
 // Cache-busting: GH Pages serves assets with max-age=600 and no hashed filenames,
 // so a stale site.css/site.js can outlive a fresh index.html. Append a content hash.
 const assetVersions = new Map();
@@ -131,9 +136,23 @@ const components = readdirSync(REG, { withFileTypes: true })
 
 writeFileSync(join(DOCS, 'assets', 'vela-tokens.css'), readFileSync(distCss, 'utf8'));
 writeFileSync(join(DOCS, 'r', 'tokens.css'), readFileSync(distCss, 'utf8'));
-if (existsSync(join(ROOT, 'packages', 'tokens', 'dist', 'tailwind.css'))) {
-  writeFileSync(join(DOCS, 'r', 'tokens.tailwind.css'), readFileSync(join(ROOT, 'packages', 'tokens', 'dist', 'tailwind.css'), 'utf8'));
+if (existsSync(join(DIST_TOKENS, 'tailwind.css'))) {
+  writeFileSync(join(DOCS, 'r', 'tokens.tailwind.css'), readFileSync(join(DIST_TOKENS, 'tailwind.css'), 'utf8'));
 }
+if (existsSync(join(DIST_TOKENS, 'figma-variables.json'))) {
+  writeFileSync(join(OUT_R, 'figma-variables.json'), readFileSync(join(DIST_TOKENS, 'figma-variables.json'), 'utf8'));
+}
+const PRESETS_R = join(OUT_R, 'presets');
+mkdirSync(join(PRESETS_R, 'colors'), { recursive: true });
+mkdirSync(join(PRESETS_R, 'motion'), { recursive: true });
+for (const kind of ['colors', 'motion']) {
+  const src = join(DIST_TOKENS, 'presets', kind);
+  if (!existsSync(src)) continue;
+  for (const file of readdirSync(src)) {
+    writeFileSync(join(PRESETS_R, kind, file), readFileSync(join(src, file), 'utf8'));
+  }
+}
+writeFileSync(join(PRESETS_R, 'index.json'), JSON.stringify(presetCatalog, null, 2));
 
 writeFileSync(join(OUT_D, 'vela-tokens.css'), readFileSync(distCss, 'utf8'));
 
@@ -307,7 +326,7 @@ ${content}
   </div>
 </div>
 
-<script>window.VELA_ROOT=${JSON.stringify(root).replace(/</g, '\\u003c')};window.VELA_INDEX=${indexJson};</script>
+<script>window.VELA_ROOT=${JSON.stringify(root).replace(/</g, '\\u003c')};window.VELA_INDEX=${indexJson};window.VELA_PRESETS=${JSON.stringify(presetCatalog).replace(/</g, '\\u003c')};</script>
 <script src="${root}assets/site.js?v=${assetV('assets/site.js')}"></script>
 ${scripts}
 </body>
@@ -602,15 +621,42 @@ function playgroundPage() {
     )
     .join('');
 
+  const colorOptions = presetCatalog.color
+    .map((p) => `<option value="${esc(p.id)}">${esc(p.label)} · ${esc(p.labelEn)}</option>`)
+    .join('');
+  const motionOptions = presetCatalog.motion
+    .map((p) => `<option value="${esc(p.id)}">${esc(p.label)} · ${esc(p.dur4)}</option>`)
+    .join('');
+  const baseEases = [
+    ['cubic-bezier(0.22, 1, 0.36, 1)', 'ease-out'],
+    ['cubic-bezier(0.34, 1.56, 0.64, 1)', 'spring（回弹）'],
+    ['cubic-bezier(0.65, 0, 0.35, 1)', 'in-out'],
+    ['cubic-bezier(0.55, 0, 1, 0.45)', 'in'],
+  ];
+  const presetEases = presetCatalog.motion
+    .map((p) => [p.vars['ease-out'], `${p.label}（${p.labelEn}）`])
+    .filter(([v]) => v && !baseEases.some(([b]) => b === v));
+  const easeOptions = [...baseEases, ...presetEases]
+    .map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`)
+    .join('');
+
   const content = `<main class="wrap pg">
   <header class="pg__head">
     <p class="eyebrow">playground</p>
     <h1 class="section-title">改令牌，看所有组件一起变</h1>
-    <p class="pg__lead">这里的滑块直接改写 <code>--v-dur-*</code>、<code>--v-ease-out</code> 与 <code>--v-stagger</code>，右侧预览通过 <code>postMessage</code> 实时接收覆盖值。这就是「令牌即契约」的意思。</p>
+    <p class="pg__lead">先选一组「颜色预设 × 动效预设」，再用滑块微调；所有 <code>--v-*</code> 通过 <code>postMessage</code> 实时覆盖到右侧预览。这就是「令牌即契约」的意思。</p>
   </header>
 
   <div class="pg__layout">
     <aside class="pg__controls" aria-label="令牌控制">
+      <div class="pg-field">
+        <label for="pg-color-preset">颜色预设</label>
+        <select id="pg-color-preset">${colorOptions}</select>
+      </div>
+      <div class="pg-field">
+        <label for="pg-motion-preset">动效预设</label>
+        <select id="pg-motion-preset">${motionOptions}</select>
+      </div>
       <div class="pg-field">
         <label for="pg-dur">基准时长 <code>--v-dur-4</code> <output id="pg-dur-out">620ms</output></label>
         <input id="pg-dur" type="range" min="150" max="1600" step="10" value="620" />
@@ -621,12 +667,7 @@ function playgroundPage() {
       </div>
       <div class="pg-field">
         <label for="pg-ease">缓动 <code>--v-ease-out</code></label>
-        <select id="pg-ease">
-          <option value="cubic-bezier(0.22, 1, 0.36, 1)">ease-out</option>
-          <option value="cubic-bezier(0.34, 1.56, 0.64, 1)">spring（回弹）</option>
-          <option value="cubic-bezier(0.65, 0, 0.35, 1)">in-out</option>
-          <option value="cubic-bezier(0.55, 0, 1, 0.45)">in</option>
-        </select>
+        <select id="pg-ease">${easeOptions}</select>
       </div>
       <div class="pg-field">
         <label for="pg-accent">强调色 <code>--v-accent</code></label>
@@ -679,6 +720,8 @@ function llmsTxt() {
   lines.push(`> Before \`${SITE.cliPkg}\` is published to npm, run the zero-dependency CLI from a repo clone: \`node packages/cli/bin/vela.mjs add <name>\`.`);
   lines.push('');
   lines.push('Always import tokens first: `@import "./vela-tokens.css";`');
+  lines.push('');
+  lines.push('Presets (orthogonal, import after tokens.css): `/r/presets/colors/<id>.css` — electrolime | paper-ink | noir-neon; `/r/presets/motion/<id>.css` — signature | crisp | ceremonial. Set `data-preset` and `data-motion-preset` on `<html>`. Catalog: `/r/presets/index.json`; design-tool adapter: `/r/figma-variables.json`. Run `vela init --preset <color> --motion <motion>` to install selected presets.');
   lines.push('');
   lines.push('## Components');
   lines.push('');

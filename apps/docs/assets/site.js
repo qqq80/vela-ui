@@ -304,22 +304,43 @@
     var stagInput = document.getElementById('pg-stagger');
     var easeInput = document.getElementById('pg-ease');
     var accentInput = document.getElementById('pg-accent');
+    var colorSelect = document.getElementById('pg-color-preset');
+    var motionSelect = document.getElementById('pg-motion-preset');
     var durOut = document.getElementById('pg-dur-out');
     var stagOut = document.getElementById('pg-stagger-out');
     var accentOut = document.getElementById('pg-accent-out');
     var pgFrames = Array.prototype.slice.call(document.querySelectorAll('.pg-grid iframe'));
-    var BASE = { 4: 620, 3: 380, 2: 220, 1: 120 };
+    var presets = window.VELA_PRESETS || { default: { color: 'electrolime', motion: 'signature' }, color: [], motion: [] };
+
+    function findPreset(list, id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return list[0] || null;
+    }
+    function activePreset(kind) {
+      var select = kind === 'color' ? colorSelect : motionSelect;
+      return findPreset(presets[kind] || [], select ? select.value : presets.default[kind]);
+    }
 
     function currentVars() {
+      var cp = activePreset('color');
+      var mp = activePreset('motion');
+      var vars = {};
+      if (cp && cp.vars && cp.vars.dark) {
+        Object.keys(cp.vars.dark).forEach(function (k) { vars['--v-' + k] = cp.vars.dark[k]; });
+      }
+      if (mp && mp.vars) {
+        Object.keys(mp.vars).forEach(function (k) { vars['--v-' + k] = mp.vars[k]; });
+      }
       var base = Number(durInput.value);
-      var vars = {
-        '--v-ease-out': easeInput.value,
-        '--v-stagger': Number(stagInput.value) + 'ms',
-        '--v-accent': accentInput.value,
-      };
-      Object.keys(BASE).forEach(function (key) {
-        vars['--v-dur-' + key] = Math.round((base * BASE[key]) / BASE[4]) + 'ms';
+      var base4 = mp && mp.vars ? parseFloat(mp.vars['dur-4']) : 620;
+      [1, 2, 3].forEach(function (n) {
+        var ratio = mp && mp.vars ? parseFloat(mp.vars['dur-' + n]) / base4 : [0, 120, 220, 380][n] / 620;
+        vars['--v-dur-' + n] = Math.round(base * ratio) + 'ms';
       });
+      vars['--v-dur-4'] = base + 'ms';
+      vars['--v-stagger'] = Number(stagInput.value) + 'ms';
+      vars['--v-ease-out'] = easeInput.value;
+      vars['--v-accent'] = accentInput.value;
       return vars;
     }
 
@@ -348,6 +369,21 @@
       sendVars();
     });
 
+    function applyPreset() {
+      var cp = activePreset('color');
+      var mp = activePreset('motion');
+      if (mp && mp.vars) {
+        durInput.value = parseInt(mp.vars['dur-4'], 10) || 620;
+        stagInput.value = parseInt(mp.vars.stagger, 10) || 0;
+        if (mp.vars['ease-out']) easeInput.value = mp.vars['ease-out'];
+      }
+      if (cp && cp.vars && cp.vars.dark && cp.vars.dark.accent) accentInput.value = cp.vars.dark.accent;
+      syncOutputs();
+      sendVars();
+    }
+    if (colorSelect) colorSelect.addEventListener('change', applyPreset);
+    if (motionSelect) motionSelect.addEventListener('change', applyPreset);
+
     pgFrames.forEach(function (frame) {
       frame.addEventListener('load', sendVars);
     });
@@ -362,12 +398,9 @@
     var resetBtn = document.getElementById('pg-reset');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        durInput.value = 620;
-        stagInput.value = 70;
-        easeInput.value = 'cubic-bezier(0.22, 1, 0.36, 1)';
-        accentInput.value = '#c8f751';
-        syncOutputs();
-        sendVars();
+        if (colorSelect) colorSelect.value = presets.default.color;
+        if (motionSelect) motionSelect.value = presets.default.motion;
+        applyPreset();
       });
     }
 

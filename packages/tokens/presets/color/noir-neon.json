@@ -1,0 +1,32 @@
+{
+  "dark": {
+    "bg": "#07060d",
+    "surface": "#100e1a",
+    "surface-2": "#191628",
+    "border": "#2b2640",
+    "border-strong": "#443d63",
+    "text": "#f3f0ff",
+    "muted": "#a29cc4",
+    "accent": "#4cf0d0",
+    "accent-ink": "#041a16",
+    "accent-2": "#c084fc",
+    "success": "#5ce6a0",
+    "danger": "#ff6b9d",
+    "warning": "#ffd166"
+  },
+  "light": {
+    "bg": "#f4f1fb",
+    "surface": "#ffffff",
+    "surface-2": "#eae5f7",
+    "border": "#d7cfe9",
+    "border-strong": "#b4a8d4",
+    "text": "#1b1530",
+    "muted": "#645b82",
+    "accent": "#6d28d9",
+    "accent-ink": "#faf7ff",
+    "accent-2": "#0891b2",
+    "success": "#15803d",
+    "danger": "#be185d",
+    "warning": "#a16207"
+  }
+}
