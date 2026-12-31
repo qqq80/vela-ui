@@ -346,6 +346,9 @@
 
     function sendVars() {
       var vars = currentVars();
+      Object.keys(vars).forEach(function (k) {
+        document.documentElement.style.setProperty(k, vars[k]);
+      });
       pgFrames.forEach(function (frame) {
         if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'vela:vars', vars: vars }, '*');
       });
