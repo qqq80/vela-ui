@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.5.2] - 2026-12-31
+
+### Added
+
+- Blocks: `settings-panel` (tabs-slide · toggle-switch · segmented-control · input-feedback · modal-scale · toast-stack), `notification-center` (popover · check-draw · banner · toast-stack), `media-gallery` (lightbox · context-menu · tilt-card · stack-cards · copy-button). All six planned v0.5 blocks are now in place; browser-tested (61 assertions) across 320/390/768/1280 viewports, reduced-motion and no-JS fallbacks.
+- CLI install regression for `vela add --block settings-panel` (pulls 6 component dependencies).
+
+## [0.5.1] - 2026-12-31
+
+### Fixed
+
+- All six motion components (`tilt-gallery`, `scroll-stack`, `depth-carousel`, `flying-posters`, `morph-slider`, `circular-gallery`) drive tweens with `performance.now()` instead of the rAF callback timestamp. In embedded webviews the two clocks can diverge (rAF timestamps may start at boot time), which made `t` never reach 1 and animations run forever — e.g. depth-carousel cycling endlessly after pressing “next”.
+
+## [0.5.0] - 2026-12-31
+
+### Added
+
+- New `motion` category with six scene components, each shipped as a zero-dependency core + React/Vue/Svelte wrappers: `tilt-gallery`, `scroll-stack`, `depth-carousel`, `flying-posters`, `morph-slider`, `circular-gallery`.
+- Motion tokens: `--v-dur-press/fade/bend/stack-close/stack-open/tilt-close/stack-scale/morph`, `--v-ease-out-quad`, `--v-ease-spring-strong`, `--v-ease-spring-soft`; crisp/ceremonial presets scale them.
+- Blocks layer protocol and first block `pricing-card` (independent `check:blocks` gate, blocks gallery & detail pages, `vela add --block`, `registry:block` items).
+- Orthogonal color/motion preset system (color presets × accent presets × motion presets), Figma adapter, `vela init`, playground.
+- 18 visual baselines for the motion components (rendered on the CI Linux image).
+
+### Changed
+
+- JS timers in components now read `--v-*` duration tokens; gates enforce token-bound timing.
+- Gates tightened: L1 checks cover optional cores, JS tab, `vela/<slug>/<slug>.js` files; CLI installs cores for all frameworks.
+
+## [0.4.0] and earlier
+
+See the repository history and the [Releases](https://github.com/qqq80/vela-ui/releases) page.
