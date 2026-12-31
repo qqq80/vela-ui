@@ -1,0 +1,103 @@
+<section class="v-block vb-media-gallery" data-block="media-gallery" aria-labelledby="mg-title">
+  <header class="vb-media-gallery__head">
+    <div class="vb-media-gallery__intro">
+      <p class="vb-media-gallery__eyebrow">media · gallery</p>
+      <h2 class="vb-media-gallery__title" id="mg-title">媒体画廊</h2>
+      <p class="vb-media-gallery__lead">灯箱预览、扇开合辑与右键操作——五件组件拼成一个可直接搬走的画廊。</p>
+    </div>
+    <button class="v-copy" type="button" data-value="npx @vela-ui/cli add media-gallery" data-copied="false">
+      <span class="v-copy__icon" aria-hidden="true">
+        <svg class="v-copy__copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" /></svg>
+        <svg class="v-copy__check" viewBox="0 0 16 16"><path d="M3 8.6 6.4 12 13 4.6" /></svg>
+      </span>
+      <span class="v-copy__label">复制安装命令</span>
+      <span class="v-copy__live" role="status" aria-live="polite"></span>
+    </button>
+  </header>
+
+  <div class="vb-media-gallery__layout">
+    <div class="v-ctx vb-media-gallery__stage" tabindex="0" role="group" aria-label="画廊区：右键打开操作菜单">
+      <div class="vb-media-gallery__grid">
+        <figure class="v-lb">
+          <button class="v-lb__thumb" type="button" data-mg-open="mg-dialog-a" aria-label="放大查看：令牌山脉插画">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%2357e08b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g)'/%3E%3Ccircle cx='520' cy='86' r='44' fill='%23ffffff' opacity='.8'/%3E%3C/svg%3E" alt="令牌山脉插画" />
+          </button>
+          <figcaption class="v-lb__cap">令牌山脉 · 点击放大</figcaption>
+          <dialog class="v-lb__dialog" id="mg-dialog-a" aria-label="令牌山脉插画">
+            <button class="v-lb__close" type="button" aria-label="关闭预览">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+            </button>
+            <img class="v-lb__full" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%2357e08b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g)'/%3E%3Ccircle cx='520' cy='86' r='44' fill='%23ffffff' opacity='.8'/%3E%3C/svg%3E" alt="令牌山脉插画" />
+            <p class="v-lb__dialogcap">令牌山脉 · Esc 或背景点击关闭</p>
+          </dialog>
+        </figure>
+        <figure class="v-lb">
+          <button class="v-lb__thumb" type="button" data-mg-open="mg-dialog-b" aria-label="放大查看：青柠海岸插画">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232fc4b6'/%3E%3Cstop offset='1' stop-color='%23f5b942'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g)'/%3E%3Ccircle cx='120' cy='110' r='60' fill='%23ffffff' opacity='.55'/%3E%3C/svg%3E" alt="青柠海岸插画" />
+          </button>
+          <figcaption class="v-lb__cap">青柠海岸 · 点击放大</figcaption>
+          <dialog class="v-lb__dialog" id="mg-dialog-b" aria-label="青柠海岸插画">
+            <button class="v-lb__close" type="button" aria-label="关闭预览">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+            </button>
+            <img class="v-lb__full" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232fc4b6'/%3E%3Cstop offset='1' stop-color='%23f5b942'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g)'/%3E%3Ccircle cx='120' cy='110' r='60' fill='%23ffffff' opacity='.55'/%3E%3C/svg%3E" alt="青柠海岸插画" />
+            <p class="v-lb__dialogcap">青柠海岸 · Esc 或背景点击关闭</p>
+          </dialog>
+        </figure>
+        <figure class="v-lb">
+          <button class="v-lb__thumb" type="button" data-mg-open="mg-dialog-c" aria-label="放大查看：靛夜航线插画">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f8ef7'/%3E%3Cstop offset='1' stop-color='%23f56e96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g)'/%3E%3Cpath d='M80 340 240 210 380 300 560 160' stroke='%23ffffff' stroke-width='6' fill='none' opacity='.6'/%3E%3C/svg%3E" alt="靛夜航线插画" />
+          </button>
+          <figcaption class="v-lb__cap">靛夜航线 · 点击放大</figcaption>
+          <dialog class="v-lb__dialog" id="mg-dialog-c" aria-label="靛夜航线插画">
+            <button class="v-lb__close" type="button" aria-label="关闭预览">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+            </button>
+            <img class="v-lb__full" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f8ef7'/%3E%3Cstop offset='1' stop-color='%23f56e96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g)'/%3E%3Cpath d='M80 340 240 210 380 300 560 160' stroke='%23ffffff' stroke-width='6' fill='none' opacity='.6'/%3E%3C/svg%3E" alt="靛夜航线插画" />
+            <p class="v-lb__dialogcap">靛夜航线 · Esc 或背景点击关闭</p>
+          </dialog>
+        </figure>
+      </div>
+      <p class="vb-media-gallery__hint" data-mg-status>右键画廊可收藏、复制链接或模拟移除</p>
+      <div class="v-ctx__menu" role="menu" aria-label="画廊操作菜单">
+        <button class="v-ctx__item" type="button" role="menuitem" data-label="收藏"><span>收藏</span><span class="v-ctx__hint">F</span></button>
+        <button class="v-ctx__item" type="button" role="menuitem" data-label="复制链接"><span>复制链接</span><span class="v-ctx__hint">⌘C</span></button>
+        <button class="v-ctx__item v-ctx__item--danger" type="button" role="menuitem" data-label="移除"><span>移除</span><span class="v-ctx__hint">⌫</span></button>
+      </div>
+    </div>
+
+    <aside class="vb-media-gallery__side">
+      <div class="v-tilt vb-media-gallery__tilt">
+        <div class="v-tilt__inner">
+          <span class="v-tilt__glare" aria-hidden="true"></span>
+          <div class="v-tilt__content">
+            <p class="v-tilt__eyebrow">featured · 本月精选</p>
+            <h3 class="v-tilt__title">令牌山脉</h3>
+            <p class="v-tilt__text">上传于 3 天前 · 640×400 · 2 条评论。移动指针看看透视回正。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="v-stack vb-media-gallery__stack" data-open="false">
+        <div class="v-stack__deck">
+          <article class="v-stack__card vb-media-gallery__deckcard--a">
+            <p class="v-stack__eyebrow">01 · 冬季</p>
+            <h3 class="v-stack__title">冬季採风</h3>
+            <p class="v-stack__text">14 张 · 雪线与晨雾的组照。</p>
+          </article>
+          <article class="v-stack__card vb-media-gallery__deckcard--b">
+            <p class="v-stack__eyebrow">02 · 夜色</p>
+            <h3 class="v-stack__title">城市夜行</h3>
+            <p class="v-stack__text">9 张 · 长曝光的霓虹街景。</p>
+          </article>
+          <article class="v-stack__card vb-media-gallery__deckcard--c">
+            <p class="v-stack__eyebrow">03 · 扫描</p>
+            <h3 class="v-stack__title">胶片扫描</h3>
+            <p class="v-stack__text">23 张 · 1998 年的家用底片。</p>
+          </article>
+        </div>
+        <button class="v-stack__toggle" type="button" aria-expanded="false">展开合辑</button>
+      </div>
+    </aside>
+  </div>
+</section>

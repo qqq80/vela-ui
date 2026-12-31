@@ -1,0 +1,13 @@
+{
+  "name": "settings-panel",
+  "title": "Settings Panel",
+  "titleZh": "应用设置面板",
+  "order": 2,
+  "description": "带分类标签的设置面板：tabs-slide 切换三个分区、toggle-switch 承接开关项、segmented-control 选界面密度、input-feedback 校验备份邮箱、modal-scale 做危险操作确认、toast-stack 反馈保存结果。",
+  "descriptionEn": "A settings panel with tabbed sections, switches, a segmented density control, email validation, a destructive-action modal and toast feedback.",
+  "uses": ["tabs-slide", "toggle-switch", "segmented-control", "input-feedback", "modal-scale", "toast-stack"],
+  "presets": { "color": "paper-ink", "accent": "ocean", "motion": "crisp" },
+  "previewHeight": 760,
+  "tags": ["settings", "form", "tabs", "modal"],
+  "a11y": "区块语义为 section + aria-labelledby 指向标题；标签页使用 role=tablist/tab/tabpanel，aria-selected 与 aria-controls 完整，左右方向键与 Home/End 可切换；开关是带可见文字标签的原生 checkbox（role=switch）；密度选择是 role=radiogroup + role=radio，roving tabindex，方向键可切换；邮箱输入带 aria-describedby 与 aria-live 提示；确认弹窗 role=dialog + aria-modal，Esc 与遮罩可关闭，焦点归还触发按钮；通知区 role=region + aria-live=polite，错误类为 role=alert；禁用 JS 时标签页默认展示「通用」分区，开关与输入框仍可用。"
+}

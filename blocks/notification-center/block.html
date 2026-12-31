@@ -1,0 +1,115 @@
+<section class="v-block vb-notification-center" data-block="notification-center" aria-labelledby="nc-title">
+  <header class="vb-notification-center__head">
+    <div class="vb-notification-center__intro">
+      <p class="vb-notification-center__eyebrow">inbox · notifications</p>
+      <h2 class="vb-notification-center__title" id="nc-title">通知中心</h2>
+      <p class="vb-notification-center__lead" data-nc-count>共 5 条通知，2 条未读</p>
+    </div>
+    <div class="vb-notification-center__actions">
+      <div class="v-pop vb-notification-center__pop" data-side="bottom">
+        <button class="v-pop__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="nc-filter-panel">
+          筛选
+          <svg class="v-pop__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+        <div class="v-pop__panel vb-notification-center__filter" id="nc-filter-panel" role="dialog" aria-label="筛选通知类型" tabindex="-1">
+          <p class="vb-notification-center__filter-title">要显示的类型</p>
+          <label class="v-check">
+            <input type="checkbox" checked data-nc-cat="system" />
+            <span class="v-check__box">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7.4 L5.6 10.8 L11.8 3.4" /></svg>
+            </span>
+            <span class="v-check__label">系统</span>
+          </label>
+          <label class="v-check">
+            <input type="checkbox" checked data-nc-cat="team" />
+            <span class="v-check__box">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7.4 L5.6 10.8 L11.8 3.4" /></svg>
+            </span>
+            <span class="v-check__label">协作</span>
+          </label>
+          <label class="v-check">
+            <input type="checkbox" checked data-nc-cat="security" />
+            <span class="v-check__box">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7.4 L5.6 10.8 L11.8 3.4" /></svg>
+            </span>
+            <span class="v-check__label">安全</span>
+          </label>
+        </div>
+      </div>
+      <button class="vb-notification-center__btn" type="button" data-nc-test>发送测试通知</button>
+      <button class="vb-notification-center__btn vb-notification-center__btn--ghost" type="button" data-nc-readall>全部标记已读</button>
+    </div>
+  </header>
+
+  <div class="v-banner" role="region" aria-label="系统公告" data-variant="info" data-open="true">
+    <div class="v-banner__clip">
+      <div class="v-banner__inner">
+        <span class="v-banner__dot" aria-hidden="true"></span>
+        <p class="v-banner__text">公告：本周六 02:00–04:00 例行维护，期间同步会暂停推送。</p>
+        <button class="v-banner__close" type="button" aria-label="关闭公告" data-nc-dismiss>
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="vb-notification-center__list">
+    <li>
+      <article class="vb-notification-center__item" data-nc-item data-cat="system" data-read="false">
+        <span class="vb-notification-center__dot" aria-hidden="true"></span>
+        <div class="vb-notification-center__body">
+          <h3 class="vb-notification-center__item-title">存储空间即将用尽</h3>
+          <p class="vb-notification-center__item-desc">当前空间已使用 92%，建议清理回收站或升级套餐。</p>
+        </div>
+        <span class="vb-notification-center__time">10 分钟前</span>
+        <button class="vb-notification-center__mark" type="button">标记已读</button>
+      </article>
+    </li>
+    <li>
+      <article class="vb-notification-center__item" data-nc-item data-cat="team" data-read="false">
+        <span class="vb-notification-center__dot" aria-hidden="true"></span>
+        <div class="vb-notification-center__body">
+          <h3 class="vb-notification-center__item-title">林一评论了你的设计稿</h3>
+          <p class="vb-notification-center__item-desc">「首页 · 新版」收到一条新评论：层级可以再收一收。</p>
+        </div>
+        <span class="vb-notification-center__time">32 分钟前</span>
+        <button class="vb-notification-center__mark" type="button">标记已读</button>
+      </article>
+    </li>
+    <li>
+      <article class="vb-notification-center__item" data-nc-item data-cat="security" data-read="true">
+        <span class="vb-notification-center__dot" aria-hidden="true"></span>
+        <div class="vb-notification-center__body">
+          <h3 class="vb-notification-center__item-title">新设备登录提醒</h3>
+          <p class="vb-notification-center__item-desc">MacBook Pro · 上海 · 今天 09:12 登录成功。不是你？立即修改密码。</p>
+        </div>
+        <span class="vb-notification-center__time">今天 09:12</span>
+        <button class="vb-notification-center__mark" type="button" hidden>标记已读</button>
+      </article>
+    </li>
+    <li>
+      <article class="vb-notification-center__item" data-nc-item data-cat="team" data-read="true">
+        <span class="vb-notification-center__dot" aria-hidden="true"></span>
+        <div class="vb-notification-center__body">
+          <h3 class="vb-notification-center__item-title">周报已生成</h3>
+          <p class="vb-notification-center__item-desc">第 52 周团队周报已生成，其中 2 条指标待你确认。</p>
+        </div>
+        <span class="vb-notification-center__time">昨天 18:40</span>
+        <button class="vb-notification-center__mark" type="button" hidden>标记已读</button>
+      </article>
+    </li>
+    <li>
+      <article class="vb-notification-center__item" data-nc-item data-cat="system" data-read="true">
+        <span class="vb-notification-center__dot" aria-hidden="true"></span>
+        <div class="vb-notification-center__body">
+          <h3 class="vb-notification-center__item-title">备份完成</h3>
+          <p class="vb-notification-center__item-desc">全量备份 2.4 GB 已上传，用时 6 分钟。</p>
+        </div>
+        <span class="vb-notification-center__time">昨天 03:00</span>
+        <button class="vb-notification-center__mark" type="button" hidden>标记已读</button>
+      </article>
+    </li>
+  </ul>
+
+  <div class="v-toasts" data-nc-toasts role="region" aria-label="通知提示" aria-live="polite"></div>
+</section>

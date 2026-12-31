@@ -1,0 +1,13 @@
+{
+  "name": "media-gallery",
+  "title": "Media Gallery",
+  "titleZh": "媒体画廊",
+  "order": 6,
+  "description": "媒体画廊整页：lightbox 放大查看三张示例图、context-menu 在画廊区右键收藏/复制链接/移除、tilt-card 展示本月精选、stack-cards 呈现扇开合辑、copy-button 复制安装命令。",
+  "descriptionEn": "A media gallery page: lightbox previews, a right-click context menu, a tilt featured card, a fan-out collection deck and a copy-install button.",
+  "uses": ["lightbox", "context-menu", "tilt-card", "stack-cards", "copy-button"],
+  "presets": { "color": "noir-neon", "accent": "teal", "motion": "ceremonial" },
+  "previewHeight": 720,
+  "tags": ["gallery", "media", "menu", "showcase"],
+  "a11y": "区块语义为 section + aria-labelledby 指向标题；每张缩略图是带 aria-label 的原生按钮，灯箱用原生 dialog，Esc 与背景点击关闭且焦点由浏览器圈定；画廊区 role=group + aria-label，右键或聚焦后按菜单键打开 role=menu，方向键选择、Esc 关闭并把焦点还给区域；tilt 卡在 reduced-motion 下停用指针透视；合辑展开按钮带 aria-expanded 与文字变化；复制按钮有 aria-live 状态文案；禁用 JS 时缩略图、合辑与精选卡静态可用。"
+}

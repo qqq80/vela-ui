@@ -1,0 +1,104 @@
+<section class="v-block vb-settings-panel" data-block="settings-panel" aria-labelledby="settings-panel-title">
+  <header class="vb-settings-panel__head">
+    <p class="vb-settings-panel__eyebrow">workspace · preferences</p>
+    <h2 class="vb-settings-panel__title" id="settings-panel-title">应用设置</h2>
+    <p class="vb-settings-panel__lead">改动即时生效并写入本地演示状态，不连接任何服务。</p>
+  </header>
+
+  <div class="v-tabs vb-settings-panel__tabs" data-sp-tabs>
+    <div class="v-tabs__list" role="tablist" aria-label="设置分类">
+      <span class="v-tabs__pill" aria-hidden="true"></span>
+      <button class="v-tabs__tab" type="button" role="tab" id="sp-tab-general" aria-selected="true" aria-controls="sp-panel-general">通用</button>
+      <button class="v-tabs__tab" type="button" role="tab" id="sp-tab-sync" aria-selected="false" aria-controls="sp-panel-sync" tabindex="-1">同步</button>
+      <button class="v-tabs__tab" type="button" role="tab" id="sp-tab-notify" aria-selected="false" aria-controls="sp-panel-notify" tabindex="-1">通知</button>
+    </div>
+
+    <div class="v-tabs__panels">
+      <section class="v-tabs__panel is-active vb-settings-panel__panel" role="tabpanel" id="sp-panel-general" aria-labelledby="sp-tab-general">
+        <div class="vb-settings-panel__rows">
+          <label class="v-toggle vb-settings-panel__row">
+            <input type="checkbox" role="switch" checked />
+            <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+            <span class="v-toggle__label">跟随系统深浅色</span>
+          </label>
+          <label class="v-toggle vb-settings-panel__row">
+            <input type="checkbox" role="switch" />
+            <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+            <span class="v-toggle__label">减少透明与视差效果</span>
+          </label>
+        </div>
+        <div class="v-seg vb-settings-panel__seg">
+          <div class="v-seg__list" role="radiogroup" aria-label="界面密度">
+            <span class="v-seg__pill" aria-hidden="true"></span>
+            <button class="v-seg__btn" type="button" role="radio" aria-checked="true">舒适</button>
+            <button class="v-seg__btn" type="button" role="radio" aria-checked="false" tabindex="-1">紧凑</button>
+            <button class="v-seg__btn" type="button" role="radio" aria-checked="false" tabindex="-1">极简</button>
+          </div>
+          <span class="v-seg__label" data-sp-seg-label>当前：舒适</span>
+        </div>
+      </section>
+
+      <section class="v-tabs__panel vb-settings-panel__panel" role="tabpanel" id="sp-panel-sync" aria-labelledby="sp-tab-sync" hidden>
+        <form class="v-field vb-settings-panel__field" data-sp-email novalidate>
+          <div class="v-field__box">
+            <input
+              class="v-field__input"
+              id="sp-email"
+              type="email"
+              placeholder="backup@example.com"
+              autocomplete="email"
+              aria-describedby="sp-email-hint"
+            />
+            <span class="v-field__mark" aria-hidden="true">
+              <svg viewBox="0 0 12 12">
+                <path d="M2 6.2 L4.8 9 L10 3" />
+              </svg>
+            </span>
+            <button class="v-field__submit" type="submit">检查</button>
+          </div>
+          <p class="v-field__hint" id="sp-email-hint" role="status" aria-live="polite">备份邮箱用于找回同步密钥，输入后点击「检查」</p>
+        </form>
+        <label class="v-toggle vb-settings-panel__row" data-size="sm">
+          <input type="checkbox" role="switch" checked />
+          <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+          <span class="v-toggle__label">仅 Wi-Fi 下同步</span>
+        </label>
+      </section>
+
+      <section class="v-tabs__panel vb-settings-panel__panel" role="tabpanel" id="sp-panel-notify" aria-labelledby="sp-tab-notify" hidden>
+        <div class="vb-settings-panel__rows">
+          <label class="v-toggle vb-settings-panel__row">
+            <input type="checkbox" role="switch" checked />
+            <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+            <span class="v-toggle__label">桌面通知</span>
+          </label>
+          <label class="v-toggle vb-settings-panel__row" data-size="sm">
+            <input type="checkbox" role="switch" />
+            <span class="v-toggle__track"><span class="v-toggle__knob"></span></span>
+            <span class="v-toggle__label">每日汇总邮件</span>
+          </label>
+        </div>
+        <p class="vb-settings-panel__note">关闭桌面通知后，重要告警仍会出现在通知中心。</p>
+      </section>
+    </div>
+
+    <footer class="vb-settings-panel__actions">
+      <button class="vb-settings-panel__btn" type="button" data-sp-danger>清空本地数据…</button>
+      <button class="vb-settings-panel__btn vb-settings-panel__btn--accent" type="button" data-sp-save>保存设置</button>
+    </footer>
+  </div>
+
+  <div class="v-modal" data-sp-modal role="dialog" aria-modal="true" aria-labelledby="sp-modal-title" hidden>
+    <div class="v-modal__scrim" data-sp-close></div>
+    <div class="v-modal__panel">
+      <h3 class="v-modal__title" id="sp-modal-title">清空本地数据？</h3>
+      <p class="v-modal__body">演示状态里的设置、缓存与草稿都会被移除，此操作无法撤销。</p>
+      <div class="v-modal__actions">
+        <button class="v-modal__btn" type="button" data-sp-close>取消</button>
+        <button class="v-modal__btn v-modal__btn--accent" type="button" data-sp-confirm>确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-toasts" data-sp-toasts role="region" aria-label="操作反馈" aria-live="polite"></div>
+</section>

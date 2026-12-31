@@ -1,0 +1,13 @@
+{
+  "name": "notification-center",
+  "title": "Notification Center",
+  "titleZh": "通知中心",
+  "order": 3,
+  "description": "通知中心整页：popover 弹出带 check-draw 勾选的类型筛选并实时过滤列表、banner 播报系统公告、toast-stack 反馈已读与测试通知，列表项可逐条标记已读。",
+  "descriptionEn": "A notification inbox: a filter popover with drawn checkboxes, a dismissible system banner, per-item mark-as-read and toast feedback.",
+  "uses": ["popover", "check-draw", "banner", "toast-stack"],
+  "presets": { "color": "electrolime", "accent": "violet", "motion": "signature" },
+  "previewHeight": 720,
+  "tags": ["notifications", "inbox", "filter", "banner"],
+  "a11y": "区块语义为 section + aria-labelledby 指向标题；筛选触发按钮带 aria-haspopup=dialog、aria-expanded 与 aria-controls，面板 role=dialog 打开后聚焦，Esc 与外部点击关闭并归还焦点；类型筛选是原生 checkbox + 可见文字（check-draw 描边勾选），aria-live 的计数文案随筛选更新；公告是 role=region 的 banner，关闭按钮有独立可读名称，关闭后 aria-hidden；每条通知是 article，未读状态同时用圆点与文字表达，标记已读按钮有可见文字；通知容器 role=region + aria-live=polite；禁用 JS 时列表完整展示、筛选面板与公告仍可见。"
+}

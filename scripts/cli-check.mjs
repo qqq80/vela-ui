@@ -99,6 +99,26 @@ try {
     rmSync(authDir, { recursive: true, force: true });
   }
 
+  const settingsDir = mkdtempSync(join(tmpdir(), 'vela-cli-block-settings-'));
+  try {
+    run(settingsDir, ['add', '--block', 'settings-panel']);
+    const velaDir = join(settingsDir, 'src/components/vela');
+    const blockOut = join(velaDir, 'blocks/settings-panel');
+    check(
+      'add --block settings-panel installs block files + its six components',
+      existsSync(join(blockOut, 'settings-panel.html')) &&
+        existsSync(join(blockOut, 'settings-panel.css')) &&
+        existsSync(join(blockOut, 'settings-panel.js')) &&
+        ['tabs-slide', 'toggle-switch', 'segmented-control', 'input-feedback', 'modal-scale', 'toast-stack'].every(
+          (slug) => existsSync(join(velaDir, slug, `${slug}.css`)) && existsSync(join(velaDir, slug, `${slug}.jsx`)),
+        ) &&
+        readFileSync(join(blockOut, 'settings-panel.html'), 'utf8').includes('data-block="settings-panel"') &&
+        !existsSync(join(velaDir, 'popover')),
+    );
+  } finally {
+    rmSync(settingsDir, { recursive: true, force: true });
+  }
+
   const presetList = run(tmp, ['preset', '--list']);
   check(
     'preset --list shows color + accent + motion presets',

@@ -1,0 +1,211 @@
+/* Vela UI · block: notification-center
+   Layout only — components keep their own CSS. Every value comes from --v-* tokens.
+   Import after tokens.css and the CSS of every component listed in meta.uses. */
+
+.v-block.vb-notification-center {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-4);
+  width: min(760px, 100%);
+  padding: var(--v-s-6) var(--v-s-5);
+}
+
+.vb-notification-center__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--v-s-4);
+}
+
+.vb-notification-center__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+}
+
+.vb-notification-center__eyebrow {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.vb-notification-center__title {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.vb-notification-center__lead {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--v-muted);
+}
+
+.vb-notification-center__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v-s-2);
+}
+
+.vb-notification-center__btn {
+  padding: var(--v-s-2) var(--v-s-3);
+  border: 1px solid var(--v-accent);
+  border-radius: var(--v-r-2);
+  background: var(--v-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--v-accent-ink);
+  cursor: pointer;
+  transition: background var(--v-dur-2) var(--v-ease-out), border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.vb-notification-center__btn:hover {
+  background: color-mix(in srgb, var(--v-accent) 88%, var(--v-text));
+}
+
+.vb-notification-center__btn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.vb-notification-center__btn--ghost {
+  background: transparent;
+  border-color: var(--v-border);
+  color: var(--v-text);
+}
+
+.vb-notification-center__btn--ghost:hover {
+  border-color: var(--v-border-strong);
+}
+
+.vb-notification-center__filter {
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+}
+
+.vb-notification-center__filter-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--v-muted);
+}
+
+.vb-notification-center__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  overflow: hidden;
+}
+
+.vb-notification-center__list li + li .vb-notification-center__item {
+  border-top: 1px solid var(--v-border);
+}
+
+.vb-notification-center__item {
+  display: flex;
+  align-items: center;
+  gap: var(--v-s-3);
+  padding: var(--v-s-3) var(--v-s-4);
+  transition: opacity var(--v-dur-2) var(--v-ease-out);
+}
+
+.vb-notification-center__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+}
+
+.vb-notification-center__item[data-read='true'] {
+  opacity: 0.62;
+}
+
+.vb-notification-center__item[data-read='true'] .vb-notification-center__dot {
+  background: var(--v-border-strong);
+}
+
+.vb-notification-center__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.vb-notification-center__item-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--v-text);
+}
+
+.vb-notification-center__item-desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--v-muted);
+}
+
+.vb-notification-center__time {
+  flex: none;
+  font-size: 12px;
+  color: var(--v-muted);
+  white-space: nowrap;
+}
+
+.vb-notification-center__mark {
+  flex: none;
+  padding: var(--v-s-1) var(--v-s-2);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-1);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: var(--v-text);
+  cursor: pointer;
+  transition: border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.vb-notification-center__mark:hover {
+  border-color: var(--v-accent);
+}
+
+.vb-notification-center__mark:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .v-block.vb-notification-center {
+    padding: var(--v-s-5) var(--v-s-4);
+  }
+
+  .vb-notification-center__item {
+    flex-wrap: wrap;
+  }
+
+  .vb-notification-center__mark {
+    margin-left: calc(8px + var(--v-s-3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-notification-center__item,
+  .vb-notification-center__btn,
+  .vb-notification-center__mark {
+    transition: none;
+  }
+}

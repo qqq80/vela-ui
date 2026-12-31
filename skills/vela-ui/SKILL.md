@@ -32,9 +32,9 @@ overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-me
 surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards
 motion: tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery
 
-## Blocks (3)
+## Blocks (6)
 
-Scene sections composed from the components above (no framework wrappers — paste the HTML fragment, then load the block CSS and optional JS): `pricing-card` · `auth-screen` · `metrics-hero`. Registry items live at `https://qqq80.github.io/vela-ui/r/blocks/<name>.json` (`type: "registry:block"`, `registryDependencies` point at the component items); install a block with all its component dependencies via `npx @vela-ui/cli add --block <name>`.
+Scene sections composed from the components above (no framework wrappers — paste the HTML fragment, then load the block CSS and optional JS): `pricing-card` · `settings-panel` · `notification-center` · `auth-screen` · `metrics-hero` · `media-gallery`. Registry items live at `https://qqq80.github.io/vela-ui/r/blocks/<name>.json` (`type: "registry:block"`, `registryDependencies` point at the component items); install a block with all its component dependencies via `npx @vela-ui/cli add --block <name>`.
 
 ## Typical React usage
 
