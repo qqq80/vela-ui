@@ -238,8 +238,22 @@ async function runFramework(framework) {
 
   await expect(tag('tooltip shows on focus'), async () => {
     await page.locator('[data-test="tip"] .v-tip__trigger').focus();
-    await page.waitForTimeout(450);
-    const opacity = await page.locator('[data-test="tip"] .v-tip__panel').evaluate((el) => getComputedStyle(el).opacity);
+    // The panel fades in over --v-dur-2 after --v-dur-1 delay; poll instead of a fixed
+    // wait so a busy main thread (software WebGL on CI) cannot race the transition.
+    let opacity = '0';
+    try {
+      await page.waitForFunction(
+        () => {
+          const el = document.querySelector('[data-test="tip"] .v-tip__panel');
+          return el && getComputedStyle(el).opacity === '1';
+        },
+        null,
+        { timeout: 3000 },
+      );
+      opacity = '1';
+    } catch {
+      opacity = await page.locator('[data-test="tip"] .v-tip__panel').evaluate((el) => getComputedStyle(el).opacity);
+    }
     await assert(opacity === '1', `tooltip opacity is ${opacity}`);
   });
 

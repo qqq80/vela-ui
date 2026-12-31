@@ -1,0 +1,51 @@
+name: visual-baselines
+
+# Manual only. Renders baselines on the same Linux image the `visual` CI job uses
+# (pinned Chromium + Noto CJK), then publishes them as the `visual-baselines` artifact.
+# Download it, unzip over tests/visual/, review `git status` and commit.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated demo slugs to refresh (empty = all 47)'
+        required: false
+        default: ''
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium (same build as the baselines)
+        run: npx playwright-core install --with-deps chromium
+      - name: Install CJK fonts (the demos contain Chinese copy)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - name: Render baselines
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            for slug in $(printf '%s' "$ONLY" | tr ',' ' '); do
+              node scripts/visual.mjs --update --only "$slug"
+            done
+          else
+            node scripts/visual.mjs --update
+          fi
+      - name: Upload baselines
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: tests/visual/*.png
+          retention-days: 7
+          if-no-files-found: error
