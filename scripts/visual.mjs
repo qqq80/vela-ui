@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Visual regression for the 41 standalone demos × 3 modes (light / dark / reduced-motion).
+// Visual regression for component demos + block demos × 3 modes (light / dark / reduced-motion).
 // Zero framework runner: Playwright-core + pixelmatch. Baselines live in tests/visual/.
 //
 //   npm run visual            compare against baselines
 //   npm run visual:update     regenerate baselines
 //   node scripts/visual.mjs --only toggle-switch --mode dark
+//   node scripts/visual.mjs --blocks --update   refresh only the block baselines
 import { chromium } from 'playwright-core';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -14,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMOS = join(ROOT, 'apps', 'docs', 'demos');
+const BLOCK_DEMOS = join(ROOT, 'apps', 'docs', 'demos', 'blocks');
 const BASELINES = join(ROOT, 'tests', 'visual');
 const VIEWPORT = { width: 900, height: 520 };
 const MODES = ['light', 'dark', 'rm'];
@@ -30,6 +32,7 @@ const flag = (name) => {
 const update = Boolean(flag('update'));
 const only = flag('only');
 const onlyMode = flag('mode');
+const blocksOnly = Boolean(flag('blocks'));
 
 if (!existsSync(DEMOS)) {
   console.error('[visual] apps/docs/demos missing — run `npm run build` first.');
@@ -37,14 +40,22 @@ if (!existsSync(DEMOS)) {
 }
 mkdirSync(BASELINES, { recursive: true });
 
-const slugs = readdirSync(DEMOS)
-  .filter((file) => file.endsWith('.html'))
-  .map((file) => file.replace(/\.html$/, ''))
-  .filter((slug) => !only || slug === only)
-  .sort();
+const collect = (dir, prefix = '') =>
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter((file) => file.endsWith('.html'))
+        .map((file) => ({ slug: `${prefix}${file.replace(/\.html$/, '')}`, dir, file }))
+    : [];
+
+const targets = [
+  ...(blocksOnly ? [] : collect(DEMOS)),
+  ...collect(BLOCK_DEMOS, 'block-'),
+]
+  .filter((t) => !only || t.slug === only || t.slug === `block-${only}`)
+  .sort((a, b) => a.slug.localeCompare(b.slug));
 const modes = MODES.filter((mode) => !onlyMode || mode === onlyMode);
 
-if (!slugs.length) {
+if (!targets.length) {
   console.error(`[visual] no demos matched${only ? ` --only ${only}` : ''}.`);
   process.exit(1);
 }
@@ -74,14 +85,14 @@ const FONT_LOCK = `
   body .demo-note { font-family: 'Noto Sans Mono CJK SC', monospace !important; }
 `;
 
-async function capture(browser, slug, mode) {
+async function capture(browser, target, mode) {
   const theme = mode === 'light' ? 'light' : 'dark';
   const page = await browser.newPage({
     viewport: VIEWPORT,
     deviceScaleFactor: 1,
     reducedMotion: mode === 'rm' ? 'reduce' : 'no-preference',
   });
-  await page.goto(`${pathToFileURL(join(DEMOS, `${slug}.html`)).href}?theme=${theme}`, { waitUntil: 'load' });
+  await page.goto(`${pathToFileURL(join(target.dir, target.file)).href}?theme=${theme}`, { waitUntil: 'load' });
   await page.addStyleTag({ content: FONT_LOCK });
   // Let finite entry animations (max 620ms, stagger included) settle.
   await page.waitForTimeout(mode === 'rm' ? 250 : 1300);
@@ -120,30 +131,30 @@ const rows = [];
 let failures = 0;
 
 try {
-  for (const slug of slugs) {
+  for (const target of targets) {
     for (const mode of modes) {
-      const file = join(BASELINES, `${slug}-${mode}.png`);
-      const actual = await capture(browser, slug, mode);
+      const file = join(BASELINES, `${target.slug}-${mode}.png`);
+      const actual = await capture(browser, target, mode);
       if (update || !existsSync(file)) {
         writeFileSync(file, actual);
-        rows.push({ slug, mode, status: update ? 'saved' : 'new', detail: update ? '' : 'baseline created — review & commit it' });
+        rows.push({ slug: target.slug, mode, status: update ? 'saved' : 'new', detail: update ? '' : 'baseline created — review & commit it' });
         continue;
       }
       const result = compare(readFileSync(file), actual);
       if (result.error) {
         failures += 1;
-        rows.push({ slug, mode, status: 'FAIL', detail: result.error });
+        rows.push({ slug: target.slug, mode, status: 'FAIL', detail: result.error });
         continue;
       }
       const pct = (result.ratio * 100).toFixed(3);
       if (result.ratio > MAX_DIFF_RATIO) {
         failures += 1;
-        const diffFile = join(BASELINES, 'diffs', `${slug}-${mode}.diff.png`);
+        const diffFile = join(BASELINES, 'diffs', `${target.slug}-${mode}.diff.png`);
         mkdirSync(dirname(diffFile), { recursive: true });
         writeFileSync(diffFile, PNG.sync.write(result.diff));
-        rows.push({ slug, mode, status: 'FAIL', detail: `${result.changed} px (${pct}%) → ${diffFile.slice(ROOT.length + 1)}` });
+        rows.push({ slug: target.slug, mode, status: 'FAIL', detail: `${result.changed} px (${pct}%) → ${diffFile.slice(ROOT.length + 1)}` });
       } else {
-        rows.push({ slug, mode, status: 'ok', detail: `${result.changed} px (${pct}%)` });
+        rows.push({ slug: target.slug, mode, status: 'ok', detail: `${result.changed} px (${pct}%)` });
       }
     }
   }
@@ -152,7 +163,7 @@ try {
 }
 
 const pad = (value, width) => String(value).padEnd(width);
-console.log(`\nVela UI · visual regression (${slugs.length} × ${modes.length}, ${VIEWPORT.width}×${VIEWPORT.height})\n`);
+console.log(`\nVela UI · visual regression (${targets.length} × ${modes.length}, ${VIEWPORT.width}×${VIEWPORT.height})\n`);
 console.log(`  ${pad('component', 18)} ${pad('mode', 6)} ${pad('status', 7)} diff`);
 console.log(`  ${'-'.repeat(64)}`);
 for (const row of rows) {

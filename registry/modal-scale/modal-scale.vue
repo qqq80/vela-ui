@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
     aria-modal="true"
     :aria-label="title"
   >
-    <div class="v-modal__scrim" @click="close"></div>
+    <div class="v-modal__scrim" role="presentation" @click="close"></div>
     <div class="v-modal__panel" ref="panel">
       <h3 v-if="title" class="v-modal__title">{{ title }}</h3>
       <div class="v-modal__body"><slot /></div>

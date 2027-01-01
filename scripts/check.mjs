@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Vela UI quality gates — runs locally and in CI (`npm run check`).
-// Gates: metadata · token compliance · reduced-motion guard · focus visibility · size budget · demo sanity · built artifacts.
+// Gates: metadata · token compliance · reduced-motion guard · focus visibility · size budget · demo sanity · wrapper a11y parity · built artifacts.
 // Motion components may ship a framework-agnostic core (`<slug>.js`, zero deps, imported by all wrappers).
 // Their default budgets can be raised per component via `meta.budget = { css, core, wrapper }` (hard caps enforced).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -206,6 +206,19 @@ for (const slug of slugs) {
     }
   } catch (error) {
     fail(slug, `Svelte compile error: ${error.message.split('\n')[0]}`);
+  }
+
+  /* 7d — a11y semantic parity across React / Vue / Svelte wrappers */
+  const semanticAttrs = (code) => [...new Set(
+    [...code.matchAll(/\b(aria-[\w-]+|role=(?:"[\w-]+"|'[\w-]+'|\{['"][\w-]+['"]\}))/g)]
+      .map((m) => m[1].replace(/^role=(?:'|"|\{['"])/, 'role="').replace(/(?:'|")\}$/, '"')),
+  )].sort();
+  const sem = { react: semanticAttrs(jsx), vue: semanticAttrs(vue), svelte: semanticAttrs(svelte) };
+  const reactSem = sem.react.join(', ');
+  for (const [fw, attrs] of [['vue', sem.vue], ['svelte', sem.svelte]]) {
+    if (attrs.join(', ') !== reactSem) {
+      fail(slug, `a11y semantic drift in ${fw} wrapper — react [${reactSem}] vs ${fw} [${attrs.join(', ')}]`);
+    }
   }
 
   /* 8 — built artifacts (nx build first) */

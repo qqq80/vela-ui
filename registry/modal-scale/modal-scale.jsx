@@ -79,7 +79,7 @@ export default function ModalScale({
 
   return (
     <div className={`v-modal${visible ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="v-modal__scrim" onClick={close} />
+      <div className="v-modal__scrim" role="presentation" onClick={close} />
       <div className="v-modal__panel" ref={panelRef}>
         {title ? <h3 className="v-modal__title">{title}</h3> : null}
         <div className="v-modal__body">{children}</div>

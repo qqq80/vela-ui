@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2027-01-01
+
+### Fixed
+
+- Align ARIA / role semantics across React, Vue 3 and Svelte 5 wrappers for `tilt-card`, `drawer-sheet` and `modal-scale`.
+
+### Added
+
+- Quality gate in `check.mjs` asserting identical `aria-*` and `role` attribute sets across all three wrappers for every component.
+- 18 block visual baselines (6 blocks × light / dark / reduced-motion), bringing the total to 189; `visual.mjs` now covers block demos by default and supports `--blocks`.
+- SEO metadata on every generated page: canonical URL, Open Graph, Twitter card and a shared `og.png`; plus `sitemap.xml` (66 URLs) and `robots.txt`.
+- CI: `permissions: contents: read` and `concurrency` to cancel superseded runs.
+- Site version now reads from `package.json` instead of a hardcoded constant.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added

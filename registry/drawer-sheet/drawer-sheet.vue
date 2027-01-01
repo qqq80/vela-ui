@@ -72,7 +72,7 @@ function confirm() {
 
 <template>
   <div v-if="mounted" class="v-drawer" :class="{ 'is-open': visible }" :data-side="side">
-    <div class="v-drawer__scrim" @click="emit('close')"></div>
+    <div class="v-drawer__scrim" role="presentation" @click="emit('close')"></div>
     <aside class="v-drawer__panel" role="dialog" aria-modal="true" :aria-label="title" ref="panel">
       <header class="v-drawer__head">
         <h2 class="v-drawer__title">{{ title }}</h2>

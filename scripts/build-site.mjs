@@ -22,9 +22,10 @@ const OUT_B = join(DOCS, 'blocks');
 
 const SITE = {
   name: 'Vela UI',
-  version: '0.5.2',
+  version: JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version,
   tagline: 'Copy the source. Keep the tokens.',
   repo: 'https://github.com/qqq80/vela-ui',
+  url: 'https://qqq80.github.io/vela-ui/',
   cliPkg: '@vela-ui/cli',
 };
 
@@ -168,6 +169,9 @@ const blocks = existsSync(BLOCKS_SRC)
 /* ------------------------------------------------------- registry + demos */
 
 writeFileSync(join(DOCS, 'assets', 'vela-tokens.css'), readFileSync(distCss, 'utf8'));
+if (existsSync(join(ROOT, 'assets', 'og.png'))) {
+  writeFileSync(join(DOCS, 'assets', 'og.png'), readFileSync(join(ROOT, 'assets', 'og.png')));
+}
 writeFileSync(join(DOCS, 'r', 'tokens.css'), readFileSync(distCss, 'utf8'));
 if (existsSync(join(DIST_TOKENS, 'tailwind.css'))) {
   writeFileSync(join(DOCS, 'r', 'tokens.tailwind.css'), readFileSync(join(DIST_TOKENS, 'tailwind.css'), 'utf8'));
@@ -404,7 +408,25 @@ writeFileSync(
 
 /* ------------------------------------------------------------------ shell */
 
-function layout({ title, description, root, content, page = 'doc', scripts = '' }) {
+function layout({ title, description, root, content, page = 'doc', scripts = '', path = 'index.html' }) {
+  const canonical = new URL(path, SITE.url).href;
+  const ogImage = new URL('assets/og.png', SITE.url).href;
+  const seo = [
+    `<link rel="canonical" href="${canonical}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${esc(SITE.name)}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:url" content="${canonical}">`,
+    `<meta property="og:image" content="${ogImage}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${esc(SITE.name)} — ${esc(SITE.tagline)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`,
+    `<meta name="twitter:image" content="${ogImage}">`,
+  ].join('\n');
   const indexJson = JSON.stringify(
     components.map((c) => ({
       slug: c.slug,
@@ -424,6 +446,7 @@ function layout({ title, description, root, content, page = 'doc', scripts = '' 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="dark light">
+${seo}
 <link rel="stylesheet" href="${root}assets/vela-tokens.css?v=${assetV('assets/vela-tokens.css')}">
 <link rel="stylesheet" href="${root}assets/site.css?v=${assetV('assets/site.css')}">
 </head>
@@ -635,6 +658,7 @@ function homePage() {
     root: './',
     content,
     page: 'home',
+    path: 'index.html',
   });
 }
 
@@ -771,6 +795,7 @@ function detailPage(c, prev, next) {
     root: '../',
     content,
     page: 'detail',
+    path: `components/${c.slug}.html`,
   });
 }
 
@@ -870,6 +895,7 @@ function playgroundPage() {
     root: '../',
     content,
     page: 'playground',
+    path: 'playground.html',
   });
 }
 
@@ -930,6 +956,7 @@ function blocksPage() {
     root: './',
     content,
     page: 'blocks',
+    path: 'blocks.html',
   });
 }
 
@@ -1070,6 +1097,7 @@ function blockDetailPage(b) {
     root: '../',
     content,
     page: 'detail',
+    path: `blocks/${b.slug}.html`,
   });
 }
 
@@ -1150,6 +1178,23 @@ for (const b of blocks) {
 }
 writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
 
+/* SEO: canonical sitemap + robots */
+{
+  const paths = [
+    'index.html',
+    ...components.map((c) => `components/${c.slug}.html`),
+    'blocks.html',
+    ...blocks.map((b) => `blocks/${b.slug}.html`),
+    'playground.html',
+  ];
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = paths
+    .map((p) => `  <url>\n    <loc>${new URL(p, SITE.url).href}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`)
+    .join('\n');
+  writeFileSync(join(DOCS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  writeFileSync(join(DOCS, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', SITE.url).href}\n`);
+}
+
 const totalCss = components.reduce((sum, c) => sum + c.cssGzip, 0);
 console.log(`[site] ${components.length} components · ${blocks.length} blocks · total CSS gzip ${kb(totalCss)}`);
-console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, llms.txt, r/*.json`);
+console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, llms.txt, sitemap.xml, robots.txt, r/*.json`);

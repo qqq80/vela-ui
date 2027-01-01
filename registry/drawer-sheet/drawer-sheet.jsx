@@ -66,7 +66,7 @@ export default function DrawerSheet({
 
   return (
     <div className={`v-drawer${visible ? ' is-open' : ''}`} data-side={side}>
-      <div className="v-drawer__scrim" onClick={close} />
+      <div className="v-drawer__scrim" role="presentation" onClick={close} />
       <aside className="v-drawer__panel" role="dialog" aria-modal="true" aria-label={title} ref={panelRef}>
         <header className="v-drawer__head">
           <h2 className="v-drawer__title">{title}</h2>

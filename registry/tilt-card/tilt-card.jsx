@@ -30,7 +30,7 @@ export default function TiltCard({ eyebrow, title, children }) {
   }
 
   return (
-    <div className="v-tilt" ref={rootRef} onPointerMove={onPointerMove} onPointerLeave={reset}>
+    <div className="v-tilt" role="group" ref={rootRef} onPointerMove={onPointerMove} onPointerLeave={reset}>
       <div className="v-tilt__inner" ref={innerRef}>
         <span className="v-tilt__glare" aria-hidden="true" />
         <div className="v-tilt__content">

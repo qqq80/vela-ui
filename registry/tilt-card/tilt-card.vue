@@ -31,7 +31,7 @@ function onMove(event) {
 </script>
 
 <template>
-  <div class="v-tilt" ref="root" @pointermove="onMove" @pointerleave="reset">
+  <div class="v-tilt" role="group" ref="root" @pointermove="onMove" @pointerleave="reset">
     <div class="v-tilt__inner" ref="inner">
       <span class="v-tilt__glare" aria-hidden="true"></span>
       <div class="v-tilt__content">
