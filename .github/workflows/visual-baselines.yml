@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Comma-separated demo slugs to refresh (empty = all 63: 57 components + 6 blocks)'
+        description: 'Comma-separated demo slugs to refresh (empty = all 73: 67 components + 6 blocks)'
         required: false
         default: ''
 

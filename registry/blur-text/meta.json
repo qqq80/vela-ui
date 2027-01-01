@@ -1,0 +1,26 @@
+{
+  "name": "blur-text",
+  "title": "Blur Text",
+  "titleZh": "雾化入场文字",
+  "category": "text",
+  "order": 55,
+  "description": "把一行字拆成逐字入场：从模糊、下移、透明依次雾化浮现，动画一次性播完。",
+  "descriptionEn": "Splits a line into per-character spans that emerge from blur and a downward offset, one after another, playing once.",
+  "variants": [
+    "default",
+    "soft"
+  ],
+  "deps": [],
+  "tags": [
+    "text",
+    "entrance",
+    "blur",
+    "heading"
+  ],
+  "a11y": "整行用 aria-label 提供完整可读文本，动画字符层整体 aria-hidden；reduced-motion 时直接显示清晰文字。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

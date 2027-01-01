@@ -1,0 +1,46 @@
+/* Vela UI · blur-text
+   Dependencies: tokens only. Variants: default / soft */
+
+.v-btext {
+  display: inline-block;
+}
+.v-btext__chars {
+  display: inline-flex;
+}
+.v-btext__char {
+  display: inline-block;
+  animation: v-btext-in var(--v-dur-4) var(--v-ease-out) both;
+  animation-delay: calc(var(--i) * var(--v-stagger) * 3);
+}
+.v-btext[data-variant='soft'] .v-btext__char {
+  animation-name: v-btext-in-soft;
+}
+@keyframes v-btext-in {
+  from {
+    opacity: 0;
+    filter: blur(9px);
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes v-btext-in-soft {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0.2em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-btext__char {
+    animation: none;
+  }
+}

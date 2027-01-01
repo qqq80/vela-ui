@@ -1,4 +1,14 @@
 <script>
+  import ShimmerButton from '../../registry/shimmer-button/shimmer-button.svelte';
+  import Dock from '../../registry/dock/dock.svelte';
+  import FileDrop from '../../registry/file-drop/file-drop.svelte';
+  import ScrollProgress from '../../registry/scroll-progress/scroll-progress.svelte';
+  import BlurText from '../../registry/blur-text/blur-text.svelte';
+  import AnimatedList from '../../registry/animated-list/animated-list.svelte';
+  import BentoGrid from '../../registry/bento-grid/bento-grid.svelte';
+  import SheetBottom from '../../registry/sheet-bottom/sheet-bottom.svelte';
+  import OrbitingCircles from '../../registry/orbiting-circles/orbiting-circles.svelte';
+  import Meteors from '../../registry/meteors/meteors.svelte';
   import TextField from '../../registry/text-field/text-field.svelte';
   import SliderRange from '../../registry/slider-range/slider-range.svelte';
   import PaginationBar from '../../registry/pagination-bar/pagination-bar.svelte';
@@ -191,4 +201,15 @@ const deckItems = ['<p>一</p>', '<p>二</p>', '<p>三</p>'];
   <section data-test="avatars"><AvatarStack items={['林知夏', '周予安', '陈默', '苏禾', '林一']} max={4} /></section>
   <section data-test="timeline"><TimelineRail items={[{ time: '09:12', title: '提交' }, { time: '10:40', title: '评审', current: true }]} /></section>
   <section data-test="loadbtn"><LoadingButton>提交</LoadingButton></section>
+
+  <section data-test="shbtn"><ShimmerButton>立即体验</ShimmerButton></section>
+  <section data-test="dock"><Dock items={[{ label: '主页', icon: '⌂' }, { label: '组件', icon: '▦' }, { label: '设置', icon: '⚙' }]} /></section>
+  <section data-test="fdrop"><FileDrop /></section>
+  <section data-test="sprog"><ScrollProgress /></section>
+  <section data-test="btext"><BlurText text="雾化入场" /></section>
+  <section data-test="alist"><AnimatedList items={[{ name: '林知夏', message: '基线全绿', time: '刚刚' }, { name: '周予安', message: '收到', time: '2 分钟前' }]} /></section>
+  <section data-test="bento"><BentoGrid items={[{ title: '布局', text: '跨度变体', span: 'wide' }, { title: 'MIT' }]} /></section>
+  <section data-test="sheet"><SheetBottom open={false} title="发布设置">正文内容</SheetBottom></section>
+  <section data-test="orbit"><OrbitingCircles items={[{ label: 'r', icon: 'R' }, { label: 'v', icon: 'V' }]}>中心</OrbitingCircles></section>
+  <section data-test="meteor"><Meteors count={3} /></section>
 </main>

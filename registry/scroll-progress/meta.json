@@ -1,0 +1,26 @@
+{
+  "name": "scroll-progress",
+  "title": "Scroll Progress",
+  "titleZh": "阅读进度条",
+  "category": "overlay",
+  "order": 51,
+  "description": "固定在页面顶端的阅读进度条，宽度随滚动以强调色渐变推进，pill 变体带圆角与投影。",
+  "descriptionEn": "A reading progress bar pinned to the top of the page, advancing with scroll in an accent gradient; the pill variant adds rounding.",
+  "variants": [
+    "default",
+    "pill"
+  ],
+  "deps": [],
+  "tags": [
+    "scroll",
+    "progress",
+    "indicator",
+    "navigation"
+  ],
+  "a11y": "用 role=\"progressbar\" 暴露 aria-valuemin / max / now，屏幕阅读器可播报阅读进度；组件本体对鼠标事件透明，不遮挡页面内容。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

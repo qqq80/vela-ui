@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>animated-list · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./animated-list.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+            <div class="demo-row">
+        <ul class="v-alist" data-variant="default" aria-label="动态消息">
+          <li class="v-alist__item" style="--i: 0">
+            <span class="v-alist__dot" aria-hidden="true">林</span>
+            <div class="v-alist__body"><span class="v-alist__name">林知夏</span><p class="v-alist__msg">把 motion 预设同步到了 tokens.json</p></div>
+            <span class="v-alist__time">刚刚</span>
+          </li>
+          <li class="v-alist__item" style="--i: 1">
+            <span class="v-alist__dot" aria-hidden="true">周</span>
+            <div class="v-alist__body"><span class="v-alist__name">周予安</span><p class="v-alist__msg">dock 的 tooltip 字号调到 11px 了</p></div>
+            <span class="v-alist__time">2 分钟前</span>
+          </li>
+          <li class="v-alist__item" style="--i: 2">
+            <span class="v-alist__dot" aria-hidden="true">陈</span>
+            <div class="v-alist__body"><span class="v-alist__name">陈默</span><p class="v-alist__msg">视觉基线全绿，可以发版</p></div>
+            <span class="v-alist__time">10:24</span>
+          </li>
+          <li class="v-alist__item" style="--i: 3">
+            <span class="v-alist__dot" aria-hidden="true">苏</span>
+            <div class="v-alist__body"><span class="v-alist__name">苏禾</span><p class="v-alist__msg">bento-grid 加了 big 跨度变体</p></div>
+            <span class="v-alist__time">昨天</span>
+          </li>
+        </ul>
+        <ul class="v-alist" data-variant="compact" aria-label="紧凑消息">
+          <li class="v-alist__item" style="--i: 0">
+            <span class="v-alist__dot" aria-hidden="true">周</span>
+            <div class="v-alist__body"><span class="v-alist__name">周予安</span><p class="v-alist__msg">review 过了</p></div>
+          </li>
+          <li class="v-alist__item" style="--i: 1">
+            <span class="v-alist__dot" aria-hidden="true">林</span>
+            <div class="v-alist__body"><span class="v-alist__name">林知夏</span><p class="v-alist__msg">辛苦</p></div>
+          </li>
+        </ul>
+      </div>
+      <p class="demo-note">逐条淡入滑升 · 悬停整行亮起 · compact 变体收窄</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

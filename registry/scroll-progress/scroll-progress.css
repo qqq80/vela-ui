@@ -1,0 +1,36 @@
+/* Vela UI · scroll-progress
+   Dependencies: tokens only. Variants: default / pill */
+
+.v-sprog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 70;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--v-text) 8%, transparent);
+}
+.v-sprog__bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--v-accent), var(--v-accent-2));
+  transform-origin: left center;
+  transform: scaleX(var(--v-progress, 0));
+  transition: transform var(--v-dur-1) var(--v-ease-out);
+}
+.v-sprog[data-variant='pill'] {
+  top: var(--v-s-2);
+  left: var(--v-s-4);
+  right: var(--v-s-4);
+  height: 5px;
+  border-radius: var(--v-r-full);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--v-text) 10%, var(--v-surface));
+  box-shadow: var(--v-shadow-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-sprog__bar {
+    transition: none;
+  }
+}

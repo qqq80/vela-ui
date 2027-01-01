@@ -1,5 +1,15 @@
 <script setup>
 import { ref } from 'vue';
+import ShimmerButton from '../../registry/shimmer-button/shimmer-button.vue';
+import Dock from '../../registry/dock/dock.vue';
+import FileDrop from '../../registry/file-drop/file-drop.vue';
+import ScrollProgress from '../../registry/scroll-progress/scroll-progress.vue';
+import BlurText from '../../registry/blur-text/blur-text.vue';
+import AnimatedList from '../../registry/animated-list/animated-list.vue';
+import BentoGrid from '../../registry/bento-grid/bento-grid.vue';
+import SheetBottom from '../../registry/sheet-bottom/sheet-bottom.vue';
+import OrbitingCircles from '../../registry/orbiting-circles/orbiting-circles.vue';
+import Meteors from '../../registry/meteors/meteors.vue';
 import TextField from '../../registry/text-field/text-field.vue';
 import SliderRange from '../../registry/slider-range/slider-range.vue';
 import PaginationBar from '../../registry/pagination-bar/pagination-bar.vue';
@@ -192,5 +202,16 @@ function pushToast() {
     <section data-test="avatars"><AvatarStack :items="[['林知夏', '周予安', '陈默', '苏禾', '林一']]" :max="4" /></section>
     <section data-test="timeline"><TimelineRail :items="[[{ time: '09:12', title: '提交' }, { time: '10:40', title: '评审', current: true }]]" /></section>
     <section data-test="loadbtn"><LoadingButton @click="() => {}">提交</LoadingButton></section>
+
+    <section data-test="shbtn"><ShimmerButton @click="() => {}">立即体验</ShimmerButton></section>
+    <section data-test="dock"><Dock :items="[[{ label: '主页', icon: '⌂' }, { label: '组件', icon: '▦' }, { label: '设置', icon: '⚙' }]]" @select="() => {}" /></section>
+    <section data-test="fdrop"><FileDrop @select="() => {}" /></section>
+    <section data-test="sprog"><ScrollProgress /></section>
+    <section data-test="btext"><BlurText text="雾化入场" /></section>
+    <section data-test="alist"><AnimatedList :items="[[{ name: '林知夏', message: '基线全绿', time: '刚刚' }, { name: '周予安', message: '收到', time: '2 分钟前' }]]" /></section>
+    <section data-test="bento"><BentoGrid :items="[[{ title: '布局', text: '跨度变体', span: 'wide' }, { title: 'MIT' }]]" /></section>
+    <section data-test="sheet"><SheetBottom :open="false" title="发布设置">正文内容</SheetBottom></section>
+    <section data-test="orbit"><OrbitingCircles :items="[[{ label: 'r', icon: 'R' }, { label: 'v', icon: 'V' }]]">中心</OrbitingCircles></section>
+    <section data-test="meteor"><Meteors :count="3" /></section>
   </main>
 </template>

@@ -1,0 +1,91 @@
+/* Vela UI · dock
+   Dependencies: tokens only. Variants: default / compact */
+
+.v-dock {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--v-s-2);
+  padding: var(--v-s-2) var(--v-s-3);
+  background: color-mix(in srgb, var(--v-surface) 82%, transparent);
+  backdrop-filter: blur(var(--v-blur-2));
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  box-shadow: var(--v-shadow-2);
+}
+.v-dock__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--v-text);
+  background: var(--v-surface-2);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-2);
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform var(--v-dur-2) var(--v-ease-spring), border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+.v-dock__item:hover {
+  border-color: var(--v-accent);
+  background: color-mix(in srgb, var(--v-accent) 12%, var(--v-surface-2));
+}
+.v-dock__item:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+.v-dock[data-magnify='true'] .v-dock__item:hover {
+  transform: translateY(-9px) scale(1.3);
+}
+.v-dock[data-magnify='true'] .v-dock__item:hover + .v-dock__item {
+  transform: translateY(-4px) scale(1.16);
+}
+.v-dock[data-magnify='true'] .v-dock__item:has(+ .v-dock__item:hover) {
+  transform: translateY(-4px) scale(1.16);
+}
+.v-dock[data-variant='compact'] .v-dock__item {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+.v-dock__glyph {
+  display: inline-block;
+}
+.v-dock__tip {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--v-text);
+  background: var(--v-surface);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-1);
+  box-shadow: var(--v-shadow-1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--v-dur-2) var(--v-ease-out), translate var(--v-dur-2) var(--v-ease-out);
+}
+.v-dock__item:hover .v-dock__tip,
+.v-dock__item:focus-visible .v-dock__tip {
+  opacity: 1;
+  translate: -50% 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-dock__item,
+  .v-dock__tip {
+    transition-duration: 1ms;
+  }
+  .v-dock[data-magnify='true'] .v-dock__item:hover,
+  .v-dock[data-magnify='true'] .v-dock__item:hover + .v-dock__item,
+  .v-dock[data-magnify='true'] .v-dock__item:has(+ .v-dock__item:hover) {
+    transform: none;
+  }
+}

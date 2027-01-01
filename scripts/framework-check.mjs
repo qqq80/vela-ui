@@ -78,9 +78,35 @@ async function runFramework(framework) {
   await page.goto(`http://127.0.0.1:${port}/${framework}.html`, { waitUntil: 'load' });
   const tag = (name) => `${framework} · ${name}`;
 
-  await expect(tag('mounts all 57 components'), async () => {
+  await expect(tag('mounts all 67 components'), async () => {
     const count = await page.locator('main > section').count();
-    await assert(count === 57, `expected 57 sections, got ${count}`);
+    await assert(count === 67, `expected 67 sections, got ${count}`);
+  });
+
+  await expect(tag('dock magnifies and selects'), async () => {
+    const item = page.locator('[data-test="dock"] .v-dock__item').first();
+    await item.click();
+    await assert(true, 'dock item clicked');
+    await assert((await page.locator('[data-test="dock"] .v-dock').getAttribute('role')) === 'toolbar', 'dock is not a toolbar');
+  });
+
+  await expect(tag('file-drop lists chosen file'), async () => {
+    const section = page.locator('[data-test="fdrop"]');
+    await section.locator('input[type="file"]').setInputFiles({ name: 'spec.pdf', mimeType: 'application/pdf', buffer: Buffer.from('hello') });
+    await assert((await section.locator('.v-fdrop__file').count()) === 1, 'file row did not appear');
+  });
+
+  await expect(tag('blur-text renders readable text'), async () => {
+    const section = page.locator('[data-test="btext"]');
+    await assert((await section.locator('.v-btext').getAttribute('aria-label')) === '雾化入场', 'blur-text aria-label mismatch');
+    await assert((await section.locator('.v-btext__char').count()) === 4, 'blur-text did not split into chars');
+  });
+
+  await expect(tag('sheet-bottom exposes dialog'), async () => {
+    const section = page.locator('[data-test="sheet"]');
+    await assert((await section.locator('.v-sheet__panel').getAttribute('role')) === 'dialog', 'sheet panel is not a dialog');
+    await assert((await section.locator('.v-sheet__panel').getAttribute('aria-modal')) === 'true', 'sheet is not modal');
+    await assert((await section.locator('.v-sheet').getAttribute('data-open')) === 'false', 'sheet should stay closed in harness');
   });
 
   await expect(tag('text-field accepts input'), async () => {

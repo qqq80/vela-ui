@@ -1,0 +1,25 @@
+{
+  "name": "meteors",
+  "title": "Meteors",
+  "titleZh": "流星雨",
+  "category": "motion",
+  "order": 57,
+  "description": "容器内持续划落的流星：细长的强调色光尾从上方斜掠而过，密度与错峰由 count 与令牌控制，纯装饰背景层。",
+  "descriptionEn": "Slender accent-tailed meteors keep sweeping diagonally across the container; density and stagger come from count and motion tokens.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "ambient",
+    "loop",
+    "background",
+    "entrance"
+  ],
+  "a11y": "整层为纯装饰背景，root 标 aria-hidden 且不响应指针事件；reduced-motion 时流星静止为微亮的斜线。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

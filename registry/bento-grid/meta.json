@@ -1,0 +1,26 @@
+{
+  "name": "bento-grid",
+  "title": "Bento Grid",
+  "titleZh": "便当格布局",
+  "category": "surface",
+  "order": 54,
+  "description": "三列便当格：单元按 wide / tall / big 跨度拼出不规则版面，悬停时边线点亮、单元轻抬，强调色光晕浮现。",
+  "descriptionEn": "A three-column bento grid whose cells span wide / tall / big for asymmetric layouts; hovering lights the border and lifts the cell.",
+  "variants": [
+    "default",
+    "soft"
+  ],
+  "deps": [],
+  "tags": [
+    "grid",
+    "card",
+    "surface",
+    "hover"
+  ],
+  "a11y": "每个单元用 h3 标题承载层级；跨度为纯布局语义，不需要额外 ARIA；悬停位移在 reduced-motion 时关闭。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

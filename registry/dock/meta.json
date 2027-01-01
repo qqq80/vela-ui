@@ -1,0 +1,27 @@
+{
+  "name": "dock",
+  "title": "Dock",
+  "titleZh": "程序坞",
+  "category": "micro",
+  "order": 49,
+  "description": "底部悬浮的程序坞：图标胶囊排布，悬停时自身放大、相邻图标跟随抬升，tooltip 从下方浮出。",
+  "descriptionEn": "A floating dock whose icons magnify on hover while neighbours lift along, with a tooltip floating out underneath.",
+  "variants": [
+    "default",
+    "compact"
+  ],
+  "deps": [],
+  "tags": [
+    "navigation",
+    "menu",
+    "hover",
+    "pointer",
+    "模块-导航"
+  ],
+  "a11y": "容器为 role=\"toolbar\"，每个入口是真实 button 且用 aria-label 提供名称；悬停放大纯装饰；tooltip 文本与 aria-label 一致并标 aria-hidden。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

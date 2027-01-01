@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sheet-bottom · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./sheet-bottom.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+            <div class="demo-row">
+        <div class="v-sheet" data-open="false" data-variant="default" aria-hidden="true" style="position: relative; inset: auto; height: 300px; border-radius: var(--v-r-3); overflow: hidden">
+          <div class="v-sheet__scrim" role="presentation"></div>
+          <div class="v-sheet__panel" role="dialog" aria-modal="true" aria-label="发布设置" tabindex="-1" style="opacity: 1; transform: translateY(0); pointer-events: auto">
+            <div class="v-sheet__grip" aria-hidden="true"></div>
+            <div class="v-sheet__head">
+              <h2 class="v-sheet__title">发布设置</h2>
+              <button type="button" class="v-sheet__close" aria-label="关闭">
+                <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </button>
+            </div>
+            <div class="v-sheet__body">这里是抽屉正文。实际使用时由 open 属性控制弹簧上滑入场，Esc、遮罩或关闭钮均可退出。</div>
+          </div>
+        </div>
+        <div class="v-sheet" data-open="false" data-variant="tall" aria-hidden="true" style="position: relative; inset: auto; height: 300px; border-radius: var(--v-r-3); overflow: hidden">
+          <div class="v-sheet__scrim" role="presentation"></div>
+          <div class="v-sheet__panel" role="dialog" aria-modal="true" aria-label="内容更长" tabindex="-1" style="opacity: 1; transform: translateY(0); pointer-events: auto">
+            <div class="v-sheet__grip" aria-hidden="true"></div>
+            <div class="v-sheet__head">
+              <h2 class="v-sheet__title">内容更长</h2>
+              <button type="button" class="v-sheet__close" aria-label="关闭">
+                <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              </button>
+            </div>
+            <div class="v-sheet__body">tall 变体允许更高的面板（80vh），正文超长时在抽屉内滚动。</div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">demo 内嵌静态展示 · 三框架版本由 open 控制弹簧上滑与 Esc 关闭</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

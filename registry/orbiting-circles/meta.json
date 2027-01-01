@@ -1,0 +1,25 @@
+{
+  "name": "orbiting-circles",
+  "title": "Orbiting Circles",
+  "titleZh": "轨道环绕",
+  "category": "motion",
+  "order": 56,
+  "description": "一组图标沿虚线圆环匀速环绕、依次错峰分布，自身保持直立；中心插槽可放徽标或正文。",
+  "descriptionEn": "Icons orbit a dashed ring at an even pace, staggered around the circle while staying upright; the centre slot holds a logo or copy.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "ambient",
+    "loop",
+    "background",
+    "surface"
+  ],
+  "a11y": "环上的图标是纯装饰，全部标 aria-hidden，重要内容放中心插槽由真实文本承载；reduced-motion 时图标静止分布在圆环上。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

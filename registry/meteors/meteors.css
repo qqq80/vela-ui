@@ -1,0 +1,43 @@
+/* Vela UI · meteors
+   Dependencies: tokens only. Variants: default */
+
+.v-meteor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.v-meteor__star {
+  position: absolute;
+  top: 0;
+  left: calc(14% + var(--i) * 12%);
+  width: 2px;
+  height: 110px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--v-accent) 90%, transparent), transparent);
+  animation: v-meteor-fall calc(var(--v-dur-4) * 22) linear infinite;
+  animation-delay: calc(var(--v-dur-4) * 22 / 6 * var(--i) * -1);
+  opacity: 0;
+}
+@keyframes v-meteor-fall {
+  0% {
+    transform: translate3d(0, -120px, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  72%, 100% {
+    transform: translate3d(-240px, 500px, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-meteor__star {
+    animation: none;
+    opacity: 0.22;
+    transform: translate3d(-40px, 160px, 0);
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "animated-list",
+  "title": "Animated List",
+  "titleZh": "消息流列表",
+  "category": "surface",
+  "order": 53,
+  "description": "动态消息列表：每条新消息从下方淡入滑升并占住位置，头像回退色圆点 + 姓名、正文与时间，悬停整行亮起。",
+  "descriptionEn": "A live feed list: each message fades and slides up into place with an initial-colored avatar dot, name, body and time; rows light up on hover.",
+  "variants": [
+    "default",
+    "compact"
+  ],
+  "deps": [],
+  "tags": [
+    "list",
+    "data",
+    "entrance",
+    "stagger",
+    "模块-数据展示"
+  ],
+  "a11y": "列表用原生 ul/li 与 aria-label 暴露清单语义；头像圆点是纯装饰标 aria-hidden，姓名正文为真实文本；入场动画一次性，reduced-motion 时直接呈现。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

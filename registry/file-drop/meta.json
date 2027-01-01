@@ -1,0 +1,27 @@
+{
+  "name": "file-drop",
+  "title": "File Drop",
+  "titleZh": "拖拽上传区",
+  "category": "micro",
+  "order": 50,
+  "description": "虚线上传区：拖入文件时边框点亮并轻微放大，松手或点击选择后列出已选文件，支持多选。",
+  "descriptionEn": "A dashed dropzone that lights up and grows slightly while dragging, then lists chosen files from drop or click, with multi-select.",
+  "variants": [
+    "default",
+    "compact"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "input",
+    "upload",
+    "drag",
+    "模块-表单"
+  ],
+  "a11y": "隐藏的原生 input 用 aria-label 提供可访问名称并由 label 包裹；拖拽高亮是纯视觉反馈，键盘用户可以直接 Enter 打开文件选择；已选文件列表带 aria-label。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>orbiting-circles · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./orbiting-circles.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+            <div class="demo-row">
+        <div class="v-orbit" style="--orbit-r: 96px; --orbit-n: 6">
+          <div class="v-orbit__center">
+            <strong style="font-size: 14px">Vela UI</strong>
+            <span style="font-size: 12px; color: var(--v-muted)">令牌驱动</span>
+          </div>
+          <span class="v-orbit__item" style="--i: 0" aria-hidden="true">R</span>
+          <span class="v-orbit__item" style="--i: 1" aria-hidden="true">V</span>
+          <span class="v-orbit__item" style="--i: 2" aria-hidden="true">S</span>
+          <span class="v-orbit__item" style="--i: 3" aria-hidden="true">N</span>
+          <span class="v-orbit__item" style="--i: 4" aria-hidden="true">T</span>
+          <span class="v-orbit__item" style="--i: 5" aria-hidden="true">W</span>
+        </div>
+      </div>
+      <p class="demo-note">图标沿虚线圆环匀速环绕并保持直立 · 减弱动态时静止分布</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

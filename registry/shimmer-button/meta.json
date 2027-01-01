@@ -1,0 +1,26 @@
+{
+  "name": "shimmer-button",
+  "title": "Shimmer Button",
+  "titleZh": "流光按钮",
+  "category": "micro",
+  "order": 48,
+  "description": "深色胶囊上一道强调色流光循环扫过，悬停时扫动加速，按下轻微回缩；labeled 前可带星光装饰。",
+  "descriptionEn": "A dark pill button with a looping accent shimmer sweeping across it; hovering speeds the sweep up, pressing springs it down.",
+  "variants": [
+    "default",
+    "lg"
+  ],
+  "deps": [],
+  "tags": [
+    "button",
+    "action",
+    "loop",
+    "模块-操作"
+  ],
+  "a11y": "真按钮元素自带语义，星光装饰 svg 标 aria-hidden；焦点环落在按钮本体；reduced-motion 时流光静止为常驻高光。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

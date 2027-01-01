@@ -1,4 +1,14 @@
 import { useState } from 'react';
+import ShimmerButton from '../../registry/shimmer-button/shimmer-button.jsx';
+import Dock from '../../registry/dock/dock.jsx';
+import FileDrop from '../../registry/file-drop/file-drop.jsx';
+import ScrollProgress from '../../registry/scroll-progress/scroll-progress.jsx';
+import BlurText from '../../registry/blur-text/blur-text.jsx';
+import AnimatedList from '../../registry/animated-list/animated-list.jsx';
+import BentoGrid from '../../registry/bento-grid/bento-grid.jsx';
+import SheetBottom from '../../registry/sheet-bottom/sheet-bottom.jsx';
+import OrbitingCircles from '../../registry/orbiting-circles/orbiting-circles.jsx';
+import Meteors from '../../registry/meteors/meteors.jsx';
 import TextField from '../../registry/text-field/text-field.jsx';
 import SliderRange from '../../registry/slider-range/slider-range.jsx';
 import PaginationBar from '../../registry/pagination-bar/pagination-bar.jsx';
@@ -182,6 +192,17 @@ export default function App() {
       <section data-test="avatars"><AvatarStack items={['林知夏', '周予安', '陈默', '苏禾', '林一']} max={4} /></section>
       <section data-test="timeline"><TimelineRail items={[{ time: '09:12', title: '提交' }, { time: '10:40', title: '评审', current: true }]} /></section>
       <section data-test="loadbtn"><LoadingButton onClick={() => {}}>提交</LoadingButton></section>
+
+      <section data-test="shbtn"><ShimmerButton onClick={() => {}}>立即体验</ShimmerButton></section>
+      <section data-test="dock"><Dock items={[{ label: '主页', icon: '⌂' }, { label: '组件', icon: '▦' }, { label: '设置', icon: '⚙' }]} onselect={() => {}} /></section>
+      <section data-test="fdrop"><FileDrop onselect={() => {}} /></section>
+      <section data-test="sprog"><ScrollProgress /></section>
+      <section data-test="btext"><BlurText text="雾化入场" /></section>
+      <section data-test="alist"><AnimatedList items={[{ name: '林知夏', message: '基线全绿', time: '刚刚' }, { name: '周予安', message: '收到', time: '2 分钟前' }]} /></section>
+      <section data-test="bento"><BentoGrid items={[{ title: '布局', text: '跨度变体', span: 'wide' }, { title: 'MIT' }]} /></section>
+      <section data-test="sheet"><SheetBottom open={false} title="发布设置">正文内容</SheetBottom></section>
+      <section data-test="orbit"><OrbitingCircles items={[{ label: 'r', icon: 'R' }, { label: 'v', icon: 'V' }]}>中心</OrbitingCircles></section>
+      <section data-test="meteor"><Meteors count={3} /></section>
     </main>
   );
 }

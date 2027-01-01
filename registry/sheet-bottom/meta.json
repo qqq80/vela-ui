@@ -1,0 +1,27 @@
+{
+  "name": "sheet-bottom",
+  "title": "Bottom Sheet",
+  "titleZh": "底部抽屉",
+  "category": "overlay",
+  "order": 52,
+  "description": "从屏幕底部弹出的抽屉：顶部拖拽把手、标题与关闭钮，弹簧上滑入场，Esc、遮罩或关闭钮均可退出。",
+  "descriptionEn": "A sheet that springs up from the bottom edge with a drag grip, title and close button; Esc, scrim and the close button all dismiss it.",
+  "variants": [
+    "default",
+    "tall"
+  ],
+  "deps": [],
+  "tags": [
+    "overlay",
+    "drawer",
+    "dialog",
+    "panel",
+    "dismiss"
+  ],
+  "a11y": "面板为 role=\"dialog\" 且 aria-modal，Esc 可关闭；遮罩标 role=\"presentation\" 仅承接点击；关闭钮是真实 button 并带 aria-label；把手纯装饰标 aria-hidden。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

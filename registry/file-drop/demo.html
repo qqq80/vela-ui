@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>file-drop · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./file-drop.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+            <div class="demo-row">
+        <div class="v-fdrop" data-over="false" data-variant="default">
+          <label class="v-fdrop__zone">
+            <input class="v-fdrop__input" type="file" multiple aria-label="拖拽文件到这里，或点击选择" />
+            <svg class="v-fdrop__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V4m0 0 4 4m-4-4L8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <span class="v-fdrop__text">拖拽文件到这里，或点击选择</span>
+          </label>
+          <ul class="v-fdrop__list" aria-label="已选文件">
+            <li class="v-fdrop__file"><span class="v-fdrop__name">vela-design-spec.pdf</span><span class="v-fdrop__size">1.8 MB</span></li>
+          </ul>
+        </div>
+        <div class="v-fdrop" data-over="false" data-variant="compact">
+          <label class="v-fdrop__zone">
+            <input class="v-fdrop__input" type="file" multiple aria-label="紧凑上传区" />
+            <svg class="v-fdrop__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V4m0 0 4 4m-4-4L8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <span class="v-fdrop__text">再拖一个试试</span>
+          </label>
+        </div>
+      </div>
+      <p class="demo-note">拖入文件时边框点亮并轻微放大 · demo 中点击可直接打开文件选择</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2027-01-01
+
+### Added
+
+- Ten new components borrowed from the projects referenced in the README (Magic UI, React Bits, Uiverse, Animata, Aceternity, DawnUI), one or two per everyday module:
+  - Actions: `shimmer-button` (Magic UI-style looping shimmer sweep).
+  - Navigation / feedback: `dock` (magnifying hover dock, from React Bits / Magic UI / Animata) and `scroll-progress` (page-top reading progress).
+  - Data display: `animated-list` (staggered live-feed rows).
+  - Overlays: `sheet-bottom` (spring bottom sheet with Esc / scrim / close dismissal, DawnUI pattern).
+  - Containers: `bento-grid` (wide / tall / big spans, hover halo).
+  - Text: `blur-text` (per-character blur reveal, React Bits pattern).
+  - Forms: `file-drop` (drag-lit dropzone listing chosen files, Uiverse pattern).
+  - Scene: `orbiting-circles`, `meteors` (ambient motion layers).
+- All ten ship with React / Vue 3 / Svelte 5 wrappers, demos, and 30 new visual baselines (219 total).
+- Registry grows to 67 components; wrappers and assertions updated accordingly.
+
 ## [0.6.1] - 2027-01-01
 
 ### Fixed

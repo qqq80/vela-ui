@@ -87,7 +87,7 @@ jobs:
         run: npx playwright-core install --with-deps chromium
       - name: Install CJK fonts (the demos contain Chinese copy)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-      - name: Visual regression (63 demos × light / dark / reduced-motion)
+      - name: Visual regression (73 demos × light / dark / reduced-motion)
         run: npm run visual
       - uses: actions/upload-artifact@v4
         if: failure()
