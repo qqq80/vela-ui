@@ -1,0 +1,93 @@
+/* Vela UI · breadcrumb-trail
+   Dependencies: tokens only. Variants: default */
+
+.v-crumbs {
+  font-family: inherit;
+}
+
+.v-crumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v-s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.v-crumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-2);
+  min-width: 0;
+}
+
+.v-crumbs__link {
+  position: relative;
+  padding-bottom: 2px;
+  color: var(--v-muted);
+  text-decoration: none;
+  transition: color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-crumbs__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-crumbs__link:hover {
+  color: var(--v-text);
+}
+
+.v-crumbs__link:hover::after {
+  transform: scaleX(1);
+}
+
+.v-crumbs__link:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+  border-radius: var(--v-r-1);
+}
+
+.v-crumbs__current {
+  max-width: 22ch;
+  overflow: hidden;
+  color: var(--v-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-crumbs__sep {
+  display: inline-flex;
+  flex: none;
+  color: var(--v-border-strong);
+}
+
+.v-crumbs__sep svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-crumbs__link,
+  .v-crumbs__link::after {
+    transition-duration: 1ms;
+  }
+}

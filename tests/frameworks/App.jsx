@@ -1,4 +1,14 @@
 import { useState } from 'react';
+import TextField from '../../registry/text-field/text-field.jsx';
+import SliderRange from '../../registry/slider-range/slider-range.jsx';
+import PaginationBar from '../../registry/pagination-bar/pagination-bar.jsx';
+import BreadcrumbTrail from '../../registry/breadcrumb-trail/breadcrumb-trail.jsx';
+import StepperFlow from '../../registry/stepper-flow/stepper-flow.jsx';
+import SkeletonLoader from '../../registry/skeleton-loader/skeleton-loader.jsx';
+import ProgressMeter from '../../registry/progress-meter/progress-meter.jsx';
+import AvatarStack from '../../registry/avatar-stack/avatar-stack.jsx';
+import TimelineRail from '../../registry/timeline-rail/timeline-rail.jsx';
+import LoadingButton from '../../registry/loading-button/loading-button.jsx';
 import ToggleSwitch from '../../registry/toggle-switch/toggle-switch.jsx';
 import CheckDraw from '../../registry/check-draw/check-draw.jsx';
 import InputFeedback from '../../registry/input-feedback/input-feedback.jsx';
@@ -161,6 +171,17 @@ export default function App() {
       <section data-test="posters"><FlyingPosters items={posterItems} /></section>
       <section data-test="morph"><MorphSlider items={morphItems} /></section>
       <section data-test="arc"><CircularGallery items={arcItems} /></section>
+
+      <section data-test="field"><TextField label="姓名" defaultValue="林知夏" hint="支持中文" onChange={() => {}} /></section>
+      <section data-test="range"><SliderRange label="音量" defaultValue={64} onChange={() => {}} /></section>
+      <section data-test="pager"><PaginationBar total={8} defaultValue={1} onChange={() => {}} /></section>
+      <section data-test="crumbs"><BreadcrumbTrail items={[{ label: '首页', href: '#' }, { label: '组件', href: '#' }, { label: '导航' }]} /></section>
+      <section data-test="stepper"><StepperFlow steps={[{ label: '选择套餐' }, { label: '填写资料' }, { label: '确认支付' }]} current={1} /></section>
+      <section data-test="skel"><SkeletonLoader lines={3} avatar /></section>
+      <section data-test="progress"><ProgressMeter value={60} label="进度" /></section>
+      <section data-test="avatars"><AvatarStack items={['林知夏', '周予安', '陈默', '苏禾', '林一']} max={4} /></section>
+      <section data-test="timeline"><TimelineRail items={[{ time: '09:12', title: '提交' }, { time: '10:40', title: '评审', current: true }]} /></section>
+      <section data-test="loadbtn"><LoadingButton onClick={() => {}}>提交</LoadingButton></section>
     </main>
   );
 }

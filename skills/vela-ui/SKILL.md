@@ -1,6 +1,6 @@
 ---
 name: vela-ui
-description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 47 components across micro-interactions, text effects, overlays (tooltip / dropdown / drawer), cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
+description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 57 components across micro-interactions, text effects, form fields, navigation, loading feedback, data display, overlays, cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
 ---
 
 # Vela UI skill
@@ -24,12 +24,12 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 - Variants are attributes: `data-variant`, `data-size`, `data-state`; theme is `data-theme="light"` on `<html>`; the motion kill-switch is `data-motion="reduce"`.
 - JS may set state/coordinates (`--mx`, `--my`, `--rx`, `--ry`, `--d`, `--x`, `--w`), but animation curves stay in CSS.
 
-## Catalog (47)
+## Catalog (57)
 
-micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button · like-button · rating-stars · segmented-control · pin-input
+micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button · like-button · rating-stars · segmented-control · pin-input · text-field · slider-range · pagination-bar · breadcrumb-trail · stepper-flow · progress-meter · loading-button
 text: text-reveal · shimmer-text · digit-roll · typewriter · text-scramble · word-rotate · marquee · gradient-text · count-up · split-text · highlight-marker
 overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-menu · drawer-sheet · popover · context-menu · lightbox · banner
-surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards
+surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards · skeleton-loader · avatar-stack · timeline-rail
 motion: tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery
 
 ## Blocks (6)

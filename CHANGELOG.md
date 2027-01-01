@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2027-01-01
+
+### Added
+
+- Ten new components across the five everyday product modules (at least two per module):
+  - Form: `text-field` (floating label, error / hint states), `slider-range` (value-filled native range with live readout).
+  - Navigation: `pagination-bar` (collapsing pages, `aria-current`), `breadcrumb-trail`, `stepper-flow` (horizontal / vertical).
+  - Feedback: `progress-meter` (bar / ring), `skeleton-loader` (shimmer with reduced-motion rest state).
+  - Data display: `avatar-stack` (overlap, presence dots, `+N`), `timeline-rail` (current-node halo).
+  - Actions: `loading-button` (controlled idle / loading / success states with drawn check).
+- All ten ship with React / Vue 3 / Svelte 5 wrappers, standalone demos, three visual baselines each (30 new) and three new cross-framework runtime assertions.
+- Registry grows to 57 components; `test:frameworks` now mounts 57 components and runs 138 assertions.
+
 ## [0.5.2] - 2026-12-31
 
 ### Added

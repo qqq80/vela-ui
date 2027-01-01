@@ -1,0 +1,24 @@
+{
+  "name": "pagination-bar",
+  "title": "Pagination Bar",
+  "titleZh": "分页条",
+  "category": "micro",
+  "order": 24,
+  "description": "页码条自动折叠中间页并保留首尾，当前页用强调色胶囊标出，上一页 / 下一页在边界处禁用。",
+  "descriptionEn": "A pagination bar that collapses middle pages, marks the current page with an accent pill and disables arrows at the edges.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "navigation",
+    "pagination",
+    "模块-导航"
+  ],
+  "a11y": "放在 nav 地标里并带 aria-label；当前页用 aria-current=\"page\"，每个页码按钮有“第 N 页”的可访问名称；上一页 / 下一页是原生 button，禁用用 disabled 而非仅变灰。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

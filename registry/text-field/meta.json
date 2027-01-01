@@ -1,0 +1,26 @@
+{
+  "name": "text-field",
+  "title": "Text Field",
+  "titleZh": "浮动标签输入框",
+  "category": "micro",
+  "order": 22,
+  "description": "标签在聚焦或已有内容时上浮到边框，聚焦时边线点亮，支持错误与提示文案，只用原生 input 承载。",
+  "descriptionEn": "A native input whose label floats onto the border on focus or when filled, with error and hint slots.",
+  "variants": [
+    "default",
+    "filled"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "input",
+    "text",
+    "模块-表单"
+  ],
+  "a11y": "原生 input 被 label 包裹，无需额外 for/id 也能获得可访问名称；错误态标 aria-invalid 并用 aria-describedby 关联提示，提示容器在错误时 role=\"alert\"；焦点环落在控件容器上，禁用态不只靠透明度表达。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

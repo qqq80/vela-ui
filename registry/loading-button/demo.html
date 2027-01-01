@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>loading-button · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./loading-button.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <button type="button" class="v-loadbtn" data-variant="solid" data-state="idle" aria-busy="false">
+          <span class="v-loadbtn__spinner" aria-hidden="true"></span>
+          <span class="v-loadbtn__icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.4 3.4L13.2 4.6" /></svg></span>
+          <span class="v-loadbtn__label" aria-live="polite" data-idle="提交订单">提交订单</span>
+        </button>
+        <button type="button" class="v-loadbtn" data-variant="ghost" data-state="idle" aria-busy="false">
+          <span class="v-loadbtn__spinner" aria-hidden="true"></span>
+          <span class="v-loadbtn__icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.4 3.4L13.2 4.6" /></svg></span>
+          <span class="v-loadbtn__label" aria-live="polite" data-idle="保存草稿">保存草稿</span>
+        </button>
+      </div>
+      <p class="demo-note">点击按钮看 加载 → 成功 → 复位</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      document.querySelectorAll('.v-loadbtn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.dataset.state === 'loading') return;
+          var label = btn.querySelector('.v-loadbtn__label');
+          btn.dataset.state = 'loading';
+          btn.setAttribute('aria-busy', 'true');
+          label.textContent = '处理中…';
+          setTimeout(function () {
+            btn.dataset.state = 'success';
+            btn.setAttribute('aria-busy', 'false');
+            label.textContent = '已完成';
+            setTimeout(function () {
+              btn.dataset.state = 'idle';
+              label.textContent = label.dataset.idle;
+            }, 1100);
+          }, 1200);
+        });
+      });
+    </script>
+  </body>
+</html>

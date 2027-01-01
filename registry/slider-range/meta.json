@@ -1,0 +1,25 @@
+{
+  "name": "slider-range",
+  "title": "Slider Range",
+  "titleZh": "滑杆选择器",
+  "category": "micro",
+  "order": 23,
+  "description": "原生 range 驱动的滑杆：轨道按当前值填充强调色，滑块按下放大回弹，右侧同步显示数值与单位。",
+  "descriptionEn": "A native range input with a value-filled track, a springy thumb and a live value readout.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "input",
+    "range",
+    "模块-表单"
+  ],
+  "a11y": "使用原生 input[type=range]，方向键、Home / End 与读屏数值播报由浏览器提供；label 与 output 通过 for 绑定；焦点态给滑块加可见光环，禁用时同时降低对比并禁止指针。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

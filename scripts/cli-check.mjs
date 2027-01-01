@@ -50,13 +50,13 @@ try {
   );
 
   const list = run(tmp, ['list']);
-  check('list reports 47 components', /47/.test(list));
+  check('list reports 57 components', /57/.test(list));
 
   const version = run(tmp, ['--version']).trim();
-  check('--version prints 0.5.2', version === '0.5.2', version);
+  check('--version prints 0.6.0', version === '0.6.0', version);
 
   const index = JSON.parse(readFileSync(join(ROOT, 'apps/docs/r/index.json'), 'utf8'));
-  check('registry index count matches disk', index.count === 47, `got ${index.count}`);
+  check('registry index count matches disk', index.count === 57, `got ${index.count}`);
 
   const blockDir = mkdtempSync(join(tmpdir(), 'vela-cli-block-'));
   try {

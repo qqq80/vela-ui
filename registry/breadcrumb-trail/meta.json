@@ -1,0 +1,24 @@
+{
+  "name": "breadcrumb-trail",
+  "title": "Breadcrumb Trail",
+  "titleZh": "面包屑导航",
+  "category": "micro",
+  "order": 25,
+  "description": "带折角分隔符的路径导航，链接悬停时下划线从左展开，末项自动成为 aria-current 的当前页。",
+  "descriptionEn": "A breadcrumb trail with chevron separators, a sweeping underline on hover and an aria-current last item.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "navigation",
+    "breadcrumb",
+    "模块-导航"
+  ],
+  "a11y": "外层是 nav + ol 语义列表；末项不是链接，而是带 aria-current=\"page\" 的文本；分隔符一律 aria-hidden，读屏不会念出；链接保留 :focus-visible 描边，不依赖颜色区分当前项。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

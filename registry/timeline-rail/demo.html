@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>timeline-rail · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./timeline-rail.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <ol class="v-timeline">
+        <li class="v-timeline__item">
+          <span class="v-timeline__dot" aria-hidden="true"></span>
+          <div class="v-timeline__body">
+            <time class="v-timeline__time">09:12</time>
+            <p class="v-timeline__title">发起合并请求</p>
+            <p class="v-timeline__desc">新增 10 个基础组件，附三框架封装。</p>
+          </div>
+        </li>
+        <li class="v-timeline__item" data-active="true">
+          <span class="v-timeline__dot" aria-hidden="true"></span>
+          <div class="v-timeline__body">
+            <time class="v-timeline__time">10:40</time>
+            <p class="v-timeline__title">CI 校验通过</p>
+            <p class="v-timeline__desc">门禁、预设与 CLI 冒烟全部通过。</p>
+          </div>
+        </li>
+        <li class="v-timeline__item">
+          <span class="v-timeline__dot" aria-hidden="true"></span>
+          <div class="v-timeline__body">
+            <time class="v-timeline__time">11:05</time>
+            <p class="v-timeline__title">等待视觉基线更新</p>
+            <p class="v-timeline__desc">共 30 张（10 组件 × 明 / 暗 / 减弱动态）。</p>
+          </div>
+        </li>
+      </ol>
+      <p class="demo-note">当前节点带强调色光环 · 悬停其余节点点亮描边</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

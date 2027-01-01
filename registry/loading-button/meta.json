@@ -1,0 +1,27 @@
+{
+  "name": "loading-button",
+  "title": "Loading Button",
+  "titleZh": "加载状态按钮",
+  "category": "micro",
+  "order": 28,
+  "description": "把空闲 / 加载 / 成功三态收进一个按钮：加载时旋转指示替换文案，成功时描出对勾并轻弹回位，状态由 loading 与 success 受控驱动。",
+  "descriptionEn": "A controlled button with idle, loading and success states: a spinner while busy, then a drawn check with a small pop.",
+  "variants": [
+    "solid",
+    "ghost"
+  ],
+  "deps": [],
+  "tags": [
+    "action",
+    "button",
+    "loading",
+    "async",
+    "模块-操作"
+  ],
+  "a11y": "原生 button 并标 aria-busy 表示加载中，文案容器 aria-live=\"polite\" 播报“处理中 / 已完成”；加载中按钮 disabled 防重复提交；图标全部 aria-hidden，焦点环独立于背景色。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

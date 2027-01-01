@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>slider-range · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./slider-range.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <div class="v-range">
+          <div class="v-range__head">
+            <label class="v-range__label" for="sr-1">音量</label>
+            <output class="v-range__value" for="sr-1">64</output>
+          </div>
+          <input id="sr-1" class="v-range__input" type="range" min="0" max="100" step="1" value="64" style="--fill: 64%" />
+        </div>
+        <div class="v-range">
+          <div class="v-range__head">
+            <label class="v-range__label" for="sr-2">播放速度</label>
+            <output class="v-range__value" for="sr-2">1.25×</output>
+          </div>
+          <input id="sr-2" class="v-range__input" type="range" min="0.5" max="2" step="0.25" value="1.25" style="--fill: 50%" />
+        </div>
+      </div>
+      <p class="demo-note">拖动滑块 · 轨道填充与读数同步</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      document.querySelectorAll('.v-range__input').forEach(function (input) {
+        var out = input.closest('.v-range').querySelector('.v-range__value');
+        input.addEventListener('input', function () {
+          var min = Number(input.min), max = Number(input.max), v = Number(input.value);
+          input.style.setProperty('--fill', ((v - min) / (max - min)) * 100 + '%');
+          out.textContent = input.id === 'sr-2' ? v + '×' : String(v);
+        });
+      });
+    </script>
+  </body>
+</html>

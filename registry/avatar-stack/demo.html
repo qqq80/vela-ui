@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>avatar-stack · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./avatar-stack.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <ul class="v-avatars" aria-label="设计组成员">
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="林知夏">林知</span><span class="v-avatars__status" data-status="online" aria-hidden="true"></span></li>
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="周予安">周予</span></li>
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="陈默">陈默</span><span class="v-avatars__status" data-status="away" aria-hidden="true"></span></li>
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="苏禾">苏禾</span></li>
+          <li class="v-avatars__item"><span class="v-avatars__more" aria-label="还有 3 位成员">+3</span></li>
+        </ul>
+      </div>
+      <div class="demo-row">
+        <ul class="v-avatars" data-size="sm" aria-label="小尺寸头像组">
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="Lena">LE</span><span class="v-avatars__status" data-status="online" aria-hidden="true"></span></li>
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="Marco">MA</span></li>
+          <li class="v-avatars__item"><span class="v-avatars__initials" role="img" aria-label="Yuki">YU</span><span class="v-avatars__status" data-status="offline" aria-hidden="true"></span></li>
+        </ul>
+      </div>
+      <p class="demo-note">悬停看头像组展开 · 支持在线 / 离开 / 离线状态</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

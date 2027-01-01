@@ -1,0 +1,25 @@
+{
+  "name": "timeline-rail",
+  "title": "Timeline Rail",
+  "titleZh": "时间线",
+  "category": "surface",
+  "order": 34,
+  "description": "竖直轨迹串联时间、标题与说明，当前节点用强调色圆点与光环标出，其余节点悬停时点亮描边。",
+  "descriptionEn": "A vertical rail that threads timestamps, titles and notes, with the current node highlighted by an accent dot and halo.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "data",
+    "timeline",
+    "activity",
+    "模块-数据展示"
+  ],
+  "a11y": "用有序列表 ol 表达时间顺序；每项的时间放在原生 time 元素中；当前项用 data-active 同时改变圆点填充、描边与光环，不只靠颜色；轨迹线仅装饰，无节点内容依赖它表达含义。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

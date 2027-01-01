@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>breadcrumb-trail · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./breadcrumb-trail.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <nav class="v-crumbs" aria-label="面包屑示例">
+          <ol class="v-crumbs__list">
+            <li class="v-crumbs__item">
+              <a class="v-crumbs__link" href="#">首页</a>
+              <span class="v-crumbs__sep" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.5 7.5 6 4 9.5" /></svg></span>
+            </li>
+            <li class="v-crumbs__item">
+              <a class="v-crumbs__link" href="#">组件</a>
+              <span class="v-crumbs__sep" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.5 7.5 6 4 9.5" /></svg></span>
+            </li>
+            <li class="v-crumbs__item">
+              <a class="v-crumbs__link" href="#">导航</a>
+              <span class="v-crumbs__sep" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.5 7.5 6 4 9.5" /></svg></span>
+            </li>
+            <li class="v-crumbs__item">
+              <span class="v-crumbs__current" aria-current="page">面包屑导航</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+      <div class="demo-row">
+        <nav class="v-crumbs" aria-label="长路径示例">
+          <ol class="v-crumbs__list">
+            <li class="v-crumbs__item">
+              <a class="v-crumbs__link" href="#">工作台</a>
+              <span class="v-crumbs__sep" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.5 7.5 6 4 9.5" /></svg></span>
+            </li>
+            <li class="v-crumbs__item">
+              <span class="v-crumbs__current" aria-current="page">2027 年设计系统迁移计划</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+      <p class="demo-note">悬停链接看下划线展开 · 末项为当前页</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

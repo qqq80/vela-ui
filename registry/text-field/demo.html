@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>text-field · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./text-field.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <label class="v-field" data-variant="default">
+          <span class="v-field__control">
+            <input class="v-field__input" type="text" placeholder=" " value="林知夏" />
+            <span class="v-field__label">姓名</span>
+          </span>
+        </label>
+        <label class="v-field" data-variant="filled">
+          <span class="v-field__control">
+            <input class="v-field__input" type="email" placeholder=" " />
+            <span class="v-field__label">邮箱</span>
+          </span>
+        </label>
+        <label class="v-field" data-invalid="true">
+          <span class="v-field__control">
+            <input class="v-field__input" type="email" placeholder=" " value="hi@" aria-invalid="true" aria-describedby="tf-err" />
+            <span class="v-field__label">工作邮箱</span>
+          </span>
+          <span class="v-field__msg" id="tf-err" role="alert">请输入完整的邮箱地址</span>
+        </label>
+        <label class="v-field" data-disabled="true">
+          <span class="v-field__control">
+            <input class="v-field__input" type="text" placeholder=" " value="已锁定" disabled />
+            <span class="v-field__label">账号</span>
+          </span>
+          <span class="v-field__msg">不可编辑</span>
+        </label>
+      </div>
+      <p class="demo-note">点击输入看标签上浮 · 支持 default / filled / 错误 / 禁用态</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

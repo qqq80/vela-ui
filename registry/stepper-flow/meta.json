@@ -1,0 +1,25 @@
+{
+  "name": "stepper-flow",
+  "title": "Stepper Flow",
+  "titleZh": "步骤条",
+  "category": "micro",
+  "order": 26,
+  "description": "横向或纵向的多步流程指示：已完成步骤变成强调色对勾并点亮连线，当前步骤带光环与 aria-current。",
+  "descriptionEn": "A horizontal or vertical step indicator where completed steps turn into accent checks and the connector lights up.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "navigation",
+    "stepper",
+    "wizard",
+    "模块-导航"
+  ],
+  "a11y": "用有序列表 ol 表达步骤顺序；当前步骤用 aria-current=\"step\"；完成状态同时改变圆点底色与对勾符号，不只靠颜色；横向 / 纵向只切 data-orientation，DOM 结构不变。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

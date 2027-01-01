@@ -1,0 +1,26 @@
+{
+  "name": "progress-meter",
+  "title": "Progress Meter",
+  "titleZh": "进度指示",
+  "category": "micro",
+  "order": 27,
+  "description": "条形与环形两种进度表达：填充随数值缓动，百分比可隐藏，语义由 progressbar 的 aria 值完整表达。",
+  "descriptionEn": "Bar and ring progress meters whose fill eases to the value, with the numeric readout optional.",
+  "variants": [
+    "bar",
+    "ring"
+  ],
+  "deps": [],
+  "tags": [
+    "feedback",
+    "progress",
+    "loading",
+    "模块-反馈"
+  ],
+  "a11y": "容器是 role=\"progressbar\" 并带 aria-valuemin / max / now 与 aria-label；内部百分比只是视觉辅助，标 aria-hidden，避免读屏重复播报；环形扇区用 pathLength=100 归一化，不依赖具体像素。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

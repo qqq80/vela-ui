@@ -1,0 +1,89 @@
+/* Vela UI · progress-meter
+   Dependencies: tokens only. Variants: bar | ring */
+
+.v-progress {
+  --value: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--v-s-3);
+  width: 320px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.v-progress[data-variant='ring'] {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  gap: 0;
+}
+
+.v-progress__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.v-progress__track,
+.v-progress__fill {
+  fill: none;
+  stroke-width: 5;
+}
+
+.v-progress__track {
+  stroke: var(--v-surface-2);
+}
+
+.v-progress__fill {
+  stroke: var(--v-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--value));
+  transition: stroke-dashoffset var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-progress[data-variant='ring'] .v-progress__num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--v-text);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-progress__bar {
+  flex: 1;
+  min-width: 120px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+}
+
+.v-progress__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--v-accent), var(--v-accent-2));
+  transition: width var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-progress[data-variant='bar'] .v-progress__num {
+  min-width: 36px;
+  color: var(--v-muted);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-progress__fill,
+  .v-progress__bar-fill {
+    transition-duration: 1ms;
+  }
+}

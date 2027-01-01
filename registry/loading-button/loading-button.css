@@ -1,0 +1,142 @@
+/* Vela UI · loading-button
+   Dependencies: tokens only. Variants: solid | ghost (data-variant) · States: idle | loading | success */
+
+.v-loadbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v-s-2);
+  min-width: 136px;
+  height: 44px;
+  padding: 0 var(--v-s-5);
+  border: 1px solid transparent;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-out);
+}
+
+.v-loadbtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--v-accent) 86%, var(--v-text));
+}
+
+.v-loadbtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.v-loadbtn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+}
+
+.v-loadbtn[data-variant='ghost'] {
+  border-color: var(--v-border-strong);
+  background: transparent;
+  color: var(--v-text);
+}
+
+.v-loadbtn[data-variant='ghost']:hover:not(:disabled) {
+  background: var(--v-surface-2);
+  border-color: var(--v-accent);
+}
+
+.v-loadbtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.v-loadbtn[data-state='loading'] {
+  cursor: progress;
+}
+
+.v-loadbtn__spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--v-r-full);
+  animation: v-loadbtn-spin var(--v-dur-morph) linear infinite;
+}
+
+.v-loadbtn[data-state='loading'] .v-loadbtn__spinner {
+  display: inline-block;
+}
+
+.v-loadbtn__icon {
+  display: none;
+  width: 14px;
+  height: 14px;
+}
+
+.v-loadbtn[data-state='success'] .v-loadbtn__icon {
+  display: inline-grid;
+}
+
+.v-loadbtn__icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-loadbtn[data-state='success'] .v-loadbtn__icon path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  animation: v-loadbtn-draw var(--v-dur-3) var(--v-ease-out) forwards;
+}
+
+.v-loadbtn[data-state='success'] {
+  animation: v-loadbtn-pop var(--v-dur-3) var(--v-ease-spring);
+}
+
+@keyframes v-loadbtn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes v-loadbtn-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes v-loadbtn-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-loadbtn {
+    transition-duration: 1ms;
+  }
+  .v-loadbtn__spinner {
+    animation: none;
+  }
+  .v-loadbtn[data-state='success'] {
+    animation-duration: 1ms;
+  }
+  .v-loadbtn[data-state='success'] .v-loadbtn__icon path {
+    animation-duration: 1ms;
+  }
+}

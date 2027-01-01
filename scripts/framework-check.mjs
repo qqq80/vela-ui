@@ -78,9 +78,31 @@ async function runFramework(framework) {
   await page.goto(`http://127.0.0.1:${port}/${framework}.html`, { waitUntil: 'load' });
   const tag = (name) => `${framework} · ${name}`;
 
-  await expect(tag('mounts all 47 components'), async () => {
+  await expect(tag('mounts all 57 components'), async () => {
     const count = await page.locator('main > section').count();
-    await assert(count === 47, `expected 47 sections, got ${count}`);
+    await assert(count === 57, `expected 57 sections, got ${count}`);
+  });
+
+  await expect(tag('text-field accepts input'), async () => {
+    const input = page.locator('[data-test="field"] input');
+    await input.fill('vela');
+    await assert((await input.inputValue()) === 'vela', 'text-field did not accept input');
+    await assert((await input.getAttribute('aria-describedby')) !== null, 'hint not linked via aria-describedby');
+  });
+
+  await expect(tag('slider-range updates value + fill'), async () => {
+    const range = page.locator('[data-test="range"] input[type="range"]');
+    await range.focus();
+    await page.keyboard.press('ArrowRight');
+    await assert((await page.locator('[data-test="range"] .v-range__value').textContent()).startsWith('65'), 'slider value did not increment');
+    const fill = await range.evaluate((el) => el.style.getPropertyValue('--fill'));
+    await assert(fill === '65%', `slider --fill is "${fill}"`);
+  });
+
+  await expect(tag('pagination-bar changes page'), async () => {
+    await page.locator('[data-test="pager"] button[aria-label="第 3 页"]').click();
+    const active = page.locator('[data-test="pager"] [aria-current="page"]');
+    await assert((await active.textContent()).trim() === '3', 'pagination active page not updated');
   });
 
   await expect(tag('toggle-switch toggles'), async () => {

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>progress-meter · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./progress-meter.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <div class="v-progress" data-variant="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" aria-label="上传进度" style="--value: 68">
+          <span class="v-progress__bar" aria-hidden="true"><span class="v-progress__bar-fill" style="width: 68%"></span></span>
+          <span class="v-progress__num" aria-hidden="true">68%</span>
+        </div>
+        <div class="v-progress" data-variant="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32" aria-label="转码进度" style="--value: 32">
+          <span class="v-progress__bar" aria-hidden="true"><span class="v-progress__bar-fill" style="width: 32%"></span></span>
+          <span class="v-progress__num" aria-hidden="true">32%</span>
+        </div>
+      </div>
+      <div class="demo-row">
+          <div class="v-progress" data-variant="ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" aria-label="完成度" style="--value: 72">
+            <svg class="v-progress__svg" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="v-progress__track" cx="24" cy="24" r="20" pathLength="100" />
+              <circle class="v-progress__fill" cx="24" cy="24" r="20" pathLength="100" />
+            </svg>
+            <span class="v-progress__num" aria-hidden="true">72%</span>
+          </div>
+          <div class="v-progress" data-variant="ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-label="同步度" style="--value: 30">
+            <svg class="v-progress__svg" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="v-progress__track" cx="24" cy="24" r="20" pathLength="100" />
+              <circle class="v-progress__fill" cx="24" cy="24" r="20" pathLength="100" />
+            </svg>
+            <span class="v-progress__num" aria-hidden="true">30%</span>
+          </div>
+      </div>
+      <p class="demo-note">条形 68% / 32% · 环形 72% / 30%</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

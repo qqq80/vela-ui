@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>stepper-flow · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./stepper-flow.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <ol class="v-stepper" aria-label="横向步骤示例" style="width: 600px; max-width: 100%">
+          <li class="v-stepper__item" data-state="done">
+            <span class="v-stepper__dot" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M3.2 8.4l3.1 3.1 6.5-7" /></svg>
+            </span>
+            <div class="v-stepper__body">
+              <span class="v-stepper__label">选择套餐</span>
+              <span class="v-stepper__desc">按团队规模</span>
+            </div>
+          </li>
+          <li class="v-stepper__item" data-state="active" aria-current="step">
+            <span class="v-stepper__dot" aria-hidden="true">2</span>
+            <div class="v-stepper__body">
+              <span class="v-stepper__label">填写资料</span>
+              <span class="v-stepper__desc">开票与联系人</span>
+            </div>
+          </li>
+          <li class="v-stepper__item" data-state="upcoming">
+            <span class="v-stepper__dot" aria-hidden="true">3</span>
+            <div class="v-stepper__body">
+              <span class="v-stepper__label">确认支付</span>
+              <span class="v-stepper__desc">核对并提交</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="demo-row">
+        <ol class="v-stepper" data-orientation="vertical" aria-label="纵向步骤示例">
+          <li class="v-stepper__item" data-state="done">
+            <span class="v-stepper__dot" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M3.2 8.4l3.1 3.1 6.5-7" /></svg>
+            </span>
+            <div class="v-stepper__body">
+              <span class="v-stepper__label">创建项目</span>
+              <span class="v-stepper__desc">已完成</span>
+            </div>
+          </li>
+          <li class="v-stepper__item" data-state="active" aria-current="step">
+            <span class="v-stepper__dot" aria-hidden="true">2</span>
+            <div class="v-stepper__body">
+              <span class="v-stepper__label">邀请成员</span>
+              <span class="v-stepper__desc">已邀请 3 人</span>
+            </div>
+          </li>
+          <li class="v-stepper__item" data-state="upcoming">
+            <span class="v-stepper__dot" aria-hidden="true">3</span>
+            <div class="v-stepper__body">
+              <span class="v-stepper__label">上线发布</span>
+              <span class="v-stepper__desc">等待确认</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <p class="demo-note">上方横向 · 下方纵向 · 已完成步骤点亮连线</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+/* Vela UI · timeline-rail
+   Dependencies: tokens only. Variants: default */
+
+.v-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-5);
+  width: 360px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: inherit;
+}
+
+.v-timeline__item {
+  position: relative;
+  padding-left: 32px;
+}
+
+.v-timeline__item::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: calc(-1 * var(--v-s-5));
+  left: 5px;
+  width: 2px;
+  background: var(--v-border);
+}
+
+.v-timeline__item:last-child::before {
+  display: none;
+}
+
+.v-timeline__dot {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--v-border-strong);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  box-sizing: border-box;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-timeline__item:hover .v-timeline__dot {
+  border-color: var(--v-accent);
+}
+
+.v-timeline__item[data-active='true'] .v-timeline__dot {
+  border-color: var(--v-accent);
+  background: var(--v-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v-accent) 22%, transparent);
+}
+
+.v-timeline__time {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--v-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-timeline__title {
+  margin: 0;
+  color: var(--v-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.v-timeline__desc {
+  margin: 4px 0 0;
+  color: var(--v-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-timeline__dot {
+    transition-duration: 1ms;
+  }
+}

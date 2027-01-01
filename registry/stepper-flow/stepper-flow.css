@@ -1,0 +1,141 @@
+/* Vela UI · stepper-flow
+   Dependencies: tokens only. Variants: horizontal | vertical (data-orientation) */
+
+.v-stepper {
+  display: flex;
+  gap: var(--v-s-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: inherit;
+}
+
+.v-stepper[data-orientation='vertical'] {
+  flex-direction: column;
+  gap: var(--v-s-5);
+  max-width: 320px;
+}
+
+.v-stepper__item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--v-s-2);
+  min-width: 0;
+}
+
+.v-stepper__item::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 36px;
+  right: calc(-1 * var(--v-s-3));
+  height: 2px;
+  border-radius: var(--v-r-full);
+  background: var(--v-border);
+  transition: background var(--v-dur-3) var(--v-ease-out);
+}
+
+.v-stepper__item:last-child::after {
+  display: none;
+}
+
+.v-stepper__item[data-state='done']::after {
+  background: var(--v-accent);
+}
+
+.v-stepper__dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--v-border-strong);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  color: var(--v-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-stepper__dot svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-stepper__item[data-state='done'] .v-stepper__dot {
+  border-color: var(--v-accent);
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+}
+
+.v-stepper__item[data-state='active'] .v-stepper__dot {
+  border-color: var(--v-accent);
+  color: var(--v-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v-accent) 20%, transparent);
+}
+
+.v-stepper__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v-stepper__label {
+  color: var(--v-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-stepper__item[data-state='done'] .v-stepper__label,
+.v-stepper__item[data-state='active'] .v-stepper__label {
+  color: var(--v-text);
+}
+
+.v-stepper__desc {
+  color: var(--v-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.v-stepper[data-orientation='vertical'] .v-stepper__item {
+  flex-direction: row;
+  gap: 10px;
+}
+
+.v-stepper[data-orientation='vertical'] .v-stepper__body {
+  padding-top: 3px;
+}
+
+.v-stepper[data-orientation='vertical'] .v-stepper__item::after {
+  top: 34px;
+  bottom: calc(-1 * var(--v-s-5));
+  left: 13px;
+  right: auto;
+  width: 2px;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-stepper__item::after,
+  .v-stepper__dot,
+  .v-stepper__label {
+    transition-duration: 1ms;
+  }
+}

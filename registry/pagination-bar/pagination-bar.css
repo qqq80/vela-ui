@@ -1,0 +1,82 @@
+/* Vela UI · pagination-bar
+   Dependencies: tokens only. Variants: default */
+
+.v-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v-s-1);
+  font-family: inherit;
+}
+
+.v-pager__btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 var(--v-s-2);
+  border: 0;
+  border-radius: var(--v-r-full);
+  background: transparent;
+  color: var(--v-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background var(--v-dur-1) var(--v-ease-out),
+    color var(--v-dur-1) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-out);
+}
+
+.v-pager__btn:hover:not(:disabled):not([aria-current='page']) {
+  background: var(--v-surface-2);
+  color: var(--v-text);
+}
+
+.v-pager__btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.v-pager__btn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-pager__btn[aria-current='page'] {
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  font-weight: 700;
+}
+
+.v-pager__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.v-pager__arrow svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-pager__gap {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 34px;
+  color: var(--v-muted);
+  font-size: 13px;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-pager__btn {
+    transition-duration: 1ms;
+  }
+}

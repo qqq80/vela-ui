@@ -1,0 +1,26 @@
+{
+  "name": "avatar-stack",
+  "title": "Avatar Stack",
+  "titleZh": "头像组",
+  "category": "surface",
+  "order": 33,
+  "description": "头像重叠成组，悬停时轻轻展开并浮起单个头像，支持首字母回退、在线状态和一个 +N 溢出计数。",
+  "descriptionEn": "Overlapping avatars that fan out on hover with initial fallbacks, presence dots and a +N overflow chip.",
+  "variants": [
+    "default",
+    "sm"
+  ],
+  "deps": [],
+  "tags": [
+    "data",
+    "avatar",
+    "team",
+    "模块-数据展示"
+  ],
+  "a11y": "使用 ul / li 列表语义；图片有 alt，首字母回退块用 role=\"img\" 与 aria-label 暴露姓名；状态圆点 aria-hidden 并在标题文字中体现，不用颜色作为唯一信息来源；+N 图标带“还有 N 位成员”的可访问名称。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

@@ -1,5 +1,15 @@
 <script setup>
 import { ref } from 'vue';
+import TextField from '../../registry/text-field/text-field.vue';
+import SliderRange from '../../registry/slider-range/slider-range.vue';
+import PaginationBar from '../../registry/pagination-bar/pagination-bar.vue';
+import BreadcrumbTrail from '../../registry/breadcrumb-trail/breadcrumb-trail.vue';
+import StepperFlow from '../../registry/stepper-flow/stepper-flow.vue';
+import SkeletonLoader from '../../registry/skeleton-loader/skeleton-loader.vue';
+import ProgressMeter from '../../registry/progress-meter/progress-meter.vue';
+import AvatarStack from '../../registry/avatar-stack/avatar-stack.vue';
+import TimelineRail from '../../registry/timeline-rail/timeline-rail.vue';
+import LoadingButton from '../../registry/loading-button/loading-button.vue';
 import ToggleSwitch from '../../registry/toggle-switch/toggle-switch.vue';
 import CheckDraw from '../../registry/check-draw/check-draw.vue';
 import InputFeedback from '../../registry/input-feedback/input-feedback.vue';
@@ -171,5 +181,16 @@ function pushToast() {
   <section data-test="posters"><FlyingPosters :items="posterItems" /></section>
   <section data-test="morph"><MorphSlider :items="morphItems" /></section>
   <section data-test="arc"><CircularGallery :items="arcItems" /></section>
+
+    <section data-test="field"><TextField label="姓名" default-value="林知夏" hint="支持中文" @change="() => {}" /></section>
+    <section data-test="range"><SliderRange label="音量" :default-value="64" @change="() => {}" /></section>
+    <section data-test="pager"><PaginationBar :total="8" :default-value="1" @change="() => {}" /></section>
+    <section data-test="crumbs"><BreadcrumbTrail :items="[[{ label: '首页', href: '#' }, { label: '组件', href: '#' }, { label: '导航' }]]" /></section>
+    <section data-test="stepper"><StepperFlow :steps="[[{ label: '选择套餐' }, { label: '填写资料' }, { label: '确认支付' }]]" :current="1" /></section>
+    <section data-test="skel"><SkeletonLoader :lines="3" avatar /></section>
+    <section data-test="progress"><ProgressMeter :value="60" label="进度" /></section>
+    <section data-test="avatars"><AvatarStack :items="[['林知夏', '周予安', '陈默', '苏禾', '林一']]" :max="4" /></section>
+    <section data-test="timeline"><TimelineRail :items="[[{ time: '09:12', title: '提交' }, { time: '10:40', title: '评审', current: true }]]" /></section>
+    <section data-test="loadbtn"><LoadingButton @click="() => {}">提交</LoadingButton></section>
   </main>
 </template>

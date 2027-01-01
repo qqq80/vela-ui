@@ -1,0 +1,125 @@
+/* Vela UI · slider-range
+   Dependencies: tokens only. Variants: default */
+
+.v-range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+  width: 320px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.v-range__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--v-s-3);
+}
+
+.v-range__label {
+  color: var(--v-muted);
+  font-size: 14px;
+}
+
+.v-range__value {
+  color: var(--v-text);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-range__input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.v-range__input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--v-r-full);
+  background: linear-gradient(
+    to right,
+    var(--v-accent) var(--fill, 50%),
+    var(--v-surface-2) var(--fill, 50%)
+  );
+  box-shadow: inset 0 0 0 1px var(--v-border);
+}
+
+.v-range__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 2px solid var(--v-accent);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+  transition:
+    transform var(--v-dur-2) var(--v-ease-spring),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-range__input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.v-range__input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--v-accent) 30%, transparent),
+    var(--v-shadow-2);
+}
+
+.v-range__input::-moz-range-track {
+  height: 6px;
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  box-shadow: inset 0 0 0 1px var(--v-border);
+}
+
+.v-range__input::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent);
+}
+
+.v-range__input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--v-accent);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+  transition:
+    transform var(--v-dur-2) var(--v-ease-spring),
+    box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-range__input:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+.v-range__input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--v-accent) 30%, transparent),
+    var(--v-shadow-2);
+}
+
+.v-range[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.v-range[data-disabled='true'] .v-range__input {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-range__input::-webkit-slider-thumb,
+  .v-range__input::-moz-range-thumb {
+    transition-duration: 1ms;
+  }
+}

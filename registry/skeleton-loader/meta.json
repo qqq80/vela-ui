@@ -1,0 +1,25 @@
+{
+  "name": "skeleton-loader",
+  "title": "Skeleton Loader",
+  "titleZh": "骨架屏",
+  "category": "surface",
+  "order": 32,
+  "description": "内容加载前的占位骨架：文本行长短错落，可带头像，流光由令牌时长驱动，减弱动态时静态呈现。",
+  "descriptionEn": "A loading placeholder with staggered text lines, optional avatar and a token-timed shimmer that rests under reduced motion.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "feedback",
+    "loading",
+    "skeleton",
+    "模块-反馈"
+  ],
+  "a11y": "容器用 role=\"status\" 与 aria-label 播报加载状态，内部占位块一律 aria-hidden，读屏只听到一次“加载中”；不承载任何真实内容，也不做无限闪烁之外的动效。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

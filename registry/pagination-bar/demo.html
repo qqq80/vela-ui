@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>pagination-bar · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./pagination-bar.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <nav class="v-pager" aria-label="分页示例" id="pager-demo">
+        <button type="button" class="v-pager__btn v-pager__arrow" aria-label="上一页" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        </button>
+        <button type="button" class="v-pager__btn" aria-label="第 1 页" aria-current="page">1</button>
+        <button type="button" class="v-pager__btn" aria-label="第 2 页">2</button>
+        <button type="button" class="v-pager__btn" aria-label="第 3 页">3</button>
+        <button type="button" class="v-pager__btn" aria-label="第 4 页">4</button>
+        <span class="v-pager__gap" aria-hidden="true">…</span>
+        <button type="button" class="v-pager__btn" aria-label="第 12 页">12</button>
+        <button type="button" class="v-pager__btn v-pager__arrow" aria-label="下一页">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+        </button>
+      </nav>
+      <p class="demo-note">点击页码切换 · 当前页以强调色标出</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var nav = document.getElementById('pager-demo');
+        nav.addEventListener('click', function (event) {
+          var btn = event.target.closest('button');
+          if (!btn || btn.disabled) return;
+          var arrows = nav.querySelectorAll('.v-pager__arrow');
+          if (btn === arrows[0] || btn === arrows[1]) {
+            var active = nav.querySelector('[aria-current="page"]');
+            var nums = Array.prototype.filter.call(nav.querySelectorAll('.v-pager__btn'), function (b) {
+              return !b.classList.contains('v-pager__arrow');
+            });
+            var idx = nums.indexOf(active) + (btn === arrows[1] ? 1 : -1);
+            if (idx >= 0 && idx < nums.length) btn = nums[idx];
+            else return;
+          }
+          nav.querySelectorAll('.v-pager__btn').forEach(function (b) { b.removeAttribute('aria-current'); });
+          btn.setAttribute('aria-current', 'page');
+          var nums2 = Array.prototype.filter.call(nav.querySelectorAll('.v-pager__btn'), function (b) { return !b.classList.contains('v-pager__arrow'); });
+          arrows[0].disabled = nums2.indexOf(btn) === 0;
+          arrows[1].disabled = nums2.indexOf(btn) === nums2.length - 1;
+        });
+      })();
+    </script>
+  </body>
+</html>
