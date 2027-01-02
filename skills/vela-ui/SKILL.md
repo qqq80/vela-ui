@@ -1,6 +1,6 @@
 ---
 name: vela-ui
-description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 67 components across micro-interactions, text effects, form fields, navigation, loading feedback, data display, overlays, cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
+description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 68 components across micro-interactions, text effects, form fields, navigation, loading feedback, data display, overlays, cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
 ---
 
 # Vela UI skill
@@ -26,13 +26,14 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 - Every clickable piece needs three states — `:hover`, `:active` (press) and `:focus-visible` / `:focus-within`; inputs need hover + focus. Press is a scale (`--v-scale-1|2`), a squish or a deeper fill — never a glow.
 - `transition` never uses `linear`; `linear` is only for looping animations and discrete `visibility` / `display` steps.
 - Read `DESIGN.md` / `/design.html` before inventing a style: atmosphere, colour roles, motion decision table and anti-patterns are written there.
+- Empty states use `empty-state` (art + one reason + one optional action) — never a bare 「暂无数据」.
 
-## Catalog (67)
+## Catalog (68)
 
 micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button · like-button · rating-stars · segmented-control · pin-input · text-field · slider-range · pagination-bar · breadcrumb-trail · stepper-flow · progress-meter · loading-button · file-drop · dock · shimmer-button
 text: text-reveal · shimmer-text · digit-roll · typewriter · text-scramble · word-rotate · marquee · gradient-text · count-up · split-text · highlight-marker · blur-text
 overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-menu · drawer-sheet · popover · context-menu · lightbox · banner · sheet-bottom · scroll-progress
-surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards · skeleton-loader · avatar-stack · timeline-rail · animated-list · bento-grid
+surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards · skeleton-loader · avatar-stack · timeline-rail · animated-list · bento-grid · empty-state
 motion: tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery · orbiting-circles · meteors
 
 ## Blocks (6)
@@ -64,6 +65,6 @@ import ToggleSwitch from './vela/toggle-switch/toggle-switch.vue';
 <ToggleSwitch label="无损解码" defaultChecked />
 ```
 
-Requires Vue 3.3+ or Svelte 5 (runes). Callback props in Svelte: `onchange`, `onclick`, `onclose`, `onsubmit`, `onselect`, `oncopied`, `ondone`, `onconfirm`, `oncomplete`, `onopenchange`, `ondismiss`.
+Requires Vue 3.3+ or Svelte 5 (runes). Callback props in Svelte: `onchange`, `onclick`, `onclose`, `onsubmit`, `onselect`, `oncopied`, `ondone`, `onconfirm`, `oncomplete`, `onopenchange`, `ondismiss`, `onaction`, `onsecondary`.
 
 Design language: `https://qqq80.github.io/vela-ui/design.html` · per-component docs: `https://qqq80.github.io/vela-ui/components/<name>.html` · machine index: `https://qqq80.github.io/vela-ui/llms.txt`.

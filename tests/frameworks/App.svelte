@@ -58,6 +58,7 @@
   import ContextMenu from '../../registry/context-menu/context-menu.svelte';
   import Lightbox from '../../registry/lightbox/lightbox.svelte';
   import Banner from '../../registry/banner/banner.svelte';
+  import EmptyState from '../../registry/empty-state/empty-state.svelte';
   import GlassCard from '../../registry/glass-card/glass-card.svelte';
   import StackCards from '../../registry/stack-cards/stack-cards.svelte';
 import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.svelte';
@@ -182,6 +183,7 @@ const deckItems = ['<p>一</p>', '<p>二</p>', '<p>三</p>'];
   <section data-test="ctx"><ContextMenu items={menuItems} label="右键菜单"><span>区域</span></ContextMenu></section>
   <section data-test="lb"><Lightbox src={thumbSrc} alt="预览图" caption="示例" /></section>
   <section data-test="banner"><Banner variant="success" ondismiss={() => (dismissed = true)}>已发布</Banner></section>
+  <section data-test="empty"><EmptyState title="还没有项目" description="新建一个项目，它会出现在这里。" action="新建项目" onaction={() => {}} /></section>
   <section data-test="glass"><GlassCard eyebrow="eyebrow" title="Glass">卡片正文</GlassCard></section>
   <section data-test="stack"><StackCards items={stackItems} /></section>
   <section data-test="gallery"><TiltGallery items={motionItems} title="相册" /></section>

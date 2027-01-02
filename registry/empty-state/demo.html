@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>empty-state · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./empty-state.css" />
+    <style>
+      .demo-empty-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(216px, 1fr));
+        gap: var(--v-s-4);
+        width: min(860px, 100%);
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-empty-grid">
+        <section class="v-empty" data-variant="default" aria-label="起步空态">
+          <span class="v-empty__art" aria-hidden="true">
+            <span class="v-empty__sheet"></span>
+            <span class="v-empty__badge"></span>
+          </span>
+          <h3 class="v-empty__title">还没有项目</h3>
+          <p class="v-empty__desc">新建一个项目，它的进度、成员与文件会汇总在这里。</p>
+          <div class="v-empty__actions">
+            <button class="v-empty__action" type="button" data-demo-action="新建项目">新建项目</button>
+            <button class="v-empty__action v-empty__action--ghost" type="button" data-demo-action="导入">导入</button>
+          </div>
+        </section>
+        <section class="v-empty" data-variant="search" aria-label="无结果空态">
+          <span class="v-empty__art" aria-hidden="true">
+            <span class="v-empty__sheet"></span>
+            <span class="v-empty__badge"></span>
+          </span>
+          <h3 class="v-empty__title">没有匹配的结果</h3>
+          <p class="v-empty__desc">换个关键词，或清除筛选条件再试一次。</p>
+          <div class="v-empty__actions">
+            <button class="v-empty__action" type="button" data-demo-action="清除筛选">清除筛选</button>
+          </div>
+        </section>
+        <section class="v-empty" data-variant="error" aria-label="失败空态">
+          <span class="v-empty__art" aria-hidden="true">
+            <span class="v-empty__sheet"></span>
+            <span class="v-empty__badge"></span>
+          </span>
+          <h3 class="v-empty__title">内容没能加载出来</h3>
+          <p class="v-empty__desc">网络似乎断开了。检查连接后重试，草稿不会丢失。</p>
+          <div class="v-empty__actions">
+            <button class="v-empty__action" type="button" data-demo-action="重试">重试</button>
+          </div>
+        </section>
+      </div>
+      <p class="demo-note" id="empty-note">空态三件套 · 图形 + 一句原因 + 一个下一步</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var note = document.getElementById('empty-note');
+        var idle = note.textContent;
+        var timer;
+        document.querySelectorAll('[data-demo-action]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            note.textContent = '已触发动作：' + button.dataset.demoAction;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              note.textContent = idle;
+            }, 1200);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -59,6 +59,7 @@ import Popover from '../../registry/popover/popover.vue';
 import ContextMenu from '../../registry/context-menu/context-menu.vue';
 import Lightbox from '../../registry/lightbox/lightbox.vue';
 import Banner from '../../registry/banner/banner.vue';
+import EmptyState from '../../registry/empty-state/empty-state.vue';
 import GlassCard from '../../registry/glass-card/glass-card.vue';
 import StackCards from '../../registry/stack-cards/stack-cards.vue';
 import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.vue';
@@ -183,6 +184,7 @@ function pushToast() {
     <section data-test="ctx"><ContextMenu :items="menuItems" label="右键菜单"><span>区域</span></ContextMenu></section>
     <section data-test="lb"><Lightbox :src="thumbSrc" alt="预览图" caption="示例" /></section>
     <section data-test="banner"><Banner variant="success" @dismiss="dismissed = true">已发布</Banner></section>
+    <section data-test="empty"><EmptyState title="还没有项目" description="新建一个项目，它会出现在这里。" action="新建项目" @action="() => {}" /></section>
     <section data-test="glass"><GlassCard eyebrow="eyebrow" title="Glass">卡片正文</GlassCard></section>
     <section data-test="stack"><StackCards :items="stackItems" /></section>
   <section data-test="gallery"><TiltGallery :items="motionItems" title="相册" /></section>

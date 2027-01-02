@@ -45,6 +45,13 @@ function assetV(rel) {
   return assetVersions.get(rel);
 }
 
+// Read a value straight from the built tokens so the homepage spec never drifts from tokens.css.
+const tokenCss = readFileSync(join(DIST_TOKENS, 'tokens.css'), 'utf8');
+function tokenValue(name) {
+  const match = tokenCss.match(new RegExp(`${name}:\\s*([^;]+);`));
+  return match ? match[1].trim() : '';
+}
+
 const CATEGORIES = {
   micro: { zh: '微交互', en: 'Micro' },
   text: { zh: '文本与数字', en: 'Text' },
@@ -584,6 +591,15 @@ function homePage() {
     })
     .join('');
 
+  // One lead card + two stacked cards: an asymmetric bento, never three equal columns (DESIGN.md § 06).
+  const leadSpec = [
+    ['--v-dur-3', '进入 / 展开'],
+    ['--v-dur-press', '按下 / 松手'],
+    ['--v-stagger', '组内错峰'],
+  ]
+    .map(([token, use]) => `<div><dt><code>${token}</code><span>${use}</span></dt><dd>${esc(tokenValue(token))}</dd></div>`)
+    .join('\n      ');
+
   const content = `<main>
 <section class="hero wrap">
   <div class="hero__copy">
@@ -608,10 +624,14 @@ function homePage() {
 </section>
 
 <section class="principles wrap" aria-label="设计原则">
-  <article class="principle">
+  <article class="principle principle--lead">
     <span class="principle__num">01</span>
     <h3>令牌即契约</h3>
     <p>CSS 里不写裸的时长和贝塞尔曲线，只写 <code>--v-dur-3</code>、<code>--v-ease-spring</code>。动效风格是可配置的，不是焊死的。</p>
+    <dl class="principle__spec" aria-label="常用令牌取值">
+      ${leadSpec}
+    </dl>
+    <a class="principle__link" href="design.html">读完整的设计语言 →</a>
   </article>
   <article class="principle">
     <span class="principle__num">02</span>

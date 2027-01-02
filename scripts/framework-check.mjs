@@ -4,7 +4,7 @@
 import { build } from 'vite';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,6 +39,9 @@ const server = createServer((req, res) => {
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const port = server.address().port;
+const EXPECTED_COMPONENTS = readdirSync(join(ROOT, 'registry'), { withFileTypes: true }).filter(
+  (entry) => entry.isDirectory() && !entry.name.startsWith('_'),
+).length;
 
 // Prefer CHROME_PATH (CI pins the runner's stable Chrome); locally fall back to an installed Chrome.
 const executablePath =
@@ -78,9 +81,9 @@ async function runFramework(framework) {
   await page.goto(`http://127.0.0.1:${port}/${framework}.html`, { waitUntil: 'load' });
   const tag = (name) => `${framework} · ${name}`;
 
-  await expect(tag('mounts all 67 components'), async () => {
+  await expect(tag(`mounts all ${EXPECTED_COMPONENTS} components`), async () => {
     const count = await page.locator('main > section').count();
-    await assert(count === 67, `expected 67 sections, got ${count}`);
+    await assert(count === EXPECTED_COMPONENTS, `expected ${EXPECTED_COMPONENTS} sections, got ${count}`);
   });
 
   await expect(tag('dock magnifies and selects'), async () => {
@@ -433,6 +436,16 @@ async function runFramework(framework) {
     await page.locator('[data-test="banner"] .v-banner__close').scrollIntoViewIfNeeded();
     await page.locator('[data-test="banner"] .v-banner__close').click();
     await assert((await banner.getAttribute('data-open')) === 'false', 'banner did not collapse');
+  });
+
+  await expect(tag('empty-state shows title, reason and action'), async () => {
+    const section = page.locator('[data-test="empty"]');
+    await section.locator('.v-empty__title').scrollIntoViewIfNeeded();
+    await assert((await section.locator('.v-empty__title').textContent()).trim() === '还没有项目', 'empty-state title missing');
+    await assert((await section.locator('.v-empty__desc').count()) === 1, 'empty-state reason line missing');
+    const button = section.locator('button.v-empty__action');
+    await button.click();
+    await assert((await button.textContent()).trim() === '新建项目', 'empty-state action label missing');
   });
 
   await expect(tag('glass-card + stack-cards toggle'), async () => {

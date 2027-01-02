@@ -1,0 +1,251 @@
+/* Vela UI · empty-state
+   Dependencies: tokens only. Variants (data-variant): default | search | error */
+
+.v-empty {
+  --_tone: var(--v-accent);
+  display: grid;
+  justify-items: center;
+  width: min(420px, 100%);
+  padding: var(--v-s-7) var(--v-s-6);
+  border: 1px dashed var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  font-family: inherit;
+  text-align: center;
+}
+
+.v-empty[data-variant='error'] {
+  --_tone: var(--v-danger);
+}
+
+/* ---- art: a dashed slot with a ghost card, plus a tone badge ---- */
+
+.v-empty__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--v-s-5);
+}
+
+.v-empty__sheet {
+  display: grid;
+  align-content: center;
+  gap: var(--v-s-2);
+  width: 64px;
+  height: 50px;
+  padding: 0 var(--v-s-4);
+  border: 1px dashed var(--v-border-strong);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface-2);
+}
+
+.v-empty__sheet::before,
+.v-empty__sheet::after {
+  content: '';
+  height: 5px;
+  border-radius: var(--v-r-full);
+  background: var(--v-border-strong);
+}
+
+.v-empty__sheet::before {
+  width: 62%;
+}
+
+.v-empty__sheet::after {
+  width: 34%;
+}
+
+.v-empty__badge {
+  position: absolute;
+  right: 2px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--v-r-full);
+  background: var(--_tone);
+  box-shadow: 0 0 0 3px var(--v-surface);
+}
+
+.v-empty__badge::before,
+.v-empty__badge::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: var(--v-r-full);
+  background: var(--v-accent-ink);
+}
+
+/* default → plus */
+.v-empty__badge::before {
+  width: 11px;
+  height: 2px;
+}
+
+.v-empty__badge::after {
+  width: 2px;
+  height: 11px;
+}
+
+/* search → magnifier ring + handle */
+.v-empty[data-variant='search'] .v-empty__badge::before {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--v-accent-ink);
+  background: transparent;
+  transform: translate(-1px, -1px);
+}
+
+.v-empty[data-variant='search'] .v-empty__badge::after {
+  width: 2px;
+  height: 6px;
+  transform: translate(4px, 4px) rotate(-45deg);
+}
+
+/* error → exclamation mark */
+.v-empty[data-variant='error'] .v-empty__badge::before {
+  width: 2px;
+  height: 8px;
+  transform: translateY(-2px);
+}
+
+.v-empty[data-variant='error'] .v-empty__badge::after {
+  width: 2.5px;
+  height: 2.5px;
+  transform: translateY(6px);
+}
+
+/* ---- copy ---- */
+
+.v-empty__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--v-text);
+}
+
+.v-empty__desc {
+  max-width: 34ch;
+  margin: var(--v-s-2) 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--v-muted);
+}
+
+/* ---- actions ---- */
+
+.v-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--v-s-2);
+  margin-top: var(--v-s-5);
+}
+
+.v-empty__action {
+  appearance: none;
+  min-height: 34px;
+  padding: 0 var(--v-s-4);
+  border: 1px solid transparent;
+  border-radius: var(--v-r-2);
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+.v-empty__action:hover {
+  border-color: color-mix(in srgb, var(--v-accent) 88%, var(--v-text));
+  background: color-mix(in srgb, var(--v-accent) 88%, var(--v-text));
+}
+
+.v-empty__action:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-empty__action:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-empty__action--ghost {
+  border-color: var(--v-border);
+  background: transparent;
+  color: var(--v-text);
+}
+
+.v-empty__action--ghost:hover {
+  border-color: var(--v-border-strong);
+  background: var(--v-surface-2);
+}
+
+.v-empty__action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v-empty__action:disabled:hover {
+  border-color: transparent;
+  background: var(--v-accent);
+}
+
+.v-empty__action--ghost:disabled:hover {
+  border-color: var(--v-border);
+  background: transparent;
+}
+
+/* ---- entrance: four beats, 70ms apart (DESIGN.md § 07) ---- */
+
+.v-empty__art,
+.v-empty__title,
+.v-empty__desc,
+.v-empty__actions {
+  animation: v-empty-rise var(--v-dur-3) var(--v-ease-out) both;
+}
+
+.v-empty__title {
+  animation-delay: var(--v-stagger);
+}
+
+.v-empty__desc {
+  animation-delay: calc(var(--v-stagger) * 2);
+}
+
+.v-empty__actions {
+  animation-delay: calc(var(--v-stagger) * 3);
+}
+
+@keyframes v-empty-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--v-dist-2));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-empty__art,
+  .v-empty__title,
+  .v-empty__desc,
+  .v-empty__actions,
+  .v-empty__action {
+    animation: none;
+    transition-duration: 1ms;
+  }
+}

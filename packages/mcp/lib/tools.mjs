@@ -90,7 +90,7 @@ export const TOOLS = [
         query: { type: 'string', description: 'Keyword matched against name, titles, descriptions and tags (Chinese or English).' },
         category: { type: 'string', enum: ['micro', 'text', 'overlay', 'surface', 'motion'], description: 'Filter by category.' },
         tag: { type: 'string', description: 'Filter by exact tag (e.g. form, overlay, navigation).' },
-        limit: { type: 'number', description: 'Max results (default 20, max 67).' },
+        limit: { type: 'number', description: 'Max results (default 20, capped at the catalog size).' },
       },
     },
   },
@@ -144,7 +144,8 @@ export function callTool(name, args = {}, root = REPO_ROOT) {
       const q = (args.query || '').trim().toLowerCase();
       const cat = args.category;
       const tag = args.tag;
-      const limit = Math.max(1, Math.min(67, Number(args.limit) || 20));
+      const catalogSize = listComponents(root).length;
+      const limit = Math.max(1, Math.min(catalogSize, Number(args.limit) || 20));
       const hits = listComponents(root)
         .filter((c) => !cat || c.category === cat)
         .filter((c) => !tag || (Array.isArray(c.tags) && c.tags.includes(tag)))

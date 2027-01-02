@@ -58,6 +58,7 @@ import Popover from '../../registry/popover/popover.jsx';
 import ContextMenu from '../../registry/context-menu/context-menu.jsx';
 import Lightbox from '../../registry/lightbox/lightbox.jsx';
 import Banner from '../../registry/banner/banner.jsx';
+import EmptyState from '../../registry/empty-state/empty-state.jsx';
 import GlassCard from '../../registry/glass-card/glass-card.jsx';
 import StackCards from '../../registry/stack-cards/stack-cards.jsx';
 import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.jsx';
@@ -173,6 +174,7 @@ export default function App() {
       <section data-test="ctx"><ContextMenu items={menuItems} label="右键菜单"><span>区域</span></ContextMenu></section>
       <section data-test="lb"><Lightbox src={thumbSrc} alt="预览图" caption="示例" /></section>
       <section data-test="banner"><Banner variant="success">已发布</Banner></section>
+      <section data-test="empty"><EmptyState title="还没有项目" description="新建一个项目，它会出现在这里。" action="新建项目" onAction={() => {}} /></section>
       <section data-test="glass"><GlassCard eyebrow="eyebrow" title="Glass">卡片正文</GlassCard></section>
       <section data-test="stack"><StackCards items={stackItems} /></section>
       <section data-test="gallery"><TiltGallery items={motionItems} title="相册" /></section>

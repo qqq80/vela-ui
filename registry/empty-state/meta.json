@@ -1,0 +1,29 @@
+{
+  "name": "empty-state",
+  "title": "Empty State",
+  "titleZh": "空状态",
+  "category": "surface",
+  "order": 58,
+  "description": "空态三件套：说明「这里会有什么」的图形、一句为什么空、一个可选的下一步动作；提供起步、无结果、出错三种语气，未传动作时不渲染按钮。",
+  "descriptionEn": "A three-part empty state — art that shows what will live here, a line explaining why it is empty, and an optional next action — in start / no-results / error tones.",
+  "variants": [
+    "default",
+    "search",
+    "error"
+  ],
+  "deps": [],
+  "tags": [
+    "feedback",
+    "empty",
+    "state",
+    "onboarding",
+    "模块-反馈"
+  ],
+  "a11y": "标题为 h3、正文为 p，图形与徽标全部 aria-hidden，读屏只听到一句标题加一句原因；动作是原生 button，禁用时用 disabled 属性而非仅改样式，焦点为 2px 主色环、偏移 2px；三种语气由 data-variant 切换，不靠颜色单独表意（徽标图形同时变化）。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 470
+}

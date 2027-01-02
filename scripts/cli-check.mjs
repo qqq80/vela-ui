@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Zero-dependency CLI smoke test. Runs the real CLI in an isolated temp project.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,13 +50,17 @@ try {
   );
 
   const list = run(tmp, ['list']);
-  check('list reports 67 components', /67/.test(list));
+  const index = JSON.parse(readFileSync(join(ROOT, 'apps/docs/r/index.json'), 'utf8'));
+  const expected = index.count;
+  check(`list reports ${expected} components`, list.includes(String(expected)));
 
   const version = run(tmp, ['--version']).trim();
   check('--version prints 0.9.0', version === '0.9.0', version);
 
-  const index = JSON.parse(readFileSync(join(ROOT, 'apps/docs/r/index.json'), 'utf8'));
-  check('registry index count matches disk', index.count === 67, `got ${index.count}`);
+  const onDisk = readdirSync(join(ROOT, 'registry'), { withFileTypes: true }).filter(
+    (entry) => entry.isDirectory() && !entry.name.startsWith('_'),
+  ).length;
+  check('registry index count matches disk', index.count === onDisk, `index ${index.count} vs disk ${onDisk}`);
 
   const blockDir = mkdtempSync(join(tmpdir(), 'vela-cli-block-'));
   try {

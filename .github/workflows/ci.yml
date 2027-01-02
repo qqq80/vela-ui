@@ -38,6 +38,9 @@ jobs:
       - name: Block gates (whitelist, namespace, token purity, size budget)
         run: npm run check:blocks
 
+      - name: Taste audit (anti-patterns + doc drift vs DESIGN.md)
+        run: npm run check:taste
+
       - name: CLI smoke (flags, install, registry)
         run: npm run test:cli
 
@@ -66,7 +69,7 @@ jobs:
       - run: npm run build
       - name: Install Playwright Chromium
         run: npx playwright-core install --with-deps chromium
-      - name: Accessibility scan (axe-core, 10 pages × dark/light)
+      - name: Accessibility scan (axe-core, 11 pages × dark/light)
         run: npm run test:a11y
 
   frameworks:
@@ -108,7 +111,7 @@ jobs:
         run: npx playwright-core install --with-deps chromium
       - name: Install CJK fonts (the demos contain Chinese copy)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-      - name: Visual regression (73 demos × light / dark / reduced-motion)
+      - name: Visual regression (74 demos × light / dark / reduced-motion)
         run: npm run visual
       - uses: actions/upload-artifact@v4
         if: failure()

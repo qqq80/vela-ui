@@ -88,9 +88,9 @@ demo.html        独立可交互预览页
 ```bash
 npm ci                                  # 只需一次：开发依赖（Vue/Svelte 编译器、playwright-core、pixelmatch）
 npx playwright-core install chromium    # 只需一次：与 package-lock 锁定的 Chromium（基线就是它渲染的）
-npm run verify                          # build + 全部质量门禁
+npm run verify                          # build + 全部质量门禁（含 check:taste）
 npm run test:frameworks                 # Vite 构建 Vue/Svelte 测试页，Chromium 里真实点击
-npm run visual                          # 全部截图与基线比对（当前 123 张）
+npm run visual                          # 全部截图与基线比对（222 张）
 npm run visual:update                   # 视觉有意变更时更新基线（务必检查 diff 图）
 npm run dev                             # 打开本地文档站检查明/暗两套主题
 ```
@@ -150,6 +150,7 @@ npm run dev                             # 打开本地文档站检查明/暗两�
 - **阈值只改 `constraints.json`**：组件体积、区块体积、reduced-motion 上限、a11y 严重度都从根目录 `constraints.json` 读取，改完跑 `npm run check`、`npm run check:blocks`、`npm run test:a11y`。
 - **交互三态缺一不可**：`check.mjs` 按 `cursor: pointer` 判可点组件，`:hover`、`:active`、`:focus-visible` / `:focus-within` 少一个就挂；输入型组件（demo 含 `<input>` / `<textarea>` / `<select>`）额外要求悬停与焦点。只改颜色 / 描边 / 透明底，按压只做 `scale(var(--v-scale-1|2))`、挤压或加深底色，不加发光。
 - **`linear` 的合法去处只有两处**：循环 `animation: … linear infinite`，以及 `visibility` / `display` 这类离散过渡（时间轴是「一步」，不是曲线）。门禁逐项检查 `transition`，`context-menu` / `dropdown-menu` / `popover` 里的 `visibility … linear` 属于豁免项。
+- **反模式先过脚本**：`npm run check:taste` 扫 `DESIGN.md` § 09 里可机器判定的部分——emoji 图标、占位文案、`transition: all`、纯黑、DESIGN 引用的令牌是否存在、README / `SKILL.md` 的计数与 gzip 汇总、首页 principles 是否还是等宽三列。新增组件后要顺手改 README 的组件目录、计数与 `按开发模块找`，对不上会直接挂。剩下三条只能靠人：一屏一个主 CTA、一屏一个强动效、悬停不冒出控件。
 - **磁吸按钮按压别写 `transform`**：`magnetic-button` 的位移由 JS 通过 `--mx / --my` 驱动 `transform`，按压改用独立的 `scale` 属性叠加，互不抢写；reduced-motion 下同时 `transform: none; scale: none`。
 
 ## 许可
