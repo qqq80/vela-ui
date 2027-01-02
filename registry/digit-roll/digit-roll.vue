@@ -26,7 +26,7 @@ function animate() {
   const start = performance.now();
   const total = tokenMs('--v-dur-4', 620) * props.duration;
   const tick = (now) => {
-    const t = Math.min(1, (now - start) / total);
+    const t = Math.min(1, Math.max(0, (now - start) / total));
     display.value = Math.round(from + delta * (1 - Math.pow(1 - t, 3)));
     if (t < 1) frame = requestAnimationFrame(tick);
   };

@@ -21,7 +21,7 @@ export default function CountUp({ value = 0, from = 0, prefix = '', suffix = '' 
     setDone(false);
     setDisplay(from);
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
       const eased = 1 - (1 - t) ** 3;
       setDisplay(Math.round(from + (value - from) * eased));
       if (t < 1) raf = requestAnimationFrame(tick);

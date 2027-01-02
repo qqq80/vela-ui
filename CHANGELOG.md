@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Test/docs sync: framework assertions 171 → 213, visual baselines 240 → 282, a11y scan pages 17 → 31; `check.mjs` gains a working `wrapperGzip` budget (component-level `meta.budget.wrapper` was previously ignored); README / SKILL / workflows / CONTRIBUTING counts updated.
 - Test/docs sync: framework assertions 156 → 171, visual baselines 225 → 240, a11y scan pages 12 → 17, docs string-token highlight contrast fixed in light theme.
 
+### Fixed
+
+- **`count-up` / `digit-roll` opened on a negative number**: the rAF tick computed `t = (now - start) / duration` with only an upper clamp, and a frame's timestamp can precede the `performance.now()` captured just before scheduling it — so the first frame had `t < 0`, the cubic ease went negative and the counter started below `from` (a large target like 9,999,999 first flashed −9999999). Progress is now clamped to `[0, 1]` in the React / Vue / Svelte wrappers and the `count-up` demo; `check.mjs` rule 9 also rejects unclamped `Math.min(1, (now - …))` in JSX / Vue / Svelte / core JS / demo HTML.
+
 ## [0.9.0] - 2027-01-02
 
 ### Added

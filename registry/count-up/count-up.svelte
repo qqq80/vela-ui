@@ -25,7 +25,7 @@
     done = false;
     display = start;
     const tick = (now) => {
-      const t = Math.min(1, (now - t0) / duration);
+      const t = Math.min(1, Math.max(0, (now - t0) / duration));
       const eased = 1 - (1 - t) ** 3;
       display = Math.round(start + (target - start) * eased);
       if (t < 1) raf = requestAnimationFrame(tick);

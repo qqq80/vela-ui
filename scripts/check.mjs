@@ -256,13 +256,22 @@ for (const slug of slugs) {
     if (!existsSync(file)) fail(slug, `built artifact missing: ${file.slice(ROOT.length + 1)} — run npm run build`);
   }
 
-  /* 9 — JS timers follow tokens (no raw millisecond setTimeout literals) */
+  /* 9 — JS timers follow tokens (no raw millisecond setTimeout literals) and
+        rAF progress is clamped at both ends (the first rAF timestamp can be
+     earlier than a performance.now() captured just before, which made
+     count-ups start at negative values) */
   for (const [ext, code] of [['jsx', jsx], ['vue', vue], ['svelte', svelte]]) {
     const rawTimers = [...code.matchAll(/setTimeout\([^,]+,\s*(\d+(?:\.\d+)?)\s*\)/g)]
       .map((m) => Number(m[1]))
       .filter((n) => n >= 100);
     if (rawTimers.length) {
       fail(slug, `${ext} raw setTimeout duration(s) ${rawTimers.join(', ')} — read --v-dur-* via getComputedStyle`);
+    }
+  }
+  for (const [ext, code] of [['jsx', jsx], ['vue', vue], ['svelte', svelte], ['demo.html', demo], ['js', core]]) {
+    const unclamped = [...code.matchAll(/Math\.min\(\s*1\s*,\s*\(now\s*-/g)];
+    if (unclamped.length) {
+      fail(slug, `${ext} clamps rAF progress only at 1 — wrap it in Math.max(0, …) so the first frame cannot go negative`);
     }
   }
 
