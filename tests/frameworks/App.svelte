@@ -59,6 +59,7 @@
   import Lightbox from '../../registry/lightbox/lightbox.svelte';
   import Banner from '../../registry/banner/banner.svelte';
   import EmptyState from '../../registry/empty-state/empty-state.svelte';
+  import NumberStepper from '../../registry/number-stepper/number-stepper.svelte';
   import GlassCard from '../../registry/glass-card/glass-card.svelte';
   import StackCards from '../../registry/stack-cards/stack-cards.svelte';
 import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.svelte';
@@ -194,6 +195,7 @@ const deckItems = ['<p>一</p>', '<p>二</p>', '<p>三</p>'];
   <section data-test="arc"><CircularGallery items={arcItems} /></section>
 
   <section data-test="field"><TextField label="姓名" defaultValue="林知夏" hint="支持中文" /></section>
+  <section data-test="numstep"><NumberStepper label="数量" min={0} max={5} defaultValue={3} onchange={() => {}} /></section>
   <section data-test="range"><SliderRange label="音量" defaultValue={64} /></section>
   <section data-test="pager"><PaginationBar total={8} defaultValue={1} /></section>
   <section data-test="crumbs"><BreadcrumbTrail items={[{ label: '首页', href: '#' }, { label: '组件', href: '#' }, { label: '导航' }]} /></section>

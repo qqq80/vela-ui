@@ -448,6 +448,26 @@ async function runFramework(framework) {
     await assert((await button.textContent()).trim() === '新建项目', 'empty-state action label missing');
   });
 
+  await expect(tag('number-stepper steps, clamps and disables at bounds'), async () => {
+    const section = page.locator('[data-test="numstep"]');
+    const input = section.locator('.v-numstep__input');
+    const minus = section.locator('.v-numstep__btn').nth(0);
+    const plus = section.locator('.v-numstep__btn').nth(1);
+    await section.scrollIntoViewIfNeeded();
+    await plus.click();
+    await plus.click();
+    await assert((await input.inputValue()) === '5', `stepper max value is "${await input.inputValue()}"`);
+    await assert(await plus.isDisabled(), 'plus button not disabled at max');
+    await input.focus();
+    await page.keyboard.press('ArrowDown');
+    await assert((await input.inputValue()) === '4', `ArrowDown value is "${await input.inputValue()}"`);
+    await assert(!(await minus.isDisabled()), 'minus button stayed disabled');
+    await input.fill('9');
+    await input.blur();
+    await assert((await input.inputValue()) === '5', `typed value not clamped: "${await input.inputValue()}"`);
+    await assert((await input.getAttribute('aria-valuenow')) === '5', 'aria-valuenow not synced');
+  });
+
   await expect(tag('glass-card + stack-cards toggle'), async () => {
     await assert((await page.locator('[data-test="glass"] .v-glass').count()) === 1, 'glass card missing');
     const stack = page.locator('[data-test="stack"] .v-stack');

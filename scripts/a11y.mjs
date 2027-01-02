@@ -7,7 +7,7 @@
  *   node scripts/a11y.mjs --update-baseline  # 重写基线
  *   node scripts/a11y.mjs --json
  *
- * 扫描范围：首页、Playground、预设画廊、Blocks 画廊 + 6 个有代表性的组件详情页。
+ * 扫描范围：首页、Playground、预设画廊、Blocks 画廊、设计语言页 + 7 个有代表性的组件详情页。
  * 严重度门槛读 constraints.json › a11y.axeImpact（默认 serious / critical）。
  * 用 emulateMedia('reducedMotion: reduce') 扫描，避免入场动画中途的半透明文字被误判为对比度不足。
  */
@@ -33,6 +33,7 @@ const PAGES = [
   'components/modal-scale.html',
   'components/sheet-bottom.html',
   'components/dock.html',
+  'components/number-stepper.html',
 ];
 const THEMES = ['dark', 'light'];
 const BASELINE = join(ROOT, 'a11y-baseline.json');

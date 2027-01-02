@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`number-stepper` component** (69th, `micro`): a quantity stepper following soft-card's `.sc-stepper` interaction model — a 48px pill tray with 40px round −/+ buttons (44px hit area) around an editable value. Arrow keys step by `step`, PageUp/PageDown by `step × 10`, Enter or blur commits and clamps to `[min, max]`, buttons disable at the bounds, `role="spinbutton"` value semantics stay in sync; React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+
 ## [0.9.0] - 2027-01-02
 
 ### Added

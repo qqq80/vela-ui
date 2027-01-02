@@ -1,0 +1,26 @@
+{
+  "name": "number-stepper",
+  "title": "Number Stepper",
+  "titleZh": "数字步进器",
+  "category": "micro",
+  "order": 29,
+  "description": "数量微调步进器：圆形加减按钮夹住可输入数值，支持方向键、PageUp / PageDown 与直接输入，失焦或回车提交并夹紧到 [min, max]，到达边界自动禁用对应按钮。",
+  "descriptionEn": "A numeric stepper with round −/+ buttons around an editable value — arrow keys, PageUp/PageDown, typed commit clamped to [min, max], and bound-aware button disabling.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "input",
+    "number",
+    "stepper",
+    "模块-表单"
+  ],
+  "a11y": "容器 role=\"group\" + aria-label 说明用途；输入框 role=\"spinbutton\"，带 aria-valuenow / aria-valuemin / aria-valuemax 并在数值变化时同步；按钮有 aria-label 与 44px 热区；方向键增减 step、PageUp / PageDown 走十步、回车提交；到达边界或整体禁用时按钮用原生 disabled，焦点环 2px 主色，禁用态停掉悬停与按压。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

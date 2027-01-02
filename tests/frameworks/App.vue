@@ -60,6 +60,7 @@ import ContextMenu from '../../registry/context-menu/context-menu.vue';
 import Lightbox from '../../registry/lightbox/lightbox.vue';
 import Banner from '../../registry/banner/banner.vue';
 import EmptyState from '../../registry/empty-state/empty-state.vue';
+import NumberStepper from '../../registry/number-stepper/number-stepper.vue';
 import GlassCard from '../../registry/glass-card/glass-card.vue';
 import StackCards from '../../registry/stack-cards/stack-cards.vue';
 import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.vue';
@@ -195,6 +196,7 @@ function pushToast() {
   <section data-test="arc"><CircularGallery :items="arcItems" /></section>
 
     <section data-test="field"><TextField label="姓名" default-value="林知夏" hint="支持中文" @change="() => {}" /></section>
+    <section data-test="numstep"><NumberStepper label="数量" :min="0" :max="5" :default-value="3" @change="() => {}" /></section>
     <section data-test="range"><SliderRange label="音量" :default-value="64" @change="() => {}" /></section>
     <section data-test="pager"><PaginationBar :total="8" :default-value="1" @change="() => {}" /></section>
     <section data-test="crumbs"><BreadcrumbTrail :items="[[{ label: '首页', href: '#' }, { label: '组件', href: '#' }, { label: '导航' }]]" /></section>

@@ -59,6 +59,7 @@ import ContextMenu from '../../registry/context-menu/context-menu.jsx';
 import Lightbox from '../../registry/lightbox/lightbox.jsx';
 import Banner from '../../registry/banner/banner.jsx';
 import EmptyState from '../../registry/empty-state/empty-state.jsx';
+import NumberStepper from '../../registry/number-stepper/number-stepper.jsx';
 import GlassCard from '../../registry/glass-card/glass-card.jsx';
 import StackCards from '../../registry/stack-cards/stack-cards.jsx';
 import TiltGallery from '../../registry/tilt-gallery/tilt-gallery.jsx';
@@ -185,6 +186,7 @@ export default function App() {
       <section data-test="arc"><CircularGallery items={arcItems} /></section>
 
       <section data-test="field"><TextField label="姓名" defaultValue="林知夏" hint="支持中文" onChange={() => {}} /></section>
+      <section data-test="numstep"><NumberStepper label="数量" min={0} max={5} defaultValue={3} onChange={() => {}} /></section>
       <section data-test="range"><SliderRange label="音量" defaultValue={64} onChange={() => {}} /></section>
       <section data-test="pager"><PaginationBar total={8} defaultValue={1} onChange={() => {}} /></section>
       <section data-test="crumbs"><BreadcrumbTrail items={[{ label: '首页', href: '#' }, { label: '组件', href: '#' }, { label: '导航' }]} /></section>

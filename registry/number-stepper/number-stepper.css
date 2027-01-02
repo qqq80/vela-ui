@@ -1,0 +1,135 @@
+/* Vela UI · number-stepper
+   Dependencies: tokens only. Variants: default */
+
+.v-numstep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-s-1);
+  height: 48px;
+  padding: var(--v-s-1);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  font-family: inherit;
+  transition: border-color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-numstep:hover,
+.v-numstep:focus-within {
+  border-color: var(--v-border-strong);
+}
+
+.v-numstep__btn {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--v-r-full);
+  background: var(--v-surface);
+  color: var(--v-text);
+  box-shadow: var(--v-shadow-1);
+  cursor: pointer;
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    border-color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+/* 40px visual button, 44px touch target (DESIGN.md § 05) */
+.v-numstep__btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+}
+
+.v-numstep__btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.v-numstep__btn:hover:not(:disabled) {
+  border-color: var(--v-border-strong);
+  background: color-mix(in srgb, var(--v-accent) 12%, var(--v-surface));
+}
+
+.v-numstep__btn:active:not(:disabled) {
+  transform: scale(var(--v-scale-1));
+  background: color-mix(in srgb, var(--v-accent) 20%, var(--v-surface-2));
+}
+
+.v-numstep__btn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-numstep__btn:disabled {
+  color: var(--v-muted);
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.v-numstep__input {
+  width: 48px;
+  height: 40px;
+  padding: 0 var(--v-s-1);
+  border: 0;
+  border-radius: var(--v-r-full);
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--v-accent);
+  -moz-appearance: textfield;
+  appearance: textfield;
+  transition: background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-numstep__input::-webkit-outer-spin-button,
+.v-numstep__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.v-numstep__input:hover:not(:disabled) {
+  background: var(--v-surface);
+}
+
+.v-numstep__input:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+  background: var(--v-surface);
+}
+
+.v-numstep__input:disabled {
+  color: var(--v-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+  -webkit-text-fill-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-numstep,
+  .v-numstep__btn,
+  .v-numstep__input {
+    transition-duration: 1ms;
+  }
+
+  .v-numstep__btn:active:not(:disabled) {
+    transform: none;
+  }
+}
