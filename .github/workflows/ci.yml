@@ -41,12 +41,33 @@ jobs:
       - name: CLI smoke (flags, install, registry)
         run: npm run test:cli
 
+      - name: MCP server smoke (stdio JSON-RPC)
+        run: npm run test:mcp
+
       - name: Upload docs build
         uses: actions/upload-artifact@v4
         with:
           name: vela-docs
           path: apps/docs
           retention-days: 7
+
+  a11y:
+    # axe-core over the built docs pages in both themes; fails only on new serious/critical issues
+    # versus a11y-baseline.json (scanned under prefers-reduced-motion so entrances don't flake).
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright-core install --with-deps chromium
+      - name: Accessibility scan (axe-core, 10 pages × dark/light)
+        run: npm run test:a11y
 
   frameworks:
     runs-on: ubuntu-latest

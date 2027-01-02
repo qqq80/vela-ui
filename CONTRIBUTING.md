@@ -134,6 +134,21 @@ npm run dev                             # 打开本地文档站检查明/暗两�
 - 复制其他组件库（含其 Pro 内容）的源码——**只接受原创实现**；
 - 单个封装超过 1.5 KB gzip 且没有合理说明。
 
+## 工程踩坑与约定
+
+真实踩过的雷（跨项目通用的已提炼进 soft-card 规范的 `references/pitfalls.md`）：
+
+- **三端无障碍语义一致**：Svelte 编译器 a11y 检查不接受某个 `role` 时，不要一删了之——三端（React / Vue / Svelte）一起补，`check.mjs` 会逐组件比对 `aria-*` / `role` 集合。
+- **控件属性避开令牌选择器**：`data-preset` / `data-accent` / `data-theme` / `data-motion-preset` 已被令牌与预设选择器占用；预览页或 demo 里按钮自身的状态计数请用独立命名空间（如 `data-color` / `data-pz-accent`），否则按钮会被预设 CSS 套上整套令牌（`presets.html` 真实踩过：浅色下卡片发黑）。
+- **测试里弹层用关闭态挂载**：`sheet-bottom` 等 `position: fixed` 遮罩打开时会拦截所有点击，harness 里一律 `open=false` 挂载并断言状态。
+- **视觉基线与冻结帧**：装饰动效要保证任意截屏时刻都有可见主体留在容器内（`meteors` 曾飞出 `overflow: hidden` 导致冻结帧空白）；入场错峰系数不要超过截屏等待窗口（`animated-list` / `blur-text` 曾因此测到中间态）。视觉回归对无限动画统一「暂停在固定时刻」。
+- **emoji 不进 demo**：无字体环境会渲染成方框；图标用内联 SVG，或退化为字母 / 数字（`dock`、`orbiting-circles`）。
+- **网格子轨道 `min-content` 会撑破视口**：`metrics-hero` / `tabs` / `stack-cards` 曾把 390px 撑出横向滚动；在自有类上加 `contain: inline-size`。
+- **scrollable `<pre>` 要能被键盘聚焦**：站点代码块的 `pre` 加 `tabindex="0"`，否则 axe 报 `scrollable-region-focusable`。
+- **WebGL 组件测试看环境**：无 GPU 的沙箱会失败（flying-posters / morph-slider / circular-gallery），记为环境限制交有 GPU 的 CI 复核，不要伪装成通过。
+- **Svelte 不支持 JSX 自闭合标签**：`<div />` 必须展开为 `<div></div>`。
+- **阈值只改 `constraints.json`**：组件体积、区块体积、reduced-motion 上限、a11y 严重度都从根目录 `constraints.json` 读取，改完跑 `npm run check`、`npm run check:blocks`、`npm run test:a11y`。
+
 ## 许可
 
 提交即表示同意以 [MIT](./LICENSE) 许可发布你的贡献；请勿提交来自其他组件库（含其 Pro 内容）的复制代码。

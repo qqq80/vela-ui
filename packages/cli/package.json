@@ -1,6 +1,6 @@
 {
   "name": "@vela-ui/cli",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Copy Vela UI components into your project — zero dependencies.",
   "type": "module",
   "bin": {

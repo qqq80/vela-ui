@@ -100,6 +100,20 @@ node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion c
 
 三者正交自由组合。每套均过 WCAG AA 对比度门禁（强调色另校验 `accent-ink/accent ≥ 4.5:1` 与 `accent-2` 在三套主题明暗底上的 `≥ 3:1`），reduced-motion 始终优先。设计工具可导入 `r/figma-variables.json`（由 `tokens.flat.json` 派生）。
 
+### MCP server（给编码代理）
+
+`packages/mcp/` 提供零依赖的 stdio MCP server，把 67 个组件、6 个 blocks、预设与令牌暴露成 6 个工具：`search_components` / `get_component` / `list_blocks` / `get_block` / `list_presets` / `get_tokens`。任何支持 stdio MCP 的客户端（Antigravity、Claude Code、Cursor…）都能直接检索与取源码：
+
+```json
+{
+  "mcpServers": {
+    "vela-ui": { "command": "node", "args": ["<repo>/packages/mcp/bin/vela-mcp.mjs"] }
+  }
+}
+```
+
+`npm run test:mcp` 跑协议冒烟（initialize / tools/list / 6 个工具 / 错误分支）。
+
 ### 场景区块（Blocks）
 
 区块只做组合：把现有组件装配成可直接粘走的整页版块，**不改 `registry/` 任何文件**，组件计数仍是 67。每个区块只多一份布局 CSS、一份可选的渐进增强脚本和一段 HTML 片段，全部走 `--v-*` 令牌并自带 reduced-motion 守卫。
@@ -289,6 +303,7 @@ const lossless = ref(true);
 packages/
   tokens/        tokens.json 单一数据源 + 零依赖构建脚本
   cli/           @vela-ui/cli（list / search / add / tokens，支持 --framework）
+  mcp/           @vela-ui/mcp（stdio MCP server：search_components / get_component / list_blocks / get_block / list_presets / get_tokens）
 registry/        唯一组件数据源，每个组件一个目录
   <slug>/        meta.json · <slug>.css · demo.html · <slug>.jsx / .vue / .svelte · 可选 <slug>.js（零依赖核心，可显式 meta.budget 提额）
   _shared/       预览页共用样式与主题桥接
@@ -297,19 +312,21 @@ blocks/          场景区块数据源（L2，仅组合现有组件）
 scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · serve.mjs
                  check-presets.mjs 预设门禁 · check-blocks.mjs 区块门禁
                  framework-check.mjs 跨框架冒烟 · visual.mjs 视觉回归
+                 a11y.mjs axe 无障碍扫描 · mcp-check.mjs MCP 协议冒烟
+constraints.json 可校验质量门槛（体积预算 / 减滑上限 / a11y 阈值），门禁脚本从它读取
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
   frameworks/    React / Vue / Svelte 真实交互测试页（Vite 构建）
   visual/        219 张视觉基线（67 组件 + 6 blocks × light / dark / reduced-motion）
 apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情 / presets 预设画廊 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
-.github/         CI（verify + frameworks + visual）与 Pages 部署、issue/PR 模板
+.github/         CI（verify + a11y + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
 构建产物同时提供：`apps/docs/r/index.json` 全量索引、`apps/docs/r/<slug>.json` shadcn 兼容 registry item（内嵌文件内容，可直接 `fetch` 后落盘）、`apps/docs/llms.txt` 给编码代理的机器可读目录。
 
 ## 质量门禁
 
-`npm run check`（CI 与本地同一份）：
+`npm run check`（CI 与本地同一份；体积预算等阈值读自根目录 `constraints.json`）：
 
 1. **元数据完整** — name / title / titleZh / description / category / variants / deps / a11y / frameworks 必填，slug 必须等于目录名
 2. **令牌合规** — 去掉注释与 reduced-motion 块后，不允许出现裸的 `\d+ms` 或 `cubic-bezier(`
@@ -322,6 +339,8 @@ apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情
 9. **计时跟令牌** — JSX / Vue / Svelte 禁止裸 `setTimeout` 毫秒数，必须从 `--v-dur-*` 读取
 
 预设层由 `npm run check:presets` 单独守门：键集合、WCAG AA 对比度、时长单调、reduced-motion 收敛、Figma 适配一致与默认零漂移。
+
+无障碍由 `npm run test:a11y` 单独守门：axe-core 扫 10 个关键页 × 深 / 浅两套（减弱动态模式下取样避免动画误报），只报 serious / critical，与 `a11y-baseline.json` 对比只拦新增；当前 0 条。
 
 区块层由 `npm run check:blocks` 单独守门（L1 的 67 组件门禁一条不放宽）：
 
@@ -342,6 +361,8 @@ apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情
 | `npm run check:presets` | 3 色 × 7 强调色 × 3 动效预设层的对比度、覆盖范围、零漂移与导出一致性门禁 |
 | `npm run check:blocks` | 场景区块门禁：组件白名单、命名空间隔离、令牌纯净度、reduced-motion 守卫、4 KB / 2 KB 体积预算与构建产物一致性 |
 | `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
+| `npm run test:a11y` | axe-core 扫描 10 页 × 深浅两套，只拦新增 serious / critical（当前 0 条） |
+| `npm run test:mcp` | 起 `packages/mcp/bin/vela-mcp.mjs` 走 stdio JSON-RPC：initialize / tools/list / 6 个工具 / 错误分支 |
 | `npm run test:frameworks` | Vite 构建 67 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 150 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起、输入框输入、滑杆方向键、分页切换、相册翻卡、滚动叠卡、纵深轮播、WebGL 海报墙、着色器滑块与弧形画廊…… |
 | `npm run visual` | 219 张截图（67 组件 + 6 blocks × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
 | `npm run visual:update` | 有意改视觉时更新基线；diff 图写入 `tests/visual/diffs/` |
@@ -357,6 +378,8 @@ npm run check           # 质量门禁
 npm run check:presets   # 预设层门禁
 npm run check:blocks    # 区块门禁
 npm run test:cli        # CLI 冒烟
+npm run test:mcp        # MCP server 协议冒烟
+npm run test:a11y       # axe 无障碍扫描
 npm run test:frameworks # React / Vue / Svelte 交互冒烟
 npm run visual          # 视觉回归
 npm run dev             # http://127.0.0.1:4173/index.html

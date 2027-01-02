@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2027-01-02
+
+### Added
+
+- **MCP server** `packages/mcp/` (`@vela-ui/mcp`): zero-dependency stdio JSON-RPC server exposing `search_components`, `get_component`, `list_blocks`, `get_block`, `list_presets`, `get_tokens`; `npm run test:mcp` smoke-test covers initialize, tools/list, all six tools and both error branches.
+- **Accessibility scanning** `scripts/a11y.mjs`: axe-core over 10 key docs pages × dark/light, run under `prefers-reduced-motion` to avoid flaky entrance-animation contrast reports; reports serious/critical only and diffs against `a11y-baseline.json` (currently 0). Added `npm run test:a11y` and a dedicated CI job.
+- **Machine-readable quality bar** `constraints.json`: component/block size budgets, reduced-motion ceiling and a11y thresholds now read from one file by `check.mjs`, `check-blocks.mjs` and `a11y.mjs`.
+- `CONTRIBUTING.md › 工程踩坑与约定`: the lessons actually learned (Svelte a11y parity, data-attribute collisions with preset selectors, overlay-in-harness, frozen-frame baselines, `contain: inline-size`, focusable scrollable `<pre>`, WebGL environment limits).
+
+### Fixed
+
+- Preset gallery accent chips: removed `opacity` on the id label so axe `color-contrast` passes in both themes.
+- Component detail pages: code panes are now keyboard focusable (`tabindex="0"` on `<pre>`) — fixes axe `scrollable-region-focusable`.
+- Removed `opacity` label styling that also affected `presets.html` chips; all 10 scanned pages × 2 themes report 0 serious/critical axe findings.
+
 ## [0.7.1] - 2027-01-02
 
 ### Added

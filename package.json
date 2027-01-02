@@ -1,6 +1,6 @@
 {
   "name": "vela-ui",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Framework-agnostic, token-driven motion UI kit. Copy the source, keep the tokens.",
@@ -20,13 +20,16 @@
     "test:cli": "node scripts/cli-check.mjs",
     "test:frameworks": "node scripts/framework-check.mjs",
     "visual": "node scripts/visual.mjs",
-    "visual:update": "node scripts/visual.mjs --update"
+    "visual:update": "node scripts/visual.mjs --update",
+    "test:a11y": "node scripts/a11y.mjs",
+    "test:mcp": "node scripts/mcp-check.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/compiler-sfc": "^3.5.48",
+    "axe-core": "^4.14.1",
     "pixelmatch": "^8.0.0",
     "playwright-core": "^1.66.1",
     "pngjs": "^7.0.0",

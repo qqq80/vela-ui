@@ -749,27 +749,27 @@ function detailPage(c, prev, next) {
           </div>
           <div class="codetab" data-pane="css">
             <button class="code-copy" type="button" data-copy-target="pane-css">复制</button>
-            <pre class="code"><code id="pane-css">${highlight(c.css, 'css')}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-css">${highlight(c.css, 'css')}</code></pre>
           </div>
           <div class="codetab" data-pane="html" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-html">复制</button>
-            <pre class="code"><code id="pane-html">${highlight(c.markup, 'html')}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-html">${highlight(c.markup, 'html')}</code></pre>
           </div>
           ${c.core ? `<div class="codetab" data-pane="core" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-core">复制</button>
-            <pre class="code"><code id="pane-core">${highlight(c.core, 'js')}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-core">${highlight(c.core, 'js')}</code></pre>
           </div>` : ''}
           <div class="codetab" data-pane="jsx" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-jsx">复制</button>
-            <pre class="code"><code id="pane-jsx">${highlight(c.jsx, 'jsx')}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-jsx">${highlight(c.jsx, 'jsx')}</code></pre>
           </div>
           <div class="codetab" data-pane="vue" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-vue">复制</button>
-            <pre class="code"><code id="pane-vue">${highlight(c.vue, 'vue')}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-vue">${highlight(c.vue, 'vue')}</code></pre>
           </div>
           <div class="codetab" data-pane="svelte" hidden>
             <button class="code-copy" type="button" data-copy-target="pane-svelte">复制</button>
-            <pre class="code"><code id="pane-svelte">${highlight(c.svelte, 'svelte')}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-svelte">${highlight(c.svelte, 'svelte')}</code></pre>
           </div>
         </div>
       </section>
@@ -1047,7 +1047,7 @@ ${motionButtons}
         <span class="pz-code__label">当前组合</span>
         <button class="btn btn--sm" type="button" data-copy-target="pz-code">复制</button>
       </div>
-      <pre class="pz-code__pre"><code id="pz-code"></code></pre>
+      <pre class="pz-code__pre" tabindex="0"><code id="pz-code"></code></pre>
     </div>
     <div class="pz-cli">
       <span class="pz-code__label">CLI</span>
@@ -1292,7 +1292,7 @@ function blockDetailPage(b) {
       ([key, , code, lang], i) =>
         `<div class="codetab" data-pane="${key}"${i === 0 ? '' : ' hidden'}>
             <button class="code-copy" type="button" data-copy-target="pane-${slug}-${key}">复制</button>
-            <pre class="code"><code id="pane-${slug}-${key}">${highlight(code, lang)}</code></pre>
+            <pre class="code" tabindex="0"><code id="pane-${slug}-${key}">${highlight(code, lang)}</code></pre>
           </div>`,
     )
     .join('\n          ');
@@ -1423,6 +1423,10 @@ function llmsTxt() {
   lines.push('');
   lines.push('Presets (orthogonal, import after tokens.css): `/r/presets/colors/<id>.css` — electrolime | paper-ink | noir-neon; `/r/presets/accents/<id>.css` — theme (follows color) | lime | ocean | rose | amber | violet | teal; `/r/presets/motion/<id>.css` — signature | crisp | ceremonial. Set `data-preset`, `data-accent` and `data-motion-preset` on `<html>`. Accent presets override `--v-accent`, `--v-accent-ink` and `--v-accent-2` on top of any color preset. Catalog: `/r/presets/index.json`; design-tool adapter: `/r/figma-variables.json`. Run `vela init --preset <color> --accent <accent> --motion <motion>` to install selected presets.');
   lines.push('- /presets.html — interactive preset gallery: pick color × accent × motion, live preview and copy-ready snippet.');
+  lines.push('');
+  lines.push('## MCP server');
+  lines.push('');
+  lines.push('`packages/mcp/bin/vela-mcp.mjs` — stdio MCP server (zero runtime dependencies) exposing tools: `search_components`, `get_component`, `list_blocks`, `get_block`, `list_presets`, `get_tokens`. Point your agent MCP config at `node packages/mcp/bin/vela-mcp.mjs`.');
   lines.push('');
   lines.push('## Components');
   lines.push('');

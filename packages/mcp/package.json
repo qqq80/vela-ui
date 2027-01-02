@@ -1,0 +1,39 @@
+{
+  "name": "@vela-ui/mcp",
+  "version": "0.8.0",
+  "description": "MCP server exposing the Vela UI registry, blocks, presets and tokens to coding agents (stdio, zero runtime dependencies).",
+  "type": "module",
+  "bin": {
+    "vela-mcp": "./bin/vela-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "lib"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ui",
+    "components",
+    "mcp",
+    "model-context-protocol",
+    "design-tokens",
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "homepage": "https://qqq80.github.io/vela-ui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qqq80/vela-ui.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/qqq80/vela-ui/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

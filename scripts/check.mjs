@@ -14,8 +14,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REG = join(ROOT, 'registry');
 const DOCS = join(ROOT, 'apps', 'docs');
 const CATEGORIES = ['micro', 'text', 'overlay', 'surface', 'motion'];
-const BUDGET = { cssGzip: 1536, jsxGzip: 1536, vueGzip: 1536, svelteGzip: 1536, coreGzip: 2048 };
-const BUDGET_CAP = { cssGzip: 8192, coreGzip: 16384, wrapperGzip: 4096 };
+const CONSTRAINTS = JSON.parse(readFileSync(join(ROOT, 'constraints.json'), 'utf8'));
+const BUDGET = {
+  cssGzip: CONSTRAINTS.budgets.component.cssGzip,
+  jsxGzip: CONSTRAINTS.budgets.component.wrapperGzip,
+  vueGzip: CONSTRAINTS.budgets.component.wrapperGzip,
+  svelteGzip: CONSTRAINTS.budgets.component.wrapperGzip,
+  coreGzip: CONSTRAINTS.budgets.component.coreGzip,
+};
+const BUDGET_CAP = CONSTRAINTS.budgets.cap;
+const REDUCED_MAX_MS = CONSTRAINTS.motion.reducedMotionMaxMs;
 
 const errors = [];
 const warnings = [];
@@ -119,8 +127,8 @@ for (const slug of slugs) {
   /* 3 — reduced-motion guard (present and actually disables motion) */
   const rmBlock = reducedMotionBlock(css.replace(/\/\*[\s\S]*?\*\//g, ''));
   if (!rmBlock) fail(slug, 'missing @media (prefers-reduced-motion: reduce) guard');
-  else if (!/(1ms|animation:\s*none|transition:\s*none)/.test(rmBlock)) {
-    fail(slug, 'reduced-motion guard does not disable motion (expected 1ms, animation: none or transition: none)');
+  else if (!(new RegExp(`(${REDUCED_MAX_MS}ms|animation:\\s*none|transition:\\s*none)`).test(rmBlock))) {
+    fail(slug, `reduced-motion guard does not disable motion (expected ${REDUCED_MAX_MS}ms, animation: none or transition: none)`);
   }
 
   /* 4 — focus visibility (no outline: none without a visible focus substitute) */

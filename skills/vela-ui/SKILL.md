@@ -9,7 +9,7 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 
 ## How to add a component
 
-1. Pick component names from the catalog below (or `https://qqq80.github.io/vela-ui/r/index.json`).
+1. Pick component names from the catalog below, call the MCP server's `search_components` / `get_component` (run `node packages/mcp/bin/vela-mcp.mjs` from a repo clone), or read `https://qqq80.github.io/vela-ui/r/index.json`.
 2. Copy the files from the registry item: `https://qqq80.github.io/vela-ui/r/<name>.json` (or local `apps/docs/r/<name>.json`). Each item embeds `files[].content`.
 3. Write them to `vela/<name>/<name>.{css,jsx}` — Vue/Svelte wrappers live in the item's `meta.wrappers.vue` / `meta.wrappers.svelte` (embed their `content` as `vela/<name>/<name>.vue|.svelte`). Motion components also ship a zero-dependency core `vela/<name>/<name>.js` (listed in `files[]` with `target` ending in `/<name>.js`); the wrappers import it, the CLI installs it for every framework.
 4. Or just run the CLI with the right framework: `npx @vela-ui/cli add <name>` (React) · `--framework vue` · `--framework svelte` · `--framework css`. Until `@vela-ui/cli` is published to npm, use `node packages/cli/bin/vela.mjs add <name>` from a repo clone.

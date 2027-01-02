@@ -12,7 +12,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BLOCKS = join(ROOT, 'blocks');
 const REG = join(ROOT, 'registry');
 const DOCS = join(ROOT, 'apps', 'docs');
-const BUDGET = { cssGzip: 4096, jsGzip: 2048 };
+const CONSTRAINTS = JSON.parse(readFileSync(join(ROOT, 'constraints.json'), 'utf8'));
+const BUDGET = CONSTRAINTS.budgets.block;
 
 const errors = [];
 const rows = [];
