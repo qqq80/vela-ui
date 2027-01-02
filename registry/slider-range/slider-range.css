@@ -64,6 +64,10 @@
     box-shadow var(--v-dur-2) var(--v-ease-out);
 }
 
+.v-range__input:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
 .v-range__input:active::-webkit-slider-thumb {
   transform: scale(1.15);
 }
@@ -97,6 +101,10 @@
   transition:
     transform var(--v-dur-2) var(--v-ease-spring),
     box-shadow var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-range__input:hover::-moz-range-thumb {
+  transform: scale(1.08);
 }
 
 .v-range__input:active::-moz-range-thumb {

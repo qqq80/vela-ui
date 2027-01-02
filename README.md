@@ -23,6 +23,7 @@
 | 框架绑定 | React only、Vue only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React / Vue 3 / Svelte 5 只是薄壳，同一套类名与行为 |
 | 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫；门禁强制 React / Vue / Svelte 三端 `aria-*` / `role` 语义一致 |
 | 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；219 张视觉基线防回归（67 组件 + 6 blocks） |
+| 设计语言 | 只有令牌数值 | **[`DESIGN.md`](./DESIGN.md) 可查**：气质、颜色角色、交互四态、动效决策表、反模式；站点 `/design.html` 由它直接渲染，能自动化的部分由门禁强制 |
 
 ## 参考与同类项目
 
@@ -72,6 +73,10 @@ npx shadcn@latest add https://qqq80.github.io/vela-ui/r/toggle-switch.json
 ```css
 @import './vela/vela-tokens.css';
 ```
+
+### 设计语言（DESIGN.md）
+
+令牌说「用哪个值」，[`DESIGN.md`](./DESIGN.md) 说「为什么、什么时候、不许做什么」：气质、颜色角色、字体纪律、表面层级、交互四态、构图、动效决策表与反模式清单。线上版在 [`/design.html`](https://qqq80.github.io/vela-ui/design.html)，由根目录的 `DESIGN.md` 直接渲染（改文档即改页面）；`llms.txt` 同样收录。其中可自动化的部分——悬停 / 按压 / 焦点三态、`transition` 禁用 `linear`、reduced-motion 守卫、裸时长与裸曲线——由 `npm run check` 强制。
 
 ### 主题预设（正交覆盖）
 
@@ -314,11 +319,12 @@ scripts/         build-site.mjs 静态站生成 · check.mjs 质量门禁 · ser
                  framework-check.mjs 跨框架冒烟 · visual.mjs 视觉回归
                  a11y.mjs axe 无障碍扫描 · mcp-check.mjs MCP 协议冒烟
 constraints.json 可校验质量门槛（体积预算 / 减滑上限 / a11y 阈值），门禁脚本从它读取
+DESIGN.md        设计语言基准：气质 / 颜色角色 / 字体 / 表面 / 交互四态 / 构图 / 动效决策表 / 反模式
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
   frameworks/    React / Vue / Svelte 真实交互测试页（Vite 构建）
   visual/        219 张视觉基线（67 组件 + 6 blocks × light / dark / reduced-motion）
-apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情 / presets 预设画廊 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
+apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情 / presets 预设画廊 / design 设计语言 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
 .github/         CI（verify + a11y + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
@@ -330,17 +336,18 @@ apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情
 
 1. **元数据完整** — name / title / titleZh / description / category / variants / deps / a11y / frameworks 必填，slug 必须等于目录名
 2. **令牌合规** — 去掉注释与 reduced-motion 块后，不允许出现裸的 `\d+ms` 或 `cubic-bezier(`
-3. **降级守卫** — 必须有 `prefers-reduced-motion: reduce` 块
-4. **焦点可见** — 交互组件（含 `cursor: pointer`）必须有 `:focus-visible` / `:focus-within`
-5. **体积预算** — CSS 与三种封装各自 gzip ≤ 1.5 KB
-6. **Demo 完整** — 必须链接 tokens / bridge / 自身 CSS，且具备 landmark 或 ARIA 语义
-7. **封装可用** — JSX 导出与 `className` 约定；Vue SFC 经 `@vue/compiler-sfc` 编译；Svelte 5 经 `svelte/compiler` 编译且 0 warning
-8. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
-9. **计时跟令牌** — JSX / Vue / Svelte 禁止裸 `setTimeout` 毫秒数，必须从 `--v-dur-*` 读取
+3. **linear 只给循环** — `transition` 里禁用 `linear`（循环 `animation` 与 `visibility` / `display` 这类离散过渡除外）
+4. **降级守卫** — 必须有 `prefers-reduced-motion: reduce` 块
+5. **交互三态** — 可点组件（`cursor: pointer`）必须有 `:hover`、`:active` 与 `:focus-visible` / `:focus-within`；输入型组件必须有 `:hover` 与焦点样式
+6. **体积预算** — CSS 与三种封装各自 gzip ≤ 1.5 KB
+7. **Demo 完整** — 必须链接 tokens / bridge / 自身 CSS，且具备 landmark 或 ARIA 语义
+8. **封装可用** — JSX 导出与 `className` 约定；Vue SFC 经 `@vue/compiler-sfc` 编译；Svelte 5 经 `svelte/compiler` 编译且 0 warning
+9. **产物齐全** — 每个组件在 `components/`、`demos/`、`r/` 均有产物
+10. **计时跟令牌** — JSX / Vue / Svelte 禁止裸 `setTimeout` 毫秒数，必须从 `--v-dur-*` 读取
 
 预设层由 `npm run check:presets` 单独守门：键集合、WCAG AA 对比度、时长单调、reduced-motion 收敛、Figma 适配一致与默认零漂移。
 
-无障碍由 `npm run test:a11y` 单独守门：axe-core 扫 10 个关键页 × 深 / 浅两套（减弱动态模式下取样避免动画误报），只报 serious / critical，与 `a11y-baseline.json` 对比只拦新增；当前 0 条。
+无障碍由 `npm run test:a11y` 单独守门：axe-core 扫 11 个关键页 × 深 / 浅两套（减弱动态模式下取样避免动画误报），只报 serious / critical，与 `a11y-baseline.json` 对比只拦新增；当前 0 条。
 
 区块层由 `npm run check:blocks` 单独守门（L1 的 67 组件门禁一条不放宽）：
 
@@ -357,11 +364,11 @@ apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情
 
 | 命令 | 做什么 |
 |---|---|
-| `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 9 道门禁 |
+| `npm run verify` | `build` + `check`：生成令牌 / 文档站 / registry，跑 10 道门禁 |
 | `npm run check:presets` | 3 色 × 7 强调色 × 3 动效预设层的对比度、覆盖范围、零漂移与导出一致性门禁 |
 | `npm run check:blocks` | 场景区块门禁：组件白名单、命名空间隔离、令牌纯净度、reduced-motion 守卫、4 KB / 2 KB 体积预算与构建产物一致性 |
 | `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
-| `npm run test:a11y` | axe-core 扫描 10 页 × 深浅两套，只拦新增 serious / critical（当前 0 条） |
+| `npm run test:a11y` | axe-core 扫描 11 页 × 深浅两套，只拦新增 serious / critical（当前 0 条） |
 | `npm run test:mcp` | 起 `packages/mcp/bin/vela-mcp.mjs` 走 stdio JSON-RPC：initialize / tools/list / 6 个工具 / 错误分支 |
 | `npm run test:frameworks` | Vite 构建 67 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 150 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、气泡与右键菜单、灯箱、横幅收起、输入框输入、滑杆方向键、分页切换、相册翻卡、滚动叠卡、纵深轮播、WebGL 海报墙、着色器滑块与弧形画廊…… |
 | `npm run visual` | 219 张截图（67 组件 + 6 blocks × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
@@ -394,6 +401,7 @@ npm run dev             # http://127.0.0.1:4173/index.html
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
 - [x] GitHub Pages 上线文档站与 registry
 - [x] 主题预设层（3 色 × 7 强调色 × 3 动效正交覆盖、WCAG AA 门禁、Figma Variables 适配、Playground 实时切换）
+- [x] 设计语言 `DESIGN.md` + 站点 `/design.html`：交互三态补齐（悬停 5 / 按压 17），`check.mjs` 增补 linear 与交互三态门禁
 - [x] 场景 blocks 层协议与全部 6 个区块（独立门禁 `check:blocks`、blocks 画廊与详情页、`vela add --block`、`registry:block`，见 [PLAN-v05.md](./PLAN-v05.md)）
 - [ ] 18 张 blocks 专属视觉基线（仅 Linux CI 生成，6 个区块已齐、待接入）
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）

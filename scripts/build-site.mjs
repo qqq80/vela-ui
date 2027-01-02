@@ -462,6 +462,7 @@ ${head}
       <a href="${root}index.html#components">组件</a>
       <a href="${root}blocks.html">Blocks</a>
       <a href="${root}presets.html">预设</a>
+      <a href="${root}design.html">设计</a>
       <a href="${root}playground.html">Playground</a>
       <a href="${root}llms.txt">llms.txt</a>
       <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -490,6 +491,7 @@ ${content}
     </div>
     <div class="site-footer__links">
       <a href="${root}presets.html">主题预设</a>
+      <a href="${root}design.html">设计语言</a>
       <a href="${root}playground.html">令牌 Playground</a>
       <a href="${root}llms.txt">llms.txt</a>
       <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub</a>
@@ -1398,6 +1400,127 @@ function blockDetailPage(b) {
   });
 }
 
+/* ----------------------------------------------------------------- design */
+
+/** Minimal Markdown → HTML for DESIGN.md (headings, paragraphs, lists, tables, quotes, code). */
+function mdToHtml(md) {
+  const inline = (text) =>
+    esc(text)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const lines = md.replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let para = [];
+  const flush = () => {
+    if (para.length) {
+      out.push(`<p>${inline(para.join(' '))}</p>`);
+      para = [];
+    }
+  };
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      flush();
+      i += 1;
+      continue;
+    }
+    if (line.startsWith('```')) {
+      flush();
+      const buf = [];
+      i += 1;
+      while (i < lines.length && !lines[i].startsWith('```')) {
+        buf.push(esc(lines[i]));
+        i += 1;
+      }
+      i += 1;
+      out.push(`<pre class="dg-pre"><code>${buf.join('\n')}</code></pre>`);
+      continue;
+    }
+    const h = line.match(/^(#{2,4})\s+(.*)$/);
+    if (h) {
+      flush();
+      const lvl = h[1].length;
+      out.push(`<h${lvl}>${inline(h[2])}</h${lvl}>`);
+      i += 1;
+      continue;
+    }
+    if (line.startsWith('|')) {
+      flush();
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) {
+        rows.push(lines[i]);
+        i += 1;
+      }
+      const cells = (row) =>
+        row
+          .replace(/^\||\|$/g, '')
+          .split('|')
+          .map((c) => c.trim());
+      const head = cells(rows[0]);
+      const body = rows.slice(2).map(cells);
+      const thead = `<thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      out.push(`<div class="dg-table"><table>${thead}${tbody}</table></div>`);
+      continue;
+    }
+    if (/^-\s+/.test(line)) {
+      flush();
+      const items = [];
+      while (i < lines.length && /^-\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^-\s+/, ''));
+        i += 1;
+      }
+      out.push(`<ul>${items.map((t) => `<li>${inline(t)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    if (line.startsWith('> ')) {
+      flush();
+      const buf = [];
+      while (i < lines.length && lines[i].startsWith('> ')) {
+        buf.push(lines[i].slice(2));
+        i += 1;
+      }
+      out.push(`<blockquote>${inline(buf.join(' '))}</blockquote>`);
+      continue;
+    }
+    if (line.trim() === '---') {
+      flush();
+      i += 1;
+      continue;
+    }
+    para.push(line.trim());
+    i += 1;
+  }
+  flush();
+  return out.join('\n');
+}
+
+function designPage() {
+  const root = './';
+  const raw = readFileSync(join(ROOT, 'DESIGN.md'), 'utf8');
+  const title = (raw.match(/^#\s+(.+)$/m) || [null, 'Vela UI · 设计语言基准'])[1];
+  const body = mdToHtml(raw.replace(/^#\s+.+\n/, ''));
+  const content = `<main class="wrap dg">
+  <header class="dg__head">
+    <p class="eyebrow">design language</p>
+    <h1 class="section-title">${esc(title)}</h1>
+    <p class="dg__src"><a href="${SITE.repo}/blob/main/DESIGN.md" target="_blank" rel="noreferrer">DESIGN.md ↗</a><span>·</span><a href="${SITE.repo}/blob/main/constraints.json" target="_blank" rel="noreferrer">constraints.json ↗</a><span>·</span><a href="${SITE.repo}/blob/main/scripts/check.mjs" target="_blank" rel="noreferrer">check.mjs ↗</a></p>
+  </header>
+  <article class="dg-prose">
+${body}
+  </article>
+</main>`;
+  return layout({
+    title: `设计语言 · ${SITE.name}`,
+    description: 'Vela UI 的设计语言基准：气质、颜色角色、字体纪律、表面层级、交互四态、构图、动效决策表与反模式清单。',
+    root,
+    content,
+    page: 'design',
+    path: 'design.html',
+  });
+}
+
 /* ---------------------------------------------------------------- llms.txt */
 
 function llmsTxt() {
@@ -1427,6 +1550,11 @@ function llmsTxt() {
   lines.push('## MCP server');
   lines.push('');
   lines.push('`packages/mcp/bin/vela-mcp.mjs` — stdio MCP server (zero runtime dependencies) exposing tools: `search_components`, `get_component`, `list_blocks`, `get_block`, `list_presets`, `get_tokens`. Point your agent MCP config at `node packages/mcp/bin/vela-mcp.mjs`.');
+  lines.push('');
+  lines.push('## Design language');
+  lines.push('');
+  lines.push('- /design.html — the design language rendered from DESIGN.md: atmosphere, color roles, typography, surfaces, interaction states, layout, motion decision table, anti-patterns.');
+  lines.push('- Hard rules enforced by `npm run check`: clickable components need `:hover`, `:active` and `:focus-visible` / `:focus-within`; `transition` never uses `linear` (looping `animation` and discrete `visibility` / `display` are exempt); no raw millisecond durations or `cubic-bezier()` in component CSS; every component keeps a reduced-motion guard.');
   lines.push('');
   lines.push('## Components');
   lines.push('');
@@ -1458,6 +1586,7 @@ function llmsTxt() {
   lines.push('- /index.html — catalog');
   lines.push('- /blocks.html — scene blocks gallery');
   lines.push('- /blocks/<name>.html — block preview, HTML/CSS/JS source, used components, a11y notes');
+  lines.push('- /design.html — design language (DESIGN.md)');
   lines.push('- /playground.html — live token playground');
   lines.push(`- /components/<name>.html — preview, CSS/HTML/React source, tokens used, a11y notes`);
   lines.push('');
@@ -1475,6 +1604,7 @@ writeFileSync(join(DOCS, 'index.html'), homePage());
 }
 writeFileSync(join(DOCS, 'playground.html'), playgroundPage());
 writeFileSync(join(DOCS, 'presets.html'), presetsPage());
+writeFileSync(join(DOCS, 'design.html'), designPage());
 writeFileSync(join(DOCS, 'blocks.html'), blocksPage());
 for (const b of blocks) {
   writeFileSync(join(OUT_B, `${b.slug}.html`), blockDetailPage(b));
@@ -1490,6 +1620,7 @@ writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
     ...blocks.map((b) => `blocks/${b.slug}.html`),
     'playground.html',
     'presets.html',
+    'design.html',
   ];
   const today = new Date().toISOString().slice(0, 10);
   const urls = paths
@@ -1501,4 +1632,4 @@ writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
 
 const totalCss = components.reduce((sum, c) => sum + c.cssGzip, 0);
 console.log(`[site] ${components.length} components · ${blocks.length} blocks · total CSS gzip ${kb(totalCss)}`);
-console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, presets.html, llms.txt, sitemap.xml, robots.txt, r/*.json`);
+console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, presets.html, design.html, llms.txt, sitemap.xml, robots.txt, r/*.json`);

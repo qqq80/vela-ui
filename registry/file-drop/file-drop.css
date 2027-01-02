@@ -22,6 +22,9 @@
   border-color: var(--v-accent);
   color: var(--v-text);
 }
+.v-fdrop__zone:active {
+  transform: scale(var(--v-scale-1));
+}
 .v-fdrop[data-over='true'] .v-fdrop__zone {
   border-color: var(--v-accent);
   color: var(--v-text);
@@ -111,7 +114,8 @@
     transition-duration: 1ms;
     animation-duration: 1ms;
   }
-  .v-fdrop[data-over='true'] .v-fdrop__zone {
+  .v-fdrop[data-over='true'] .v-fdrop__zone,
+  .v-fdrop__zone:active {
     transform: none;
   }
 }

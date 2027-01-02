@@ -53,6 +53,12 @@
   transition: stroke-dashoffset var(--v-dur-3) var(--v-ease-out) calc(var(--v-stagger) / 2);
 }
 
+/* hover: warm the idle box toward accent (checked keeps its own fill) */
+.v-check:hover input:not(:checked):not(:disabled) + .v-check__box {
+  border-color: color-mix(in srgb, var(--v-accent) 55%, var(--v-border-strong));
+  background: color-mix(in srgb, var(--v-surface) 86%, var(--v-accent) 14%);
+}
+
 .v-check input:checked + .v-check__box {
   background: var(--v-accent);
   border-color: var(--v-accent);

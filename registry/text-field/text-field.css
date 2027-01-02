@@ -73,6 +73,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-accent) 22%, transparent);
 }
 
+/* hover: warm the border before focus — never overrides focus or disabled */
+.v-field:hover:not(:focus-within):not([data-disabled='true']) .v-field__control {
+  border-color: color-mix(in srgb, var(--v-accent) 40%, var(--v-border-strong));
+}
+
 .v-field[data-variant='filled'] .v-field__control {
   background: var(--v-surface);
   box-shadow: var(--v-shadow-1);

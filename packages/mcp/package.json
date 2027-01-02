@@ -1,6 +1,6 @@
 {
   "name": "@vela-ui/mcp",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "MCP server exposing the Vela UI registry, blocks, presets and tokens to coding agents (stdio, zero runtime dependencies).",
   "type": "module",
   "bin": {

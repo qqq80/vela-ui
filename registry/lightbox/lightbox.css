@@ -27,6 +27,10 @@
   border-color: var(--v-accent);
 }
 
+.v-lb__thumb:active {
+  transform: scale(var(--v-scale-1));
+}
+
 .v-lb__thumb:focus-visible,
 .v-lb__close:focus-visible {
   outline: 2px solid var(--v-accent);
@@ -88,12 +92,17 @@
   cursor: pointer;
   transition:
     background var(--v-dur-2) var(--v-ease-out),
-    color var(--v-dur-2) var(--v-ease-out);
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
 }
 
 .v-lb__close:hover {
   background: var(--v-text);
   color: var(--v-bg);
+}
+
+.v-lb__close:active {
+  transform: scale(var(--v-scale-2));
 }
 
 .v-lb__close svg {

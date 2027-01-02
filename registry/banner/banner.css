@@ -74,12 +74,17 @@
   cursor: pointer;
   transition:
     background var(--v-dur-2) var(--v-ease-out),
-    color var(--v-dur-2) var(--v-ease-out);
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
 }
 
 .v-banner__close:hover {
   background: var(--v-surface-2);
   color: var(--v-text);
+}
+
+.v-banner__close:active {
+  transform: scale(var(--v-scale-2));
 }
 
 .v-banner__close:focus-visible {

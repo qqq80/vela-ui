@@ -21,11 +21,15 @@
   cursor: pointer;
   transition:
     border-color var(--v-dur-2) var(--v-ease-out),
-    background var(--v-dur-2) var(--v-ease-out);
+    background var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
 }
 
 .v-pop__trigger:hover {
   border-color: var(--v-muted);
+}
+.v-pop__trigger:active {
+  transform: scale(var(--v-scale-1));
 }
 
 .v-pop__trigger:focus-visible,

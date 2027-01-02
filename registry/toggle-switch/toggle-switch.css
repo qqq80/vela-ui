@@ -61,6 +61,12 @@
   background: var(--v-accent-ink);
 }
 
+/* hover: warm the idle track toward accent so it reads as clickable */
+.v-toggle:hover input:not(:checked):not(:disabled) + .v-toggle__track {
+  border-color: color-mix(in srgb, var(--v-accent) 55%, var(--v-border-strong));
+  background: color-mix(in srgb, var(--v-surface-2) 88%, var(--v-accent) 12%);
+}
+
 /* press: thumb squishes toward the direction of travel */
 .v-toggle input:active + .v-toggle__track .v-toggle__knob {
   width: 26px;

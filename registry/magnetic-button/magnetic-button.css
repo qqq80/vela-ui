@@ -26,6 +26,7 @@
   -webkit-tap-highlight-color: transparent;
   transform: translate(var(--mx, 0px), var(--my, 0px));
   transition:
+    scale var(--v-dur-press) var(--v-ease-spring),
     box-shadow var(--v-dur-2) var(--v-ease-out),
     border-color var(--v-dur-2) var(--v-ease-out),
     background var(--v-dur-2) var(--v-ease-out);
@@ -36,6 +37,7 @@
 .v-magnet:not(.is-active) .v-magnet__btn {
   transition:
     transform var(--v-dur-4) var(--v-ease-spring),
+    scale var(--v-dur-press) var(--v-ease-spring),
     box-shadow var(--v-dur-2) var(--v-ease-out),
     border-color var(--v-dur-2) var(--v-ease-out);
 }
@@ -59,9 +61,15 @@
   border-color: var(--v-muted);
 }
 
+/* press: scale is its own property so it stacks on top of the JS-driven translate */
+.v-magnet__btn:active {
+  scale: var(--v-scale-1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v-magnet__btn {
     transform: none;
+    scale: none;
     transition-duration: 1ms;
   }
 }

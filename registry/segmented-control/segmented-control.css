@@ -47,11 +47,17 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--v-dur-2) var(--v-ease-out);
+  transition:
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-spring);
 }
 
 .v-seg__btn:hover {
   color: var(--v-text);
+}
+
+.v-seg__btn:active {
+  transform: scale(var(--v-scale-1));
 }
 
 .v-seg__btn[aria-checked='true'] {

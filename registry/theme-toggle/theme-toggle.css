@@ -48,6 +48,7 @@
   box-shadow: var(--v-shadow-1);
   transition:
     transform var(--v-dur-2) var(--v-ease-spring),
+    width var(--v-dur-1) var(--v-ease-out),
     background var(--v-dur-2) var(--v-ease-out),
     color var(--v-dur-2) var(--v-ease-out);
 }
@@ -75,6 +76,20 @@
   transform: translateX(24px);
   background: var(--v-accent-2);
   color: var(--v-surface);
+}
+
+/* hover: warm the idle track toward accent; press: squish the knob like toggle-switch */
+.v-theme:hover input:not(:checked):not(:disabled) + .v-theme__track {
+  border-color: color-mix(in srgb, var(--v-accent) 55%, var(--v-border-strong));
+  background: color-mix(in srgb, var(--v-surface-2) 88%, var(--v-accent) 12%);
+}
+
+.v-theme input:active + .v-theme__track .v-theme__knob {
+  width: 27px;
+}
+
+.v-theme input:checked:active + .v-theme__track .v-theme__knob {
+  transform: translateX(20px);
 }
 
 .v-theme input:checked + .v-theme__track .v-theme__icon--sun {
@@ -120,6 +135,14 @@
 .v-theme[data-size='sm'] .v-theme__icon {
   width: 11px;
   height: 11px;
+}
+
+.v-theme[data-size='sm'] input:active + .v-theme__track .v-theme__knob {
+  width: 22px;
+}
+
+.v-theme[data-size='sm'] input:checked:active + .v-theme__track .v-theme__knob {
+  transform: translateX(14px);
 }
 
 @media (prefers-reduced-motion: reduce) {

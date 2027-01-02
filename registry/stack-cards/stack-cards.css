@@ -81,11 +81,15 @@
   cursor: pointer;
   transition:
     border-color var(--v-dur-2) var(--v-ease-out),
-    background var(--v-dur-2) var(--v-ease-out);
+    background var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
 }
 
 .v-stack__toggle:hover {
   border-color: var(--v-muted);
+}
+.v-stack__toggle:active {
+  transform: scale(var(--v-scale-1));
 }
 
 .v-stack__toggle:focus-visible {

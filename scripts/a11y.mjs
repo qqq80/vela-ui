@@ -25,6 +25,7 @@ const PAGES = [
   'index.html',
   'playground.html',
   'presets.html',
+  'design.html',
   'blocks.html',
   'components/toggle-switch.html',
   'components/text-field.html',

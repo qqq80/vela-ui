@@ -44,6 +44,11 @@
   transform: scale(1.14);
 }
 
+.v-stars__star:active {
+  transform: scale(var(--v-scale-2));
+  transition-duration: var(--v-dur-1);
+}
+
 .v-stars__star:focus-visible {
   outline: 2px solid var(--v-accent);
   outline-offset: 1px;
@@ -77,7 +82,8 @@
     transition-duration: 1ms;
   }
 
-  .v-stars__star:hover {
+  .v-stars__star:hover,
+  .v-stars__star:active {
     transform: none;
   }
 }

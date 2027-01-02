@@ -148,6 +148,9 @@ npm run dev                             # 打开本地文档站检查明/暗两�
 - **WebGL 组件测试看环境**：无 GPU 的沙箱会失败（flying-posters / morph-slider / circular-gallery），记为环境限制交有 GPU 的 CI 复核，不要伪装成通过。
 - **Svelte 不支持 JSX 自闭合标签**：`<div />` 必须展开为 `<div></div>`。
 - **阈值只改 `constraints.json`**：组件体积、区块体积、reduced-motion 上限、a11y 严重度都从根目录 `constraints.json` 读取，改完跑 `npm run check`、`npm run check:blocks`、`npm run test:a11y`。
+- **交互三态缺一不可**：`check.mjs` 按 `cursor: pointer` 判可点组件，`:hover`、`:active`、`:focus-visible` / `:focus-within` 少一个就挂；输入型组件（demo 含 `<input>` / `<textarea>` / `<select>`）额外要求悬停与焦点。只改颜色 / 描边 / 透明底，按压只做 `scale(var(--v-scale-1|2))`、挤压或加深底色，不加发光。
+- **`linear` 的合法去处只有两处**：循环 `animation: … linear infinite`，以及 `visibility` / `display` 这类离散过渡（时间轴是「一步」，不是曲线）。门禁逐项检查 `transition`，`context-menu` / `dropdown-menu` / `popover` 里的 `visibility … linear` 属于豁免项。
+- **磁吸按钮按压别写 `transform`**：`magnetic-button` 的位移由 JS 通过 `--mx / --my` 驱动 `transform`，按压改用独立的 `scale` 属性叠加，互不抢写；reduced-motion 下同时 `transform: none; scale: none`。
 
 ## 许可
 

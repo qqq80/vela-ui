@@ -23,6 +23,9 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 - Keep the `@media (prefers-reduced-motion: reduce)` guard in every component file.
 - Variants are attributes: `data-variant`, `data-size`, `data-state`; theme is `data-theme="light"` on `<html>`; the motion kill-switch is `data-motion="reduce"`.
 - JS may set state/coordinates (`--mx`, `--my`, `--rx`, `--ry`, `--d`, `--x`, `--w`), but animation curves stay in CSS.
+- Every clickable piece needs three states — `:hover`, `:active` (press) and `:focus-visible` / `:focus-within`; inputs need hover + focus. Press is a scale (`--v-scale-1|2`), a squish or a deeper fill — never a glow.
+- `transition` never uses `linear`; `linear` is only for looping animations and discrete `visibility` / `display` steps.
+- Read `DESIGN.md` / `/design.html` before inventing a style: atmosphere, colour roles, motion decision table and anti-patterns are written there.
 
 ## Catalog (67)
 
@@ -63,4 +66,4 @@ import ToggleSwitch from './vela/toggle-switch/toggle-switch.vue';
 
 Requires Vue 3.3+ or Svelte 5 (runes). Callback props in Svelte: `onchange`, `onclick`, `onclose`, `onsubmit`, `onselect`, `oncopied`, `ondone`, `onconfirm`, `oncomplete`, `onopenchange`, `ondismiss`.
 
-Full docs per component: `https://qqq80.github.io/vela-ui/components/<name>.html` · machine index: `https://qqq80.github.io/vela-ui/llms.txt`.
+Design language: `https://qqq80.github.io/vela-ui/design.html` · per-component docs: `https://qqq80.github.io/vela-ui/components/<name>.html` · machine index: `https://qqq80.github.io/vela-ui/llms.txt`.

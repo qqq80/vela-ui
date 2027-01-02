@@ -48,11 +48,17 @@
   border-radius: var(--v-r-full);
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--v-dur-2) var(--v-ease-out);
+  transition:
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-spring);
 }
 
 .v-tabs__tab:hover {
   color: var(--v-text);
+}
+
+.v-tabs__tab:active {
+  transform: scale(var(--v-scale-1));
 }
 
 .v-tabs__tab[aria-selected='true'] {

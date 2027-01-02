@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2027-01-02
+
+### Added
+
+- **Design language** `DESIGN.md`: the canonical written spec — four tone knobs (Creativity 6 / Density 4 / Variance 6 / Motion 4), atmosphere, colour roles, typography discipline, surfaces & elevation, interaction states, layout rules, motion decision table and an anti-pattern checklist. Rendered to the docs site at `/design.html` straight from the file (`build-site.mjs › designPage` + a tiny Markdown subset renderer), linked from nav, footer, `llms.txt` and `sitemap.xml`.
+- **Interaction states everywhere**: every clickable component now has a hover and a press response — hover on `toggle-switch`, `theme-toggle`, `check-draw`, `slider-range`, `text-field`; press on `accordion-morph`, `banner`, `circular-gallery`, `context-menu`, `dock`, `dropdown-menu`, `file-drop`, `lightbox`, `magnetic-button`, `popover`, `rating-stars`, `segmented-control`, `stack-cards`, `tabs-slide`, `theme-toggle`, `toast-stack`, `tooltip` (scale, squish or a deeper fill only; no glow).
+- **Three new quality gates** in `scripts/check.mjs`: interactive components (`cursor: pointer`) must declare `:hover` and `:active`; input-shaped components must declare hover + focus; `transition` may not use `linear` on visible properties (looping `animation` and discrete `visibility` / `display` stay allowed).
+
+### Changed
+
+- `magnetic-button` press uses the standalone `scale` property so it stacks on the JS-driven `translate` without fighting `transform`.
+- Reduced-motion guards extend to the new press transforms (`dock`, `file-drop`, `rating-stars`, `magnetic-button`).
+- Docs a11y scan now covers 11 pages (adds `/design.html`); `npm run verify` now runs 10 gates.
+- Version 0.9.0 across `package.json`, CLI, MCP package, `constraints.json`.
+
 ## [0.8.0] - 2027-01-02
 
 ### Added

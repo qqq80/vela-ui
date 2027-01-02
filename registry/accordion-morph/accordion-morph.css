@@ -38,6 +38,10 @@
   background: color-mix(in srgb, var(--v-surface-2) 60%, transparent);
 }
 
+.v-accordion__trigger:active {
+  background: color-mix(in srgb, var(--v-surface-2) 92%, transparent);
+}
+
 .v-accordion__trigger:focus-visible {
   outline: 2px solid var(--v-accent);
   outline-offset: -2px;

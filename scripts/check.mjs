@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Vela UI quality gates — runs locally and in CI (`npm run check`).
-// Gates: metadata · token compliance · reduced-motion guard · focus visibility · size budget · demo sanity · wrapper a11y parity · built artifacts.
+// Gates: metadata · token compliance · linear-transition ban · reduced-motion guard · interaction states (focus / hover / press) · size budget · demo sanity · wrapper a11y parity · built artifacts.
 // Motion components may ship a framework-agnostic core (`<slug>.js`, zero deps, imported by all wrappers).
 // Their default budgets can be raised per component via `meta.budget = { css, core, wrapper }` (hard caps enforced).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -124,6 +124,16 @@ for (const slug of slugs) {
   if (/cubic-bezier\(/.test(stripped)) fail(slug, 'raw cubic-bezier() — use --v-ease-* tokens');
   if (/var\(--v-[\w-]+/.test(css) === false) fail(slug, 'CSS does not reference any --v-* token');
 
+  /* 2b — linear easing belongs to looping animations only, never to visible transitions.
+     Discrete properties (visibility / display) are exempt: their timing is a step, not a curve. */
+  const linearItems = [...stripped.matchAll(/\btransition\s*:([^;{}]+)/g)]
+    .flatMap((m) => m[1].split(','))
+    .map((item) => item.trim())
+    .filter((item) => /\blinear\b/.test(item) && !/^(visibility|display)\b/.test(item));
+  if (linearItems.length) {
+    fail(slug, `linear easing on visible transition(s): ${linearItems.join(' | ')} — use a --v-ease-* token (linear is for loops / discrete properties only)`);
+  }
+
   /* 3 — reduced-motion guard (present and actually disables motion) */
   const rmBlock = reducedMotionBlock(css.replace(/\/\*[\s\S]*?\*\//g, ''));
   if (!rmBlock) fail(slug, 'missing @media (prefers-reduced-motion: reduce) guard');
@@ -131,13 +141,19 @@ for (const slug of slugs) {
     fail(slug, `reduced-motion guard does not disable motion (expected ${REDUCED_MAX_MS}ms, animation: none or transition: none)`);
   }
 
-  /* 4 — focus visibility (no outline: none without a visible focus substitute) */
-  const interactive = /cursor:\s*pointer/.test(css);
-  const hasFocus = /:(focus-visible|focus-within)/.test(css);
+  /* 4 — interaction states: focus, hover and press (DESIGN.md § 05) */
+  const pointer = /cursor:\s*pointer/.test(css);
+  const isInput = /<(input|textarea|select)\b/.test(demo);
+  const interactive = pointer || isInput;
+  const hasFocus = /:(focus-visible|focus-within)/.test(stripped);
+  const hasHover = /:hover/.test(stripped);
+  const hasPress = /:active/.test(stripped);
   if (/outline:\s*none/.test(stripped) && !hasFocus) {
     fail(slug, 'outline: none without a :focus-visible / :focus-within substitute');
   }
   if (interactive && !hasFocus) fail(slug, 'interactive component has no :focus-visible / :focus-within style');
+  if (interactive && !hasHover) fail(slug, 'interactive component has no :hover state');
+  if (pointer && !hasPress) fail(slug, 'clickable component has no :active press state');
 
   /* 5 — size budgets */
   const cssGzip = gzipSync(Buffer.from(css, 'utf8')).length;

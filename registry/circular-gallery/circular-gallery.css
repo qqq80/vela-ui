@@ -95,7 +95,9 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--v-dur-2) var(--v-ease-out);
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
 }
 
 .v-arc__close[data-visible] {
@@ -105,6 +107,10 @@
 
 .v-arc__close:hover {
   opacity: 1;
+}
+
+.v-arc__close:active {
+  transform: scale(var(--v-scale-2));
 }
 
 .v-arc__close:focus-visible {

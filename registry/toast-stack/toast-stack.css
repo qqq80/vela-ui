@@ -106,11 +106,17 @@
   padding: 4px;
   border-radius: var(--v-r-1);
   cursor: pointer;
-  transition: color var(--v-dur-2) var(--v-ease-out);
+  transition:
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
 }
 
 .v-toast__close:hover {
   color: var(--v-text);
+}
+
+.v-toast__close:active {
+  transform: scale(var(--v-scale-2));
 }
 
 .v-toast__close:focus-visible {
