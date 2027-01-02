@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.0] - 2027-01-02
 
 ### Added
 
@@ -36,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`count-up` / `digit-roll` opened on a negative number**: the rAF tick computed `t = (now - start) / duration` with only an upper clamp, and a frame's timestamp can precede the `performance.now()` captured just before scheduling it — so the first frame had `t < 0`, the cubic ease went negative and the counter started below `from` (a large target like 9,999,999 first flashed −9999999). Progress is now clamped to `[0, 1]` in the React / Vue / Svelte wrappers and the `count-up` demo; `check.mjs` rule 9 also rejects unclamped `Math.min(1, (now - …))` in JSX / Vue / Svelte / core JS / demo HTML.
+
+### Changed
+
+- Version 0.10.0 across `package.json`, CLI, MCP package, `constraints.json` and `DESIGN.md`; `scripts/cli-check.mjs` now derives the expected CLI version from `package.json` instead of a hard-coded literal.
 
 ## [0.9.0] - 2027-01-02
 

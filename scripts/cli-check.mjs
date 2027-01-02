@@ -54,8 +54,9 @@ try {
   const expected = index.count;
   check(`list reports ${expected} components`, list.includes(String(expected)));
 
+  const expectedVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
   const version = run(tmp, ['--version']).trim();
-  check('--version prints 0.9.0', version === '0.9.0', version);
+  check(`--version prints ${expectedVersion}`, version === expectedVersion, version);
 
   const onDisk = readdirSync(join(ROOT, 'registry'), { withFileTypes: true }).filter(
     (entry) => entry.isDirectory() && !entry.name.startsWith('_'),
