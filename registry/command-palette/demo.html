@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>command-palette · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./command-palette.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <button class="demo-btn demo-btn--accent" type="button" data-cmd-open>打开命令面板 <kbd>⌘K</kbd></button>
+      </div>
+      <p class="demo-note" data-cmd-picked>输入过滤 · ↑↓ 选择 · Enter 执行</p>
+    </main>
+
+    <dialog class="v-cmd" id="cmd-palette" aria-label="命令面板">
+      <div class="v-cmd__panel">
+        <div class="v-cmd__search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            class="v-cmd__input"
+            id="cmd-input"
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmd-list"
+            aria-autocomplete="list"
+            placeholder="搜索命令或页面"
+            autocomplete="off"
+          />
+          <kbd class="v-cmd__kbd">Esc</kbd>
+        </div>
+        <ul class="v-cmd__list" id="cmd-list" role="listbox" aria-label="命令列表"></ul>
+        <div class="v-cmd__foot">
+          <span><kbd class="v-cmd__kbd">↑</kbd><kbd class="v-cmd__kbd">↓</kbd> 选择</span>
+          <span><kbd class="v-cmd__kbd">↵</kbd> 执行</span>
+          <span><kbd class="v-cmd__kbd">Esc</kbd> 关闭</span>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var items = [
+          { id: 'dashboard', group: '导航', label: '打开仪表盘', hint: '查看今日流量与错误趋势', shortcut: 'G D', keywords: 'dashboard overview' },
+          { id: 'deploy', group: '导航', label: '查看部署记录', hint: '最近 20 次发布与回滚', shortcut: 'G R', keywords: 'deploy release' },
+          { id: 'logs', group: '导航', label: '搜索日志', hint: '按服务与关键字检索', shortcut: '/', keywords: 'logs search' },
+          { id: 'new', group: '操作', label: '新建项目', hint: '从模板或空仓库开始', shortcut: 'N', keywords: 'create new project' },
+          { id: 'invite', group: '操作', label: '邀请成员', hint: '通过邮箱添加协作者', keywords: 'invite member' },
+          { id: 'theme', group: '设置', label: '切换主题', hint: '跟随系统 / 深色 / 浅色', keywords: 'theme dark light' },
+          { id: 'billing', group: '设置', label: '账单与配额', hint: '查看用量与发票', keywords: 'billing quota' }
+        ];
+
+        var dialog = document.getElementById('cmd-palette');
+        var input = document.getElementById('cmd-input');
+        var list = document.getElementById('cmd-list');
+        var openBtn = document.querySelector('[data-cmd-open]');
+        var picked = document.querySelector('[data-cmd-picked]');
+        var active = 0;
+        var filtered = [];
+
+        function choose(item) {
+          picked.textContent = '已执行：' + item.label;
+          dialog.close();
+        }
+
+        function paint() {
+          var keyword = input.value.trim().toLowerCase();
+          filtered = keyword
+            ? items.filter(function (item) {
+                return (item.label + ' ' + item.group + ' ' + item.keywords).toLowerCase().indexOf(keyword) !== -1;
+              })
+            : items;
+          if (active >= filtered.length) active = 0;
+          var html = '';
+          var lastGroup = null;
+          filtered.forEach(function (item, index) {
+            if (item.group !== lastGroup) {
+              html += '<li class="v-cmd__group" role="presentation">' + item.group + '</li>';
+              lastGroup = item.group;
+            }
+            html +=
+              '<li class="v-cmd__item" id="cmd-opt-' + index + '" data-index="' + index + '" role="option"' +
+              ' aria-selected="' + (index === active ? 'true' : 'false') + '"' +
+              ' data-active="' + (index === active ? 'true' : 'false') + '">' +
+              '<span class="v-cmd__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5M13 17h6" /></svg></span>' +
+              '<span class="v-cmd__text"><span class="v-cmd__label">' + item.label + '</span>' +
+              '<span class="v-cmd__hint">' + item.hint + '</span></span>' +
+              (item.shortcut ? '<kbd class="v-cmd__kbd">' + item.shortcut + '</kbd>' : '') +
+              '</li>';
+          });
+          if (!filtered.length) {
+            html = '<li class="v-cmd__empty" role="presentation">没有匹配的命令</li>';
+          }
+          list.innerHTML = html;
+          if (filtered.length) {
+            input.setAttribute('aria-activedescendant', 'cmd-opt-' + active);
+          } else {
+            input.removeAttribute('aria-activedescendant');
+          }
+        }
+
+        function openPalette() {
+          if (dialog.open) return;
+          input.value = '';
+          active = 0;
+          paint();
+          dialog.showModal();
+          input.focus();
+        }
+
+        openBtn.addEventListener('click', openPalette);
+
+        input.addEventListener('input', function () {
+          active = 0;
+          paint();
+        });
+
+        input.addEventListener('keydown', function (event) {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (filtered.length) active = (active + 1) % filtered.length;
+            paint();
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (filtered.length) active = (active - 1 + filtered.length) % filtered.length;
+            paint();
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (filtered[active]) choose(filtered[active]);
+          }
+        });
+
+        list.addEventListener('pointermove', function (event) {
+          var row = event.target.closest('.v-cmd__item');
+          if (!row) return;
+          var index = Number(row.dataset.index);
+          if (index !== active) {
+            active = index;
+            paint();
+          }
+        });
+
+        list.addEventListener('click', function (event) {
+          var row = event.target.closest('.v-cmd__item');
+          if (!row) return;
+          var item = filtered[Number(row.dataset.index)];
+          if (item) choose(item);
+        });
+
+        dialog.addEventListener('cancel', function (event) {
+          event.preventDefault();
+          dialog.close();
+        });
+
+        dialog.addEventListener('click', function (event) {
+          if (event.target === dialog) dialog.close();
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            if (dialog.open) dialog.close();
+            else openPalette();
+          }
+        });
+
+        paint();
+        dialog.showModal();
+        input.focus();
+      })();
+    </script>
+  </body>
+</html>

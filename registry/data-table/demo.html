@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>data-table · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./data-table.css" />
+    <style>
+      .demo-stage {
+        width: 100%;
+      }
+
+      .demo .v-table {
+        width: 600px;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-table" data-table data-striped="false">
+        <div class="v-table__scroll" tabindex="0" role="region" aria-label="数据表格，可横向滚动">
+          <table class="v-table__table">
+            <thead>
+              <tr>
+                <th class="v-table__th v-table__check" scope="col">
+                  <input class="v-table__box" type="checkbox" data-check-all aria-label="全选当前行" />
+                </th>
+                <th class="v-table__th" scope="col" aria-sort="ascending">
+                  <button class="v-table__sort" type="button" data-sort="name">
+                    服务
+                    <svg class="v-table__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" /></svg>
+                  </button>
+                </th>
+                <th class="v-table__th" scope="col">环境</th>
+                <th class="v-table__th" scope="col">状态</th>
+                <th class="v-table__th" scope="col" data-align="right">
+                  <button class="v-table__sort" type="button" data-sort="latency">
+                    延迟
+                    <svg class="v-table__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" /></svg>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="v-table__row" data-selected="false" data-name="网关服务" data-latency="18">
+                <td class="v-table__td v-table__check">
+                  <input class="v-table__box" type="checkbox" aria-label="选择 网关服务" />
+                </td>
+                <td class="v-table__td">网关服务</td>
+                <td class="v-table__td">生产</td>
+                <td class="v-table__td">运行中</td>
+                <td class="v-table__td" data-align="right">18 ms</td>
+              </tr>
+              <tr class="v-table__row" data-selected="true" data-name="计费服务" data-latency="42">
+                <td class="v-table__td v-table__check">
+                  <input class="v-table__box" type="checkbox" aria-label="选择 计费服务" checked />
+                </td>
+                <td class="v-table__td">计费服务</td>
+                <td class="v-table__td">生产</td>
+                <td class="v-table__td">运行中</td>
+                <td class="v-table__td" data-align="right">42 ms</td>
+              </tr>
+              <tr class="v-table__row" data-selected="false" data-name="搜索索引" data-latency="31">
+                <td class="v-table__td v-table__check">
+                  <input class="v-table__box" type="checkbox" aria-label="选择 搜索索引" />
+                </td>
+                <td class="v-table__td">搜索索引</td>
+                <td class="v-table__td">预发</td>
+                <td class="v-table__td">构建中</td>
+                <td class="v-table__td" data-align="right">31 ms</td>
+              </tr>
+              <tr class="v-table__row" data-selected="false" data-name="通知队列" data-latency="27">
+                <td class="v-table__td v-table__check">
+                  <input class="v-table__box" type="checkbox" aria-label="选择 通知队列" />
+                </td>
+                <td class="v-table__td">通知队列</td>
+                <td class="v-table__td">生产</td>
+                <td class="v-table__td">运行中</td>
+                <td class="v-table__td" data-align="right">27 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="demo-note">点表头排序 · 勾选整行点亮 · 全选支持半选</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('[data-table]').forEach(function (root) {
+          var tbody = root.querySelector('tbody');
+          var rows = Array.prototype.slice.call(tbody.querySelectorAll('.v-table__row'));
+          var head = root.querySelector('[data-check-all]');
+          var boxes = rows.map(function (row) {
+            return row.querySelector('input[type="checkbox"]');
+          });
+
+          function syncHead() {
+            var checked = boxes.filter(function (box) {
+              return box.checked;
+            }).length;
+            head.checked = checked === boxes.length;
+            head.indeterminate = checked > 0 && checked < boxes.length;
+          }
+
+          function paintRows() {
+            rows.forEach(function (row, index) {
+              row.dataset.selected = boxes[index].checked ? 'true' : 'false';
+            });
+            syncHead();
+          }
+
+          boxes.forEach(function (box) {
+            box.addEventListener('change', paintRows);
+          });
+
+          head.addEventListener('change', function () {
+            boxes.forEach(function (box) {
+              box.checked = head.checked;
+            });
+            paintRows();
+          });
+
+          root.querySelectorAll('[data-sort]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var th = btn.closest('th');
+              var key = btn.dataset.sort;
+              var dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+              root.querySelectorAll('th[aria-sort]').forEach(function (other) {
+                if (other !== th) other.removeAttribute('aria-sort');
+              });
+              th.setAttribute('aria-sort', dir);
+              var sorted = rows.slice().sort(function (a, b) {
+                var left = a.dataset[key];
+                var right = b.dataset[key];
+                var order = key === 'latency'
+                  ? Number(left) - Number(right)
+                  : left.localeCompare(right, 'zh-CN');
+                return dir === 'descending' ? -order : order;
+              });
+              sorted.forEach(function (row, index) {
+                tbody.appendChild(row);
+                rows = sorted;
+                boxes = rows.map(function (item) {
+                  return item.querySelector('input[type="checkbox"]');
+                });
+              });
+            });
+          });
+
+          paintRows();
+        });
+      })();
+    </script>
+  </body>
+</html>

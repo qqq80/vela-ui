@@ -1,0 +1,26 @@
+{
+  "name": "scroll-area",
+  "title": "Scroll Area",
+  "titleZh": "滚动区域",
+  "category": "surface",
+  "order": 73,
+  "description": "细滚动条的受限滚动容器：最大高度内滚动，两端留白，滚动条滑块圆角并与强调色混合反馈，支持键盘聚焦后用方向键 / PageDown 滚动，内置区域语义。",
+  "descriptionEn": "A bounded scroll container with a slim scrollbar: it scrolls within a max height, the thumb is rounded and blends toward the accent on hover, keyboard focus allows arrow / PageDown scrolling, and the region carries a label.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "scroll",
+    "overflow",
+    "layout",
+    "模块-布局"
+  ],
+  "a11y": "容器可聚焦（tabindex=0）并带 role=region 与 aria-label，键盘可直接滚动内容；焦点环 2px 主色；列表使用 ul / li 结构；滚动条仅作视觉装饰，不改变原生滚动行为。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 340
+}

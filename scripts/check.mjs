@@ -18,6 +18,7 @@ const CONSTRAINTS = JSON.parse(readFileSync(join(ROOT, 'constraints.json'), 'utf
 const BUDGET = {
   cssGzip: CONSTRAINTS.budgets.component.cssGzip,
   jsxGzip: CONSTRAINTS.budgets.component.wrapperGzip,
+  wrapperGzip: CONSTRAINTS.budgets.component.wrapperGzip,
   vueGzip: CONSTRAINTS.budgets.component.wrapperGzip,
   svelteGzip: CONSTRAINTS.budgets.component.wrapperGzip,
   coreGzip: CONSTRAINTS.budgets.component.coreGzip,

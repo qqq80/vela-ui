@@ -1,0 +1,68 @@
+/* Vela UI · separator
+   Dependencies: tokens only. Variants: horizontal | vertical (via data-orientation) */
+
+.v-sep {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--v-s-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--v-muted);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.v-sep::before,
+.v-sep::after {
+  content: '';
+  flex: 1 1 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--v-border-strong) 18%,
+    var(--v-border-strong) 82%,
+    transparent
+  );
+}
+
+.v-sep[data-label='false']::after {
+  display: none;
+}
+
+.v-sep[data-orientation='vertical'] {
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  min-height: 20px;
+  align-self: stretch;
+  gap: var(--v-s-2);
+}
+
+.v-sep[data-orientation='vertical']::before,
+.v-sep[data-orientation='vertical']::after {
+  width: 1px;
+  height: auto;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--v-border-strong) 18%,
+    var(--v-border-strong) 82%,
+    transparent
+  );
+}
+
+.v-sep__label {
+  flex: none;
+  color: var(--v-muted);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-sep {
+    transition: none;
+  }
+}

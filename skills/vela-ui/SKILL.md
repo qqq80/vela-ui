@@ -1,6 +1,6 @@
 ---
 name: vela-ui
-description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 74 components across micro-interactions, text effects, form fields, navigation, loading feedback, data display, overlays, cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
+description: Add Vela UI components (framework-agnostic, token-driven CSS motion kit) to a project. Use when the user asks for animated UI components, micro-interactions, text effects, modals, toasts, accordions, spotlight/tilt cards, or wants UI motion driven by CSS custom properties. Includes 88 components across micro-interactions, text effects, form fields, navigation, loading feedback, data display, overlays, cards and WebGL/CSS scene motion (galleries, carousels, poster walls).
 ---
 
 # Vela UI skill
@@ -28,14 +28,15 @@ Vela UI components are plain CSS + a few lines of progressive-enhancement JS, wi
 - Read `DESIGN.md` / `/design.html` before inventing a style: atmosphere, colour roles, motion decision table and anti-patterns are written there.
 - Empty states use `empty-state` (art + one reason + one optional action) — never a bare 「暂无数据」.
 - Quantity tuning uses `number-stepper` (−/+ around an editable value, clamped to `[min, max]`); multi-step progress uses `stepper-flow`.
-- Form fields: single-line text uses `text-field`, multi-line uses `textarea-field`, dropdown choice uses `select-field`, radio / checkbox sets use `choice-group`. Destructive confirms use `confirm-dialog`; status labels use `badge`.
+- Form fields: single-line text uses `text-field`, multi-line uses `textarea-field`, dropdown choice uses `select-field`, radio / checkbox sets use `choice-group`, dates use `date-picker`, field-level validation uses `form-field`. Destructive confirms use `confirm-dialog`; status labels use `badge`.
+- Navigation & layout: top navigation uses `navbar`, collapsible side navigation uses `sidebar`, horizontal app menus use `menubar`, dividers use `separator`, bounded scrolling panels use `scroll-area`, split panes use `resizable`. Tabular data uses `data-table`, hierarchies use `tree`, user avatars use `avatar`, loading indicators use `spinner`, command menus use `command-palette`, hover details use `hover-card`.
 
-## Catalog (74)
+## Catalog (88)
 
-micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button · like-button · rating-stars · segmented-control · pin-input · text-field · select-field · choice-group · textarea-field · slider-range · number-stepper · badge · pagination-bar · breadcrumb-trail · stepper-flow · progress-meter · loading-button · file-drop · dock · shimmer-button
+micro: toggle-switch · check-draw · input-feedback · tabs-slide · theme-toggle · ripple-button · magnetic-button · copy-button · like-button · rating-stars · segmented-control · pin-input · text-field · select-field · choice-group · textarea-field · slider-range · number-stepper · badge · pagination-bar · breadcrumb-trail · stepper-flow · progress-meter · loading-button · file-drop · dock · shimmer-button · date-picker · spinner · separator · form-field
 text: text-reveal · shimmer-text · digit-roll · typewriter · text-scramble · word-rotate · marquee · gradient-text · count-up · split-text · highlight-marker · blur-text
-overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-menu · drawer-sheet · popover · context-menu · lightbox · banner · confirm-dialog · sheet-bottom · scroll-progress
-surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards · skeleton-loader · avatar-stack · timeline-rail · animated-list · bento-grid · empty-state
+overlay: modal-scale · toast-stack · accordion-morph · tooltip · dropdown-menu · drawer-sheet · popover · context-menu · lightbox · banner · confirm-dialog · sheet-bottom · scroll-progress · command-palette · hover-card · menubar
+surface: aurora-bg · spotlight-card · tilt-card · glow-card · border-beam · flip-card · glass-card · stack-cards · skeleton-loader · avatar-stack · timeline-rail · animated-list · bento-grid · empty-state · data-table · navbar · sidebar · avatar · scroll-area · tree · resizable
 motion: tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery · orbiting-circles · meteors
 
 ## Blocks (6)

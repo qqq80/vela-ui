@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>resizable · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./resizable.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-resize" data-resize data-direction="horizontal">
+        <div class="v-resize__pane" style="flex-basis: 42%">
+          <span class="v-resize__title">文件</span>
+          <span class="v-resize__hint">src/components</span>
+          <span class="v-resize__hint">number-stepper.jsx</span>
+          <span class="v-resize__hint">select-field.jsx</span>
+        </div>
+        <div
+          class="v-resize__handle"
+          role="separator"
+          aria-orientation="vertical"
+          aria-valuenow="42"
+          aria-valuemin="24"
+          aria-valuemax="76"
+          aria-label="调整面板大小"
+          tabindex="0"
+          data-dragging="false"
+        >
+          <span class="v-resize__grip" aria-hidden="true"></span>
+        </div>
+        <div class="v-resize__pane v-resize__pane--end">
+          <span class="v-resize__title">预览</span>
+          <span class="v-resize__hint">export default function NumberStepper()</span>
+          <span class="v-resize__hint">拖动手柄改变左右比例，松开后保持</span>
+        </div>
+      </div>
+      <p class="demo-note" data-resize-note>面板比例 42%</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('[data-resize]').forEach(function (root) {
+          var handle = root.querySelector('.v-resize__handle');
+          var startPane = root.querySelector('.v-resize__pane');
+          var note = document.querySelector('[data-resize-note]');
+          var min = 24;
+          var max = 76;
+          var size = 42;
+          var drag = null;
+
+          function apply(next) {
+            var clamped = Math.round(Math.min(max, Math.max(min, next)));
+            size = clamped;
+            startPane.style.flexBasis = clamped + '%';
+            handle.setAttribute('aria-valuenow', String(clamped));
+            if (note) note.textContent = '面板比例 ' + clamped + '%';
+          }
+
+          handle.addEventListener('pointerdown', function (event) {
+            var rect = root.getBoundingClientRect();
+            drag = { start: event.clientX, size: size, length: rect.width };
+            handle.setPointerCapture(event.pointerId);
+            handle.dataset.dragging = 'true';
+          });
+
+          handle.addEventListener('pointermove', function (event) {
+            if (!drag) return;
+            apply(drag.size + ((event.clientX - drag.start) / drag.length) * 100);
+          });
+
+          function end(event) {
+            if (!drag) return;
+            drag = null;
+            handle.dataset.dragging = 'false';
+            if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+          }
+
+          handle.addEventListener('pointerup', end);
+          handle.addEventListener('pointercancel', end);
+
+          handle.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              apply(size - 2);
+            } else if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              apply(size + 2);
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              apply(min);
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              apply(max);
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

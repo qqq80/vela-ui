@@ -1,0 +1,31 @@
+{
+  "name": "command-palette",
+  "title": "Command Palette",
+  "titleZh": "命令面板",
+  "category": "overlay",
+  "order": 66,
+  "description": "⌘K 命令面板：原生 dialog 顶部对齐弹出，搜索框实时过滤分组命令，↑↓ 移动高亮、Enter 执行、Esc 关闭，支持每项快捷键提示与「没有匹配」空态。",
+  "descriptionEn": "A ⌘K command palette on the native dialog, pinned near the top: the search field filters grouped commands as you type, arrow keys move the highlight, Enter runs, Esc closes, with per-item shortcut hints and a no-match empty state.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "overlay",
+    "command",
+    "search",
+    "dialog",
+    "模块-浮层"
+  ],
+  "a11y": "使用原生 dialog + showModal()，焦点圈定、Esc 与遮罩由浏览器负责；搜索框 role=combobox + aria-controls 指向列表 + aria-activedescendant 跟随高亮项，列表 role=listbox、条目 role=option + aria-selected，分组标题 role=presentation；无匹配时给出文字空态；Esc 关闭后焦点回到打开前的元素。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 4096
+  },
+  "previewHeight": 480
+}

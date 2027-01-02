@@ -1,0 +1,31 @@
+{
+  "name": "tree",
+  "title": "Tree",
+  "titleZh": "树形视图",
+  "category": "surface",
+  "order": 76,
+  "description": "文件树 / 层级列表：展开收起箭头旋转，缩进表达层级，选中项浅强调底色；容器聚焦后 ↑↓ 移动、→ 展开或进入子级、← 收起或回到父级、Home / End 跳首尾、Enter 选中。",
+  "descriptionEn": "A file or hierarchy tree: rotating disclosure arrows, indentation for depth and a tinted fill for the selected row; with the container focused, arrows move, expand or collapse, Home / End jump to the ends and Enter selects.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "tree",
+    "hierarchy",
+    "file",
+    "navigation",
+    "模块-展示"
+  ],
+  "a11y": "容器 role=tree + aria-label 且可聚焦，焦点由 aria-activedescendant 指向当前条目；每个条目 role=treeitem，带 aria-level 表达层级、aria-expanded 表达展开、aria-selected 表达选中；键盘 ↑↓ / ← → / Home / End / Enter 全支持；箭头 svg 标 aria-hidden，焦点环 2px 主色。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 4096
+  },
+  "previewHeight": 400
+}

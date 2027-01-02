@@ -1,0 +1,31 @@
+{
+  "name": "menubar",
+  "title": "Menubar",
+  "titleZh": "菜单栏",
+  "category": "overlay",
+  "order": 75,
+  "description": "桌面式横向菜单栏：顶层菜单项可点击展开，← → 在菜单之间切换并联动展开，↑↓ / Home / End 在条目间移动，Enter 执行，Esc 收起并把焦点还给触发项，支持快捷键标注。",
+  "descriptionEn": "A desktop-style menu bar: top-level menus open on click, left and right arrows move between them and keep an open menu in sync, arrows / Home / End move inside the list, Enter runs, Esc closes back to the trigger, with shortcut labels.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "overlay",
+    "menu",
+    "menubar",
+    "navigation",
+    "模块-浮层"
+  ],
+  "a11y": "按 ARIA menubar 模式实现：顶层 role=menubar，触发项 role=menuitem + aria-haspopup=menu + aria-expanded + aria-controls；列表 role=menu、aria-labelledby 指向触发项，焦点落在菜单容器并用 aria-activedescendant 指向高亮条目，条目 role=menuitem；↑↓ / Home / End 移动、Enter 选择、Esc 归还焦点、← → 切换菜单。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 4096
+  },
+  "previewHeight": 340
+}

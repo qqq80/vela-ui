@@ -1,0 +1,28 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "titleZh": "加载指示器",
+  "category": "micro",
+  "order": 69,
+  "description": "三档尺寸的圆环加载指示器：底环用边框色、前景弧用强调色持续旋转，弧线长短随节奏伸缩，支持 accent / muted 两种语气；label 以视觉隐藏文字提供给读屏。",
+  "descriptionEn": "A three-size ring spinner: a border-coloured track with an accent arc that spins continuously and stretches its stroke as it goes, in accent and muted tones, with a visually hidden label for screen readers.",
+  "variants": [
+    "sm",
+    "md",
+    "lg"
+  ],
+  "deps": [],
+  "tags": [
+    "loading",
+    "spinner",
+    "status",
+    "模块-反馈"
+  ],
+  "a11y": "外层 role=status + aria-live=polite，label 文本视觉隐藏但可被读屏播报；圆环 svg 标 aria-hidden 不进入无障碍树；减弱动态时停止全部旋转与伸缩，弧线以静态弧段呈现。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 280
+}

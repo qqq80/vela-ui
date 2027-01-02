@@ -1,0 +1,99 @@
+/* Vela UI · avatar
+   Dependencies: tokens only. Variants: sm | md | lg (via data-size) */
+
+.v-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-full);
+  background: color-mix(in srgb, var(--v-accent) 16%, var(--v-surface-2));
+  color: var(--v-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+  transition: background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-avatar,
+.v-avatar * {
+  box-sizing: border-box;
+}
+
+.v-avatar[data-size='sm'] {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.v-avatar[data-size='lg'] {
+  width: 56px;
+  height: 56px;
+  font-size: 19px;
+}
+
+.v-avatar[data-shape='square'] {
+  border-radius: var(--v-r-2);
+}
+
+.v-avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.v-avatar__initials {
+  letter-spacing: 0.01em;
+}
+
+.v-avatar__status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--v-bg);
+  border-radius: var(--v-r-full);
+  background: var(--v-muted);
+}
+
+.v-avatar[data-size='sm'] .v-avatar__status {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+}
+
+.v-avatar[data-size='lg'] .v-avatar__status {
+  width: 13px;
+  height: 13px;
+}
+
+.v-avatar[data-status='online'] .v-avatar__status {
+  background: var(--v-success);
+}
+
+.v-avatar[data-status='busy'] .v-avatar__status {
+  background: var(--v-danger);
+}
+
+.v-avatar[data-status='away'] .v-avatar__status {
+  background: var(--v-warning);
+}
+
+.v-avatar[data-status='offline'] .v-avatar__status {
+  background: var(--v-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-avatar {
+    transition: none;
+  }
+}

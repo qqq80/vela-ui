@@ -5,7 +5,7 @@
 框架无关、令牌驱动、源码可拷的动效 UI 组件库。组件只有一份纯 CSS + 少量渐进增强脚本，外面套一层薄的 React / Vue 3 / Svelte 5 封装，也可以完全不用框架、直接写 HTML；所有时长、缓动、位移、模糊、缩放只从 `tokens.css` 取值。
 
 [![ci](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/qqq80/vela-ui/actions/workflows/ci.yml)
-![components](https://img.shields.io/badge/components-74%20%2F%205%20categories-c8f751)
+![components](https://img.shields.io/badge/components-88%20%2F%205%20categories-c8f751)
 ![wrappers](https://img.shields.io/badge/wrappers-React%20%C2%B7%20Vue%203%20%C2%B7%20Svelte%205-c8f751)
 ![deps](https://img.shields.io/badge/runtime%20deps-0-c8f751)
 ![license](https://img.shields.io/badge/license-MIT-c8f751)
@@ -22,7 +22,7 @@
 | 动效风格 | 每个组件各写各的 `300ms ease` | **只认令牌**：`--v-dur-3`、`--v-ease-spring`… 改一处，全站跟着变 |
 | 框架绑定 | React only、Vue only 或纯 CSS only | **框架无关内核**：CSS + `data-*` 属性驱动，React / Vue 3 / Svelte 5 只是薄壳，同一套类名与行为 |
 | 无障碍 | 事后补 | `prefers-reduced-motion` **由令牌层兜底**，每个组件再加显式守卫；门禁强制 React / Vue / Svelte 三端 `aria-*` / `role` 语义一致 |
-| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；240 张视觉基线防回归（74 组件 + 6 blocks）；`check:taste` 管反模式与文档漂移 |
+| 质量 | 靠人工 review | **CI 门禁 + 真实验证**：裸时长、缺守卫、超体积直接挂；Vue/Svelte 在 Chromium 里真点一遍；282 张视觉基线防回归（88 组件 + 6 blocks）；`check:taste` 管反模式与文档漂移 |
 | 设计语言 | 只有令牌数值 | **[`DESIGN.md`](./DESIGN.md) 可查**：气质、颜色角色、交互四态、动效决策表、反模式；站点 `/design.html` 由它直接渲染，能自动化的部分由门禁强制 |
 
 ## 参考与同类项目
@@ -107,7 +107,7 @@ node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion c
 
 ### MCP server（给编码代理）
 
-`packages/mcp/` 提供零依赖的 stdio MCP server，把 74 个组件、6 个 blocks、预设与令牌暴露成 6 个工具：`search_components` / `get_component` / `list_blocks` / `get_block` / `list_presets` / `get_tokens`。任何支持 stdio MCP 的客户端（Antigravity、Claude Code、Cursor…）都能直接检索与取源码：
+`packages/mcp/` 提供零依赖的 stdio MCP server，把 88 个组件、6 个 blocks、预设与令牌暴露成 6 个工具：`search_components` / `get_component` / `list_blocks` / `get_block` / `list_presets` / `get_tokens`。任何支持 stdio MCP 的客户端（Antigravity、Claude Code、Cursor…）都能直接检索与取源码：
 
 ```json
 {
@@ -121,7 +121,7 @@ node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion c
 
 ### 场景区块（Blocks）
 
-区块只做组合：把现有组件装配成可直接粘走的整页版块，**不改 `registry/` 任何文件**，组件计数仍是 74。每个区块只多一份布局 CSS、一份可选的渐进增强脚本和一段 HTML 片段，全部走 `--v-*` 令牌并自带 reduced-motion 守卫。
+区块只做组合：把现有组件装配成可直接粘走的整页版块，**不改 `registry/` 任何文件**，组件计数仍是 88。每个区块只多一份布局 CSS、一份可选的渐进增强脚本和一段 HTML 片段，全部走 `--v-*` 令牌并自带 reduced-motion 守卫。
 
 ```bash
 node packages/cli/bin/vela.mjs add --block pricing-card            # 区块 + 5 个依赖组件
@@ -179,7 +179,7 @@ const lossless = ref(true);
 </label>
 ```
 
-## 组件目录（74 个 / 5 类）
+## 组件目录（88 个 / 5 类）
 
 | 类别 | 组件 | 一句话 |
 |---|---|---|
@@ -210,6 +210,10 @@ const lossless = ref(true);
 | | `stepper-flow` | 横向 / 纵向步骤条，完成项变对勾并点亮连线 |
 | | `progress-meter` | 条形 / 环形进度，数值缓动，百分比可隐藏 |
 | | `loading-button` | 受控三态按钮：加载旋转、成功描对勾并轻弹 |
+| | `date-picker` | 浮动标签日历输入：键入 YYYY-MM-DD 或点日历展开，切换月份，min / max 禁用越界日期 |
+| | `spinner` | 三档圆环加载指示器，前景弧随节奏伸缩，accent / muted 两种语气 |
+| | `separator` | 水平 / 垂直分割线，两端向透明淡出，可带中间标签 |
+| | `form-field` | 字段级校验封装：标签 + 必填徽标 + 输入框 + 提示 / 错误二选一 |
 | **text** 文本与数字 | `text-reveal` | 标题按行从遮罩下升起，stagger 令牌错开 |
 | | `shimmer-text` | 背景裁剪流光，不复制文本节点 |
 | | `digit-roll` | 每位数字一列滚轮，按位独立滚动 |
@@ -232,6 +236,9 @@ const lossless = ref(true);
 | | `lightbox` | 缩略图打开原生 `dialog` 灯箱，自带焦点圈定 |
 | | `banner` | 可关闭公告条，高度与透明度一起收起，三种语气 |
 | | `confirm-dialog` | 确认弹窗：原生 dialog + 遮罩，标题、说明与取消 / 确认，danger 语气用于不可逆操作 |
+| | `command-palette` | ⌘K 命令面板：原生 dialog 顶部弹出，搜索实时过滤分组，↑↓ 移动、Enter 执行 |
+| | `hover-card` | 悬停 / 聚焦展开的富信息卡片，支持上下两个方向，移出或失焦收起 |
+| | `menubar` | 桌面式横向菜单栏：← → 切换菜单，↑↓ / Home / End 移动，Esc 归还焦点 |
 | **surface** 背景与卡片 | `aurora-bg` | 三团模糊色斑不同周期漂移，纯 CSS |
 | | `spotlight-card` | 指针聚光同时点亮填充与 1px 描边（mask 合成） |
 | | `tilt-card` | 3D 倾斜，内容层 `translateZ` 浮起 + 高光跟随 |
@@ -249,6 +256,13 @@ const lossless = ref(true);
 | | `avatar-stack` | 重叠头像悬停展开，首字母回退、状态圆点与 +N 溢出 |
 | | `timeline-rail` | 竖直轨迹串联时间与事件，当前节点带强调色光环 |
 | | `empty-state` | 空态三件套：说明「这里会有什么」的图形 + 一句为什么空 + 一个可选动作，起步 / 无结果 / 出错三种语气 |
+| | `data-table` | 可排序、可勾选表格：表头排序按钮带 `aria-sort`，行选中整行点亮，全选支持半选态 |
+| | `navbar` | 胶囊顶部导航：当前项 `aria-current` + 强调色指示点，窄屏收进菜单面板 |
+| | `sidebar` | 可折叠侧边导航：236px ↔ 68px，当前项左强调条，折叠后文字留给读屏 |
+| | `avatar` | 单个用户头像：断图回退首字母、三档尺寸、圆形 / 圆角方形与状态圆点 |
+| | `scroll-area` | 细滚动条的受限滚动容器，可聚焦后用方向键 / PageDown 滚动 |
+| | `tree` | 文件树 / 层级列表：箭头旋转 + 缩进，键盘展开、进入子级、选中 |
+| | `resizable` | 双栏可拖拽分隔面板：手柄拖动改比例，方向键微调、Home / End 到边界 |
 | **motion** 场景动效 | `tilt-gallery` | 相册卡片堆扇形展开，点开倾斜翻转，关闭时按缩略图当前角度飞回 |
 | | `scroll-stack` | 卡片随滚动吸附叠放，被盖住的卡片缩小变暗 |
 | | `depth-carousel` | 卡片沿 Z 轴排成纵深轨道，拖拽 / 滚轮 / 方向键 / 圆点切换 |
@@ -263,17 +277,18 @@ const lossless = ref(true);
 
 | 模块 | 组件 |
 |---|---|
-| 表单输入（13） | toggle-switch · check-draw · input-feedback · rating-stars · segmented-control · pin-input · text-field · select-field · choice-group · textarea-field · slider-range · **number-stepper** · **file-drop** |
-| 导航（6） | tabs-slide · pagination-bar · breadcrumb-trail · stepper-flow · **dock** · **scroll-progress** |
-| 反馈与加载（6） | toast-stack · banner · progress-meter · skeleton-loader · empty-state · **scroll-progress** |
-| 数据展示（7） | count-up · digit-roll · rating-stars · avatar-stack · timeline-rail · **animated-list** · badge |
-| 浮层与菜单（9） | tooltip · dropdown-menu · popover · modal-scale · drawer-sheet · context-menu · lightbox · **sheet-bottom** · confirm-dialog |
+| 表单输入（15） | toggle-switch · check-draw · input-feedback · rating-stars · segmented-control · pin-input · text-field · select-field · choice-group · textarea-field · slider-range · **number-stepper** · **file-drop** · **date-picker** · **form-field** |
+| 导航（8） | tabs-slide · pagination-bar · breadcrumb-trail · stepper-flow · **dock** · **scroll-progress** · **navbar** · **sidebar** |
+| 反馈与加载（7） | toast-stack · banner · progress-meter · skeleton-loader · empty-state · **scroll-progress** · **spinner** |
+| 数据展示（10） | count-up · digit-roll · rating-stars · avatar-stack · timeline-rail · **animated-list** · badge · **data-table** · **tree** · **avatar** |
+| 浮层与菜单（12） | tooltip · dropdown-menu · popover · modal-scale · drawer-sheet · context-menu · lightbox · **sheet-bottom** · confirm-dialog · **command-palette** · **menubar** · **hover-card** |
 | 内容容器（9） | accordion-morph · flip-card · glass-card · glow-card · spotlight-card · tilt-card · border-beam · stack-cards · **bento-grid** |
+| 布局与分隔（3） | **separator** · **scroll-area** · **resizable** |
 | 文本动效（12） | text-reveal · shimmer-text · digit-roll · typewriter · text-scramble · word-rotate · marquee · gradient-text · count-up · split-text · highlight-marker · **blur-text** |
 | 操作按钮（7） | ripple-button · magnetic-button · copy-button · like-button · theme-toggle · loading-button · **shimmer-button** |
 | 场景动效（8） | tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery · **orbiting-circles** · **meteors** |
 
-加粗为本轮新增；`rating-stars`、`count-up` 等跨模块复用，所以各模块之和大于 74。
+加粗为本轮新增；`rating-stars`、`count-up` 等跨模块复用，所以各模块之和大于 88。
 
 每个组件页都公开：实时预览（可切明暗/减弱动效/重播）、CSS /（含核心 JS 时）JS / HTML / React / Vue / Svelte 源码、用到的令牌清单、无障碍说明、gzip 体积。6 个场景动效组件共用一份零依赖核心 `<slug>.js`（无 import、无第三方库，WebGL 组件用裸 WebGL2 + rAF 补间），三框架封装只做挂载与销毁，CLI 安装时自动一并带上。
 
@@ -331,8 +346,8 @@ DESIGN.md        设计语言基准：气质 / 颜色角色 / 字体 / 表面 / 
 skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
   frameworks/    React / Vue / Svelte 真实交互测试页（Vite 构建）
-  visual/        240 张视觉基线（74 组件 + 6 blocks × light / dark / reduced-motion）
-apps/docs/       构建产物：index / 74 个组件页 / blocks 画廊与详情 / presets 预设画廊 / design 设计语言 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
+  visual/        282 张视觉基线（88 组件 + 6 blocks × light / dark / reduced-motion）
+apps/docs/       构建产物：index / 88 个组件页 / blocks 画廊与详情 / presets 预设画廊 / design 设计语言 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
 .github/         CI（verify + a11y + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 
@@ -357,9 +372,9 @@ apps/docs/       构建产物：index / 74 个组件页 / blocks 画廊与详情
 
 预设层由 `npm run check:presets` 单独守门：键集合、WCAG AA 对比度、时长单调、reduced-motion 收敛、Figma 适配一致与默认零漂移。
 
-无障碍由 `npm run test:a11y` 单独守门：axe-core 扫 17 个关键页 × 深 / 浅两套（减弱动态模式下取样避免动画误报），只报 serious / critical，与 `a11y-baseline.json` 对比只拦新增；当前 0 条。
+无障碍由 `npm run test:a11y` 单独守门：axe-core 扫 31 个关键页 × 深 / 浅两套（减弱动态模式下取样避免动画误报），只报 serious / critical，与 `a11y-baseline.json` 对比只拦新增；当前 0 条。
 
-区块层由 `npm run check:blocks` 单独守门（L1 的 74 组件门禁一条不放宽）：
+区块层由 `npm run check:blocks` 单独守门（L1 的 88 组件门禁一条不放宽）：
 
 1. **元数据与白名单** — `meta.uses` 每个 slug 必须是 `registry/` 里真实存在的组件，且 `block.html` 必须真的用到了它的类；推荐预设必须在预设目录里
 2. **命名空间隔离** — `block.css` 只能定义 `.v-block` / `.vb-<name>__*`，`block.html` 只能用自有类名与 `meta.uses` 组件的类名，防止重复造组件或串改
@@ -368,7 +383,7 @@ apps/docs/       构建产物：index / 74 个组件页 / blocks 画廊与详情
 5. **体积预算** — 布局 CSS ≤ 4 KB gzip，增强 JS ≤ 2 KB gzip，零 import / require
 6. **产物一致** — 构建出的 demo、`r/blocks/<name>.json`（`registry:block`，`registryDependencies` 指向各组件）、`r/blocks/index.json`、`blocks.html` 与 `blocks/<name>.html` 必须与源码逐字节一致
 
-当前 74 个组件 CSS 合计 **59.3 KB (gzip)**，零依赖核心 JS 合计 **41.6 KB (gzip)**，三种封装合计 **128.7 KB (gzip)**，运行时依赖 **0**。默认体积预算 CSS / 封装 1536 B、核心 2048 B；6 个场景动效组件在 `meta.budget` 里显式提额（上限 CSS 8192 / 核心 16384 / 封装 4096 B），门禁只认显式声明。
+当前 88 个组件 CSS 合计 **72.1 KB (gzip)**，零依赖核心 JS 合计 **41.6 KB (gzip)**，三种封装合计 **167.8 KB (gzip)**，运行时依赖 **0**。默认体积预算 CSS / 封装 1536 B、核心 2048 B；14 个组件在 `meta.budget` 里显式提额（6 个场景动效 + 命令面板 / 日期选择 / 侧栏 / 树 / 可拖拽分隔等交互组件；上限 CSS 8192 / 核心 16384 / 封装 4096 B），门禁只认显式声明。
 
 ## 测试与验证
 
@@ -379,10 +394,10 @@ apps/docs/       构建产物：index / 74 个组件页 / blocks 画廊与详情
 | `npm run check:taste` | 品味审计：8 条反模式与文档漂移规则（emoji 图标、占位文案、`transition: all`、纯黑、DESIGN 令牌存在性、README 计数与体积汇总、首页 bento） |
 | `npm run check:blocks` | 场景区块门禁：组件白名单、命名空间隔离、令牌纯净度、reduced-motion 守卫、4 KB / 2 KB 体积预算与构建产物一致性 |
 | `npm run test:cli` | 隔离目录实测 CLI 的布尔 flag、安装、`preset --list` 与 `init` |
-| `npm run test:a11y` | axe-core 扫描 17 页 × 深浅两套，只拦新增 serious / critical（当前 0 条） |
+| `npm run test:a11y` | axe-core 扫描 31 页 × 深浅两套，只拦新增 serious / critical（当前 0 条） |
 | `npm run test:mcp` | 起 `packages/mcp/bin/vela-mcp.mjs` 走 stdio JSON-RPC：initialize / tools/list / 6 个工具 / 错误分支 |
-| `npm run test:frameworks` | Vite 构建 74 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 171 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、数字步进器边界夹紧、下拉选择键盘提交、单选复选切换、多行输入计数、确认弹窗 Esc 与确认、徽章语气、气泡与右键菜单、灯箱、横幅收起、输入框输入、滑杆方向键、分页切换、相册翻卡、滚动叠卡、纵深轮播、WebGL 海报墙、着色器滑块与弧形画廊…… |
-| `npm run visual` | 240 张截图（74 组件 + 6 blocks × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
+| `npm run test:frameworks` | Vite 构建 88 个组件的 React / Vue 3 / Svelte 5 测试页，Chromium 里真实操作 213 项：开关、标签滑动、校验、弹窗 Esc 与焦点圈定、通知堆叠、菜单键盘导航、抽屉、复制态、星级键盘、验证码自动跳格、数字步进器边界夹紧、下拉选择键盘提交、单选复选切换、多行输入计数、确认弹窗 Esc 与确认、徽章语气、数据表格排序与半选、日期选择、命令面板键盘选择、侧栏折叠、树键盘导航、可拖拽分隔、气泡与右键菜单、灯箱、横幅收起、输入框输入、滑杆方向键、分页切换、相册翻卡、滚动叠卡、纵深轮播、WebGL 海报墙、着色器滑块与弧形画廊…… |
+| `npm run visual` | 282 张截图（88 组件 + 6 blocks × light / dark / reduced-motion）与 `tests/visual/` 基线逐像素比对，允许 0.2% 差异 |
 | `npm run visual:update` | 有意改视觉时更新基线；diff 图写入 `tests/visual/diffs/` |
 
 视觉基线对无限动画做「暂停在固定时刻」处理，连跑两次为 0 像素差异。
@@ -406,8 +421,8 @@ npm run dev             # http://127.0.0.1:4173/index.html
 
 ## 路线图
 
-- [x] Vue 3 / Svelte 5 薄封装（74 × 2，已通过真实浏览器交互测试）
-- [x] 视觉回归 CI 对齐（240 张基线：74 组件 + 6 blocks × 明 / 暗 / reduced-motion；Linux 基线 + 字体锁定 + 固定 Chromium，CI 全绿，见 [PLAN §11](./PLAN.md)）
+- [x] Vue 3 / Svelte 5 薄封装（88 × 2，已通过真实浏览器交互测试）
+- [x] 视觉回归 CI 对齐（282 张基线：88 组件 + 6 blocks × 明 / 暗 / reduced-motion；Linux 基线 + 字体锁定 + 固定 Chromium，CI 全绿，见 [PLAN §11](./PLAN.md)）
 - [x] 组件扩充 13 → 27（v0.3）然后 27 → 41（v0.4：补微交互、文本特效、浮层与卡片，全部带三框架封装、跨框架断言与基线）
 - [x] 场景动效 `motion` 分类 41 → 47（v0.5：tilt-gallery · scroll-stack · depth-carousel · flying-posters · morph-slider · circular-gallery；零依赖核心 + 三框架薄包装，WebGL 组件用裸 WebGL2 + rAF，不引 gsap / ogl）
 - [x] 组件提案与投稿审核流程（issue / PR 模板、审核 SLA、[贡献者墙](./CONTRIBUTORS.md)）
@@ -417,6 +432,7 @@ npm run dev             # http://127.0.0.1:4173/index.html
 - [x] 品味落地：`empty-state` 空态组件（第 68 个）、首页 principles 改 bento 非对称布局、`check:taste` 品味审计（反模式 + 文档漂移）
 - [x] 数字步进器 `number-stepper`（第 69 个，输入取用参考 soft-card `.sc-stepper`）：圆形加减按钮 + 可输入数值、方向键 / PageUp·PageDown / 回车提交、边界夹紧与按钮禁用
 - [x] 表单与状态补齐（第 70–74 个）：`select-field` 下拉选择、`choice-group` 单选/复选组、`textarea-field` 多行输入、`confirm-dialog` 确认弹窗、`badge` 状态徽章
+- [x] 数据、导航与布局补齐（第 75–88 个）：`data-table` 数据表格、`date-picker` 日期选择、`command-palette` 命令面板、`navbar` 胶囊导航、`sidebar` 可折叠侧栏、`spinner` 加载指示、`avatar` 头像、`hover-card` 悬停卡片、`separator` 分隔线、`scroll-area` 滚动区、`form-field` 字段封装、`menubar` 菜单栏、`tree` 树、`resizable` 可拖拽分隔
 - [x] 场景 blocks 层协议与全部 6 个区块（独立门禁 `check:blocks`、blocks 画廊与详情页、`vela add --block`、`registry:block`，见 [PLAN-v05.md](./PLAN-v05.md)）
 - [ ] 18 张 blocks 专属视觉基线（仅 Linux CI 生成，6 个区块已齐、待接入）
 - [ ] npm 发布 `@vela-ui/cli` 与自定义域名（代码与 `npm pack` 已就绪，待填凭证 / DNS）

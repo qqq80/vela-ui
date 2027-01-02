@@ -1,0 +1,32 @@
+{
+  "name": "resizable",
+  "title": "Resizable",
+  "titleZh": "可调整面板",
+  "category": "surface",
+  "order": 77,
+  "description": "双栏可拖拽分隔面板：拖动中间手柄实时改变比例（限制在 min / max 之间），手柄支持方向键微调、Home / End 到边界，左 / 右或上 / 下两种分栏方向，拖动时手柄点亮强调色。",
+  "descriptionEn": "Two resizable panes with a draggable splitter: dragging the handle changes the ratio live within min / max, keyboard arrows nudge it, Home / End jump to the bounds, horizontal and vertical splits are supported, and the handle lights up in accent while dragging.",
+  "variants": [
+    "horizontal",
+    "vertical"
+  ],
+  "deps": [],
+  "tags": [
+    "layout",
+    "split",
+    "resize",
+    "panel",
+    "模块-布局"
+  ],
+  "a11y": "手柄用 role=separator，带 aria-orientation、aria-valuenow / valuemin / valuemax 与 aria-label；可聚焦并支持 ← → / ↑ ↓ 微调、Home / End 到边界；拖动用 pointer capture 实现，不依赖全局监听；焦点环 2px 主色，减弱动态时去掉过渡与回弹。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 3072
+  },
+  "previewHeight": 360
+}

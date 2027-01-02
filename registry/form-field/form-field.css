@@ -1,0 +1,109 @@
+/* Vela UI · form-field
+   Dependencies: tokens only. Variants: default */
+
+.v-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 320px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.v-field__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v-field__label {
+  color: var(--v-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.v-field__req {
+  padding: 1px 6px;
+  border-radius: var(--v-r-full);
+  background: color-mix(in srgb, var(--v-danger) 16%, var(--v-surface));
+  color: var(--v-danger);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.v-field__input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1.5px solid var(--v-border-strong);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface-2);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-field__input::placeholder {
+  color: var(--v-muted);
+}
+
+.v-field:hover .v-field__input:not(:disabled) {
+  border-color: color-mix(in srgb, var(--v-accent) 40%, var(--v-border-strong));
+}
+
+.v-field__input:focus-visible {
+  border-color: var(--v-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-accent) 22%, transparent);
+}
+
+.v-field__foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--v-s-3);
+  padding-left: 2px;
+}
+
+.v-field__msg {
+  color: var(--v-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.v-field[data-invalid='true'] .v-field__input {
+  border-color: var(--v-danger);
+}
+
+.v-field[data-invalid='true'] .v-field__input:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-danger) 22%, transparent);
+}
+
+.v-field[data-invalid='true'] .v-field__msg {
+  color: var(--v-danger);
+}
+
+.v-field[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.v-field[data-disabled='true'] .v-field__input {
+  cursor: not-allowed;
+}
+
+.v-field[data-disabled='true']:hover .v-field__input {
+  border-color: var(--v-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-field__input {
+    transition-duration: 1ms;
+  }
+}

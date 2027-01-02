@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>scroll-area · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./scroll-area.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-scroll" tabindex="0" role="region" aria-label="构建日志">
+        <ul class="v-scroll__list">
+          <li class="v-scroll__item">14:02:11 拉取镜像 vela/web:0.10.0</li>
+          <li class="v-scroll__item">14:02:14 重建静态资源 248 个</li>
+          <li class="v-scroll__item">14:02:19 上传 CDN 产物 41.6 KB</li>
+          <li class="v-scroll__item">14:02:21 预热边缘节点 12 个</li>
+          <li class="v-scroll__item">14:02:23 健康检查通过</li>
+          <li class="v-scroll__item">14:02:24 切换流量至新版本</li>
+          <li class="v-scroll__item">14:02:26 旧版本保留 5 个副本</li>
+          <li class="v-scroll__item">14:02:27 清理构建缓存</li>
+          <li class="v-scroll__item">14:02:28 部署完成，耗时 17 秒</li>
+          <li class="v-scroll__item">14:03:02 收到新的发布请求</li>
+        </ul>
+      </div>
+      <p class="demo-note">tab 聚焦后方向键滚动 · 细滚动条悬停混合强调色</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

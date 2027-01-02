@@ -1,0 +1,31 @@
+{
+  "name": "navbar",
+  "title": "Navbar",
+  "titleZh": "顶部导航栏",
+  "category": "surface",
+  "order": 67,
+  "description": "胶囊形顶部导航：品牌标记、链接组（当前项用 aria-current 标出并带强调色指示点）、一个主操作按钮；窄屏自动收成菜单按钮，展开下拉面板，可开启吸顶。",
+  "descriptionEn": "A pill-shaped top navigation bar: brand mark, link group with an accent dot for the current page, one primary action, and a narrow-screen menu button that unfolds a dropdown panel; can stick to the top.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "nav",
+    "header",
+    "navigation",
+    "layout",
+    "模块-导航"
+  ],
+  "a11y": "header 承载整体，导航区用 nav + aria-label，链接是原生 a；当前项以 aria-current=page 表达并配指示点与加粗；窄屏切换按钮带 aria-expanded 与 aria-controls，对应面板用 hidden 表达收起；链接与按钮均有焦点环，按压有回弹，禁用态停掉悬停与按压。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 3072
+  },
+  "previewHeight": 300
+}

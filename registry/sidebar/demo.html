@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sidebar · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./sidebar.css" />
+    <style>
+      .demo-row {
+        align-items: flex-start;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <aside class="v-sidebar" data-sidebar data-collapsed="false" aria-label="Vela 控制台">
+          <div class="v-sidebar__head">
+            <span class="v-sidebar__brand">
+              <span class="v-sidebar__mark" aria-hidden="true">V</span>
+              <span class="v-sidebar__title-text">Vela 控制台</span>
+            </span>
+            <button
+              class="v-sidebar__collapse"
+              type="button"
+              data-collapse
+              aria-label="收起侧栏"
+              aria-expanded="true"
+              aria-controls="side-nav-a"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+            </button>
+          </div>
+          <nav class="v-sidebar__nav" id="side-nav-a" aria-label="侧边导航">
+            <div class="v-sidebar__group">
+              <span class="v-sidebar__title">工作台</span>
+              <a class="v-sidebar__item" href="#overview" aria-current="page">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">概览</span>
+              </a>
+              <a class="v-sidebar__item" href="#deploys">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">部署记录</span>
+                <span class="v-sidebar__badge">3</span>
+              </a>
+              <a class="v-sidebar__item" href="#logs">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">实时日志</span>
+              </a>
+            </div>
+            <div class="v-sidebar__group">
+              <span class="v-sidebar__title">设置</span>
+              <a class="v-sidebar__item" href="#members">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">成员与权限</span>
+              </a>
+              <a class="v-sidebar__item" href="#billing">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">账单与配额</span>
+              </a>
+            </div>
+          </nav>
+        </aside>
+
+        <aside class="v-sidebar" data-sidebar data-collapsed="true" aria-label="Vela 控制台（已折叠）">
+          <div class="v-sidebar__head">
+            <span class="v-sidebar__brand">
+              <span class="v-sidebar__mark" aria-hidden="true">V</span>
+              <span class="v-sidebar__title-text">Vela 控制台</span>
+            </span>
+            <button
+              class="v-sidebar__collapse"
+              type="button"
+              data-collapse
+              aria-label="展开侧栏"
+              aria-expanded="false"
+              aria-controls="side-nav-b"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+            </button>
+          </div>
+          <nav class="v-sidebar__nav" id="side-nav-b" aria-label="侧边导航">
+            <div class="v-sidebar__group">
+              <span class="v-sidebar__title">工作台</span>
+              <a class="v-sidebar__item" href="#overview" aria-current="page">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">概览</span>
+              </a>
+              <a class="v-sidebar__item" href="#deploys">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">部署记录</span>
+                <span class="v-sidebar__badge">3</span>
+              </a>
+              <a class="v-sidebar__item" href="#logs">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">实时日志</span>
+              </a>
+            </div>
+            <div class="v-sidebar__group">
+              <span class="v-sidebar__title">设置</span>
+              <a class="v-sidebar__item" href="#billing">
+                <span class="v-sidebar__dot" aria-hidden="true"></span>
+                <span class="v-sidebar__label">账单与配额</span>
+              </a>
+            </div>
+          </nav>
+        </aside>
+      </div>
+      <p class="demo-note">点箭头折叠 / 展开 · 折叠后文字仍对读屏可见</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('[data-sidebar]').forEach(function (root) {
+          var button = root.querySelector('[data-collapse]');
+          button.addEventListener('click', function () {
+            var collapsed = root.dataset.collapsed === 'true';
+            root.dataset.collapsed = collapsed ? 'false' : 'true';
+            button.setAttribute('aria-expanded', collapsed ? 'true' : 'false');
+            button.setAttribute('aria-label', collapsed ? '收起侧栏' : '展开侧栏');
+          });
+          root.querySelectorAll('.v-sidebar__item').forEach(function (item) {
+            item.addEventListener('click', function (event) {
+              event.preventDefault();
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

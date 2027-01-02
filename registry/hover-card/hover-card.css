@@ -1,0 +1,143 @@
+/* Vela UI · hover-card
+   Dependencies: tokens only. Variants: top | bottom (via data-placement) */
+
+.v-hovercard {
+  position: relative;
+  display: inline-flex;
+  font-family: inherit;
+}
+
+.v-hovercard__trigger {
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+.v-hovercard__trigger:hover {
+  border-color: var(--v-border-strong);
+  background: color-mix(in srgb, var(--v-accent) 10%, var(--v-surface-2));
+}
+
+.v-hovercard__trigger:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-hovercard__trigger:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-hovercard__card {
+  position: absolute;
+  left: 50%;
+  z-index: 30;
+  display: block;
+  width: 264px;
+  padding: var(--v-s-3) var(--v-s-4);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-3);
+  text-align: left;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px) scale(0.98);
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-out),
+    visibility var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-hovercard[data-placement='top'] .v-hovercard__card {
+  bottom: calc(100% + 12px);
+}
+
+.v-hovercard[data-placement='bottom'] .v-hovercard__card {
+  top: calc(100% + 12px);
+  transform: translateX(-50%) translateY(-6px) scale(0.98);
+}
+
+.v-hovercard:hover .v-hovercard__card,
+.v-hovercard:focus-within .v-hovercard__card,
+.v-hovercard[data-open='true'] .v-hovercard__card {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.v-hovercard__card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--v-surface);
+  transform: rotate(45deg);
+}
+
+.v-hovercard[data-placement='top'] .v-hovercard__card::after {
+  bottom: -6px;
+  border-right: 1px solid var(--v-border);
+  border-bottom: 1px solid var(--v-border);
+}
+
+.v-hovercard[data-placement='bottom'] .v-hovercard__card::after {
+  top: -6px;
+  border-top: 1px solid var(--v-border);
+  border-left: 1px solid var(--v-border);
+}
+
+.v-hovercard__title {
+  display: block;
+  color: var(--v-text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.v-hovercard__desc {
+  display: block;
+  margin-top: 6px;
+  color: var(--v-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.v-hovercard__meta {
+  display: block;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--v-border);
+  color: var(--v-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-hovercard__trigger,
+  .v-hovercard__card {
+    transition-duration: 1ms;
+  }
+
+  .v-hovercard__trigger:active {
+    transform: none;
+  }
+
+  .v-hovercard__card,
+  .v-hovercard[data-placement='bottom'] .v-hovercard__card {
+    transform: translateX(-50%);
+  }
+}

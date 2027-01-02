@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>menubar · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./menubar.css" />
+    <style>
+      .demo-stage {
+        gap: 168px;
+        padding-bottom: 40px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="v-menubar" id="mb-root" role="menubar" aria-label="应用菜单"></div>
+      <p class="demo-note" data-menu-picked>点击展开 · ← → 切换菜单 · ↑↓ 选择 · Esc 收起</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var MENUS = [
+          { label: '文件', items: [
+            { label: '新建项目', shortcut: '⌘N' },
+            { label: '打开最近', shortcut: '⌘O' },
+            { label: '导出配置', shortcut: '⇧⌘E' }
+          ] },
+          { label: '编辑', items: [
+            { label: '复制链接', shortcut: '⌘C' },
+            { label: '重命名', shortcut: 'F2' },
+            { label: '删除项目', shortcut: '⌫' }
+          ] },
+          { label: '视图', items: [
+            { label: '切换侧栏', shortcut: '⌘B' },
+            { label: '切换主题', shortcut: '⇧⌘L' },
+            { label: '全屏', shortcut: '⌃⌘F' }
+          ] }
+        ];
+
+        var root = document.getElementById('mb-root');
+        var picked = document.querySelector('[data-menu-picked]');
+        var DEFAULT_NOTE = picked.textContent;
+        var open = null;
+        var active = 0;
+
+        var html = '';
+        MENUS.forEach(function (menu, index) {
+          html +=
+            '<div class="v-menubar__menu">' +
+            '<button class="v-menubar__trigger" type="button" role="menuitem" id="mb-t-' + index + '" aria-haspopup="menu"' +
+            ' aria-expanded="false" aria-controls="mb-l-' + index + '">' + menu.label + '</button>' +
+            '<div class="v-menubar__list" id="mb-l-' + index + '" role="menu" aria-labelledby="mb-t-' + index + '" tabindex="-1" hidden>';
+          menu.items.forEach(function (item, itemIndex) {
+            html +=
+              '<button class="v-menubar__item" id="mb-i-' + index + '-' + itemIndex + '" type="button" role="menuitem"' +
+              ' tabindex="-1" data-active="false"><span>' + item.label + '</span>' +
+              (item.shortcut ? '<span class="v-menubar__key">' + item.shortcut + '</span>' : '') +
+              '</button>';
+          });
+          html += '</div></div>';
+        });
+        root.innerHTML = html;
+
+        var triggers = Array.prototype.slice.call(root.querySelectorAll('.v-menubar__trigger'));
+        var lists = Array.prototype.slice.call(root.querySelectorAll('.v-menubar__list'));
+
+        function paintActive() {
+          lists.forEach(function (list, index) {
+            list.querySelectorAll('.v-menubar__item').forEach(function (item, itemIndex) {
+              item.dataset.active = index === open && itemIndex === active ? 'true' : 'false';
+            });
+            if (index === open && list.children[active]) {
+              list.setAttribute('aria-activedescendant', list.children[active].id);
+            } else {
+              list.removeAttribute('aria-activedescendant');
+            }
+          });
+        }
+
+        function openMenu(index) {
+          open = index;
+          active = 0;
+          triggers.forEach(function (trigger, i) {
+            trigger.setAttribute('aria-expanded', i === index ? 'true' : 'false');
+          });
+          lists.forEach(function (list, i) {
+            list.hidden = i !== index;
+          });
+          paintActive();
+          lists[index].focus();
+        }
+
+        function closeMenu() {
+          if (open === null) return;
+          var previous = open;
+          open = null;
+          triggers.forEach(function (trigger) {
+            trigger.setAttribute('aria-expanded', 'false');
+          });
+          lists.forEach(function (list) {
+            list.hidden = true;
+          });
+          paintActive();
+          triggers[previous].focus();
+        }
+
+        function choose(menuIndex, item) {
+          picked.textContent = '已选择：' + MENUS[menuIndex].label + ' / ' + item.label;
+          open = null;
+          triggers.forEach(function (trigger) {
+            trigger.setAttribute('aria-expanded', 'false');
+          });
+          lists.forEach(function (list) {
+            list.hidden = true;
+          });
+          paintActive();
+          triggers[menuIndex].focus();
+        }
+
+        root.addEventListener('click', function (event) {
+          var trigger = event.target.closest('.v-menubar__trigger');
+          if (trigger) {
+            var index = triggers.indexOf(trigger);
+            if (open === index) closeMenu();
+            else openMenu(index);
+            return;
+          }
+          var item = event.target.closest('.v-menubar__item');
+          if (item) {
+            var menuIndex = lists.indexOf(item.closest('.v-menubar__list'));
+            var itemIndex = Array.prototype.indexOf.call(lists[menuIndex].children, item);
+            choose(menuIndex, MENUS[menuIndex].items[itemIndex]);
+          }
+        });
+
+        root.addEventListener('pointermove', function (event) {
+          var item = event.target.closest('.v-menubar__item');
+          if (!item) return;
+          var list = item.closest('.v-menubar__list');
+          var index = lists.indexOf(list);
+          if (index !== open) return;
+          var itemIndex = Array.prototype.indexOf.call(list.children, item);
+          if (itemIndex !== active) {
+            active = itemIndex;
+            paintActive();
+          }
+        });
+
+        root.addEventListener('keydown', function (event) {
+          var key = event.key;
+          var trigger = event.target.closest('.v-menubar__trigger');
+          var list = event.target.closest('.v-menubar__list');
+          if (trigger) {
+            var ti = triggers.indexOf(trigger);
+            if (key === 'ArrowDown' || key === 'Enter' || key === ' ') {
+              event.preventDefault();
+              if (open === ti) lists[ti].focus();
+              else openMenu(ti);
+            } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
+              event.preventDefault();
+              var tnext = (ti + (key === 'ArrowRight' ? 1 : -1) + MENUS.length) % MENUS.length;
+              if (open !== null) openMenu(tnext);
+              else triggers[tnext].focus();
+            } else if (key === 'Escape' && open === ti) {
+              event.preventDefault();
+              closeMenu();
+            }
+            return;
+          }
+          if (!list) return;
+          var li = lists.indexOf(list);
+          var count = MENUS[li].items.length;
+          if (key === 'ArrowDown') {
+            event.preventDefault();
+            active = (active + 1) % count;
+            paintActive();
+          } else if (key === 'ArrowUp') {
+            event.preventDefault();
+            active = (active - 1 + count) % count;
+            paintActive();
+          } else if (key === 'Home') {
+            event.preventDefault();
+            active = 0;
+            paintActive();
+          } else if (key === 'End') {
+            event.preventDefault();
+            active = count - 1;
+            paintActive();
+          } else if (key === 'Enter' || key === ' ') {
+            event.preventDefault();
+            choose(li, MENUS[li].items[active]);
+          } else if (key === 'Escape') {
+            event.preventDefault();
+            closeMenu();
+          } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
+            event.preventDefault();
+            openMenu((li + (key === 'ArrowRight' ? 1 : -1) + MENUS.length) % MENUS.length);
+          } else if (key === 'Tab') {
+            closeMenu();
+          }
+        });
+
+        document.addEventListener('pointerdown', function (event) {
+          if (open !== null && !root.contains(event.target)) {
+            open = null;
+            triggers.forEach(function (trigger) {
+              trigger.setAttribute('aria-expanded', 'false');
+            });
+            lists.forEach(function (list) {
+              list.hidden = true;
+            });
+            paintActive();
+          }
+        });
+
+        picked.dataset.default = DEFAULT_NOTE;
+        // 打开第一个菜单，让静态截图也能看到展开形态
+        openMenu(0);
+      })();
+    </script>
+  </body>
+</html>

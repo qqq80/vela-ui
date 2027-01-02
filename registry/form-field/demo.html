@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>form-field · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./form-field.css" />
+    <style>
+      .demo-row {
+        align-items: flex-start;
+      }
+
+      .demo .v-field {
+        width: 236px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <label class="v-field" data-invalid="false" data-disabled="false" data-required="true">
+          <span class="v-field__head">
+            <span class="v-field__label">项目名称</span>
+            <span class="v-field__req" aria-hidden="true">必填</span>
+          </span>
+          <input class="v-field__input" type="text" placeholder="例如 vela-web" required aria-describedby="ff-name-msg" />
+          <span class="v-field__foot">
+            <span class="v-field__msg" id="ff-name-msg" aria-live="polite">将用于子域名与镜像仓库</span>
+          </span>
+        </label>
+
+        <label class="v-field" data-invalid="false" data-disabled="false" data-required="false">
+          <span class="v-field__head">
+            <span class="v-field__label">负责人邮箱</span>
+          </span>
+          <input class="v-field__input" type="email" placeholder="name@team.dev" value="lin@vela.dev" aria-describedby="ff-mail-msg" />
+          <span class="v-field__foot">
+            <span class="v-field__msg" id="ff-mail-msg" aria-live="polite">构建失败与配额提醒会发送到这里</span>
+          </span>
+        </label>
+
+        <label class="v-field" data-invalid="true" data-disabled="false" data-required="true">
+          <span class="v-field__head">
+            <span class="v-field__label">仓库地址</span>
+            <span class="v-field__req" aria-hidden="true">必填</span>
+          </span>
+          <input
+            class="v-field__input"
+            type="url"
+            placeholder="https://"
+            value="git@code.vela.dev:team/web.git"
+            required
+            aria-invalid="true"
+            aria-describedby="ff-repo-msg"
+          />
+          <span class="v-field__foot">
+            <span class="v-field__msg" id="ff-repo-msg" aria-live="assertive">请填写以 https:// 开头的克隆地址</span>
+          </span>
+        </label>
+      </div>
+      <p class="demo-note">必填标记 · 提示与错误二选一 · 错误时 aria-invalid 加断言播报</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

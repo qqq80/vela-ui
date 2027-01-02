@@ -1,0 +1,27 @@
+{
+  "name": "form-field",
+  "title": "Form Field",
+  "titleZh": "表单字段",
+  "category": "micro",
+  "order": 74,
+  "description": "带校验反馈的完整字段：标签行 + 必填标记，输入框，底部提示 / 错误信息二选一；错误时输入框转危险色并用 aria-invalid 与 aria-live 播报，失焦或输入时给出一致的视觉与读屏反馈。",
+  "descriptionEn": "A complete field with validation feedback: a label row with a required badge, the input, and a footer that shows either hint or error; on error the input turns danger-coloured with aria-invalid and an aria-live message.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "field",
+    "input",
+    "validation",
+    "模块-表单"
+  ],
+  "a11y": "label 包裹标签文字与原生 input，点击标签即聚焦；必填标记视觉展示并用 required 属性表达；错误态标 aria-invalid，底部消息通过 aria-describedby 关联，aria-live 在错误时切到 assertive；禁用态用原生 disabled 并停掉悬停边框，焦点环 2px 主色。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 380
+}

@@ -552,6 +552,252 @@ async function runFramework(framework) {
     await assert(text === '已通过', `badge label is "${text}"`);
   });
 
+  await expect(tag('data-table sorts rows and tracks selection'), async () => {
+    const section = page.locator('[data-test="table"]');
+    await section.scrollIntoViewIfNeeded();
+    const rows = section.locator('tbody .v-table__row');
+    await assert((await rows.count()) === 3, 'table should render 3 rows');
+    const sortBtn = section.locator('th .v-table__sort').nth(1);
+    await sortBtn.click();
+    await assert((await section.locator('th[aria-sort="ascending"]').count()) === 1, 'first sort should mark ascending');
+    await sortBtn.click();
+    await assert((await section.locator('th[aria-sort="descending"]').count()) === 1, 'second sort should mark descending');
+    const first = (await rows.nth(0).locator('td').last().textContent()).trim() || (await rows.nth(0).locator('td').nth(1).textContent()).trim();
+    const firstRow = (await rows.nth(0).textContent()).trim();
+    await assert(firstRow.includes('计费服务'), `desc sort should put 计费服务 first, got "${firstRow}"`);
+    const boxes = section.locator('tbody .v-table__box');
+    await boxes.nth(0).check();
+    await assert((await rows.nth(0).getAttribute('data-selected')) === 'true', 'row should be selected');
+    await assert(await section.locator('thead .v-table__box').evaluate((el) => el.indeterminate), 'header should be indeterminate');
+    await section.locator('thead .v-table__box').check();
+    await assert((await section.locator('tbody .v-table__row[data-selected="true"]').count()) === 3, 'select all should select every row');
+    await assert(!(await section.locator('thead .v-table__box').evaluate((el) => el.indeterminate)), 'header should not stay indeterminate');
+    void first;
+  });
+
+  await expect(tag('date-picker opens the calendar, picks a day and closes on Escape'), async () => {
+    const section = page.locator('[data-test="date"]');
+    const input = section.locator('.v-date__input');
+    await input.scrollIntoViewIfNeeded();
+    await assert((await input.inputValue()) === '2027-01-15', 'date input initial value');
+    await section.locator('.v-date__toggle').click();
+    await page.waitForFunction(() => document.querySelector('[data-test="date"] .v-date')?.dataset.open === 'true', null, { timeout: 2000 });
+    const month = (await section.locator('.v-date__month').textContent()).trim();
+    await assert(month === '2027 年 1 月', `calendar month is "${month}"`);
+    await section.locator('.v-date__day[aria-label="2027年1月20日"]').click();
+    await assert((await input.inputValue()) === '2027-01-20', 'date input should update after pick');
+    await assert((await section.locator('.v-date').getAttribute('data-open')) === 'false', 'panel should stay closed after pick');
+    await section.locator('.v-date__toggle').click();
+    await page.waitForFunction(() => document.querySelector('[data-test="date"] .v-date')?.dataset.open === 'true', null, { timeout: 2000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('[data-test="date"] .v-date')?.dataset.open === 'false', null, { timeout: 2000 });
+  });
+
+  await expect(tag('command-palette filters, selects and navigates by keyboard'), async () => {
+    const section = page.locator('[data-test="command"]');
+    await section.locator('[data-test="cmd-open"]').scrollIntoViewIfNeeded();
+    await section.locator('[data-test="cmd-open"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-test="command"] dialog.v-cmd')?.open === true, null, { timeout: 2000 });
+    const input = section.locator('.v-cmd__input');
+    await assert(await input.evaluate((el) => el === document.activeElement), 'command input should be focused');
+    await input.fill('部署');
+    await assert((await section.locator('.v-cmd__item').count()) === 1, 'filter should leave one command');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('[data-test="command"] dialog.v-cmd')?.open === false, null, { timeout: 2000 });
+    const picked = (await section.locator('[data-test="cmd-picked"]').textContent()).trim();
+    await assert(picked === '部署到生产', `picked command is "${picked}"`);
+    await section.locator('[data-test="cmd-open"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-test="command"] dialog.v-cmd')?.open === true, null, { timeout: 2000 });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    const active = (await section.locator('.v-cmd__item[data-active="true"] .v-cmd__label').textContent()).trim();
+    await assert(active === '新建项目', `active command is "${active}"`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('[data-test="command"] dialog.v-cmd')?.open === false, null, { timeout: 2000 });
+  });
+
+  await expect(tag('navbar marks the current link and toggles the compact menu'), async () => {
+    const section = page.locator('[data-test="navbar"]');
+    await section.scrollIntoViewIfNeeded();
+    const current = (await section.locator('.v-navbar__nav .v-navbar__link[aria-current="page"]').textContent()).trim();
+    await assert(current === '概览', `current nav link is "${current}"`);
+    await section.locator('.v-navbar__action').first().click();
+    await assert((await section.locator('[data-test="nav-action"]').textContent()).trim() === '1', 'action callback should fire once');
+    await page.setViewportSize({ width: 520, height: 900 });
+    const toggle = section.locator('.v-navbar__toggle');
+    await toggle.waitFor({ state: 'visible' });
+    await toggle.click();
+    await assert((await toggle.getAttribute('aria-expanded')) === 'true', 'toggle should expand the panel');
+    const panel = section.locator('.v-navbar__panel');
+    await assert(await panel.evaluate((el) => !el.hidden), 'mobile panel should be visible');
+    await panel.locator('.v-navbar__link').nth(2).click();
+    await assert(await panel.evaluate((el) => el.hidden), 'panel should close after picking a link');
+    await page.setViewportSize({ width: 1100, height: 1400 });
+  });
+
+  await expect(tag('sidebar collapses and restores with aria state'), async () => {
+    const section = page.locator('[data-test="sidebar"]');
+    await section.scrollIntoViewIfNeeded();
+    const aside = section.locator('.v-sidebar');
+    const button = aside.locator('.v-sidebar__collapse');
+    const active = (await aside.locator('.v-sidebar__item[aria-current="page"] .v-sidebar__label').textContent()).trim();
+    await assert(active === '概览', `active sidebar item is "${active}"`);
+    await assert((await button.getAttribute('aria-expanded')) === 'true', 'expanded by default');
+    await button.click();
+    await assert((await aside.getAttribute('data-collapsed')) === 'true', 'sidebar should collapse');
+    await assert((await button.getAttribute('aria-expanded')) === 'false', 'aria-expanded should update');
+    await assert((await button.getAttribute('aria-label')) === '展开侧栏', 'label should flip');
+    await button.click();
+    await assert((await aside.getAttribute('data-collapsed')) === 'false', 'sidebar should expand again');
+  });
+
+  await expect(tag('spinner exposes status label and animates the ring'), async () => {
+    const section = page.locator('[data-test="spinner"]');
+    await section.scrollIntoViewIfNeeded();
+    await assert((await section.locator('.v-spinner[role="status"]').count()) === 2, 'two status spinners');
+    const big = section.locator('.v-spinner').nth(1);
+    await assert((await big.getAttribute('data-size')) === 'lg', 'second spinner is lg');
+    const label = (await big.locator('.v-spinner__label').textContent()).trim();
+    await assert(label === '正在部署', `spinner label is "${label}"`);
+    const animation = await big.locator('.v-spinner__ring').evaluate((el) => getComputedStyle(el).animationName);
+    await assert(animation !== 'none', 'spinner should animate');
+  });
+
+  await expect(tag('avatar renders initials, image and error fallback'), async () => {
+    const section = page.locator('[data-test="avatar"]');
+    await section.scrollIntoViewIfNeeded();
+    const avatars = section.locator('.v-avatar');
+    await assert((await avatars.nth(0).getAttribute('aria-label')) === '林晓', 'first avatar label');
+    await assert((await avatars.nth(0).locator('.v-avatar__initials').textContent()).trim() === '林', 'initials should be 林');
+    await assert((await avatars.nth(0).locator('.v-avatar__status').count()) === 1, 'status dot should exist');
+    await assert((await avatars.nth(1).locator('img').count()) === 1, 'second avatar should render an img');
+    await page.waitForFunction(() => document.querySelectorAll('[data-test="avatar"] .v-avatar')[2]?.querySelector('.v-avatar__initials')?.textContent.trim() === '断', null, { timeout: 2000 });
+  });
+
+  await expect(tag('hover-card opens on hover and focus, wired to the trigger'), async () => {
+    const section = page.locator('[data-test="hover"]');
+    const root = section.locator('.v-hovercard');
+    await root.scrollIntoViewIfNeeded();
+    const card = root.locator('.v-hovercard__card');
+    await assert((await card.evaluate((el) => getComputedStyle(el).visibility)) === 'hidden', 'card starts hidden');
+    await root.locator('.v-hovercard__trigger').hover();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-test="hover"] .v-hovercard__card')).visibility === 'visible', null, { timeout: 2000 });
+    await page.mouse.move(4, 4);
+    await root.locator('.v-hovercard__trigger').focus();
+    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-test="hover"] .v-hovercard__card')).opacity) > 0.9, null, { timeout: 2000 });
+    const described = await root.locator('.v-hovercard__trigger').getAttribute('aria-describedby');
+    await assert(Boolean(described) && (await card.getAttribute('id')) === described, 'aria-describedby should point at the card');
+    await assert((await card.getAttribute('role')) === 'tooltip', 'card role should be tooltip');
+  });
+
+  await expect(tag('separator exposes orientation and label'), async () => {
+    const section = page.locator('[data-test="sep"]');
+    await section.scrollIntoViewIfNeeded();
+    const seps = section.locator('.v-sep');
+    await assert((await seps.count()) === 3, 'three separators');
+    await assert((await seps.nth(0).getAttribute('aria-orientation')) === 'horizontal', 'first horizontal');
+    await assert((await seps.nth(2).getAttribute('aria-orientation')) === 'vertical', 'third vertical');
+    await assert((await seps.nth(0).locator('.v-sep__label').textContent()).trim() === '或', 'label text');
+    await assert((await seps.nth(1).locator('.v-sep__label').count()) === 0, 'plain separator has no label');
+  });
+
+  await expect(tag('scroll-area scrolls from the keyboard'), async () => {
+    const section = page.locator('[data-test="scroll"]');
+    const region = section.locator('.v-scroll');
+    await region.scrollIntoViewIfNeeded();
+    await assert((await region.getAttribute('role')) === 'region', 'region role');
+    const overflow = await region.evaluate((el) => el.scrollHeight - el.clientHeight);
+    await assert(overflow > 40, `content should overflow (${overflow})`);
+    await region.focus();
+    await page.keyboard.press('PageDown');
+    await page.waitForFunction(() => document.querySelector('[data-test="scroll"] .v-scroll').scrollTop > 0, null, { timeout: 2000 });
+  });
+
+  await expect(tag('form-field wires hint, error and required state'), async () => {
+    const section = page.locator('[data-test="field2"]');
+    await section.scrollIntoViewIfNeeded();
+    const fields = section.locator('.v-field');
+    const input = fields.nth(0).locator('input');
+    await assert(await input.evaluate((el) => el.required), 'first field required');
+    const described = await input.getAttribute('aria-describedby');
+    const hintId = await fields.nth(0).locator('.v-field__msg').getAttribute('id');
+    await assert(described === hintId, 'describedby should point at the hint');
+    await assert((await input.getAttribute('aria-invalid')) === null, 'valid field has no aria-invalid');
+    await input.fill('vela-web');
+    await assert((await input.inputValue()) === 'vela-web', 'input accepts typing');
+    const bad = fields.nth(1).locator('input');
+    await assert((await bad.getAttribute('aria-invalid')) === 'true', 'error field aria-invalid');
+    await assert((await fields.nth(1).locator('.v-field__msg').getAttribute('aria-live')) === 'assertive', 'error message is assertive');
+    await assert((await fields.nth(1).locator('.v-field__msg').textContent()).trim() === '请填写合法地址', 'error text');
+  });
+
+  await expect(tag('menubar switches menus with arrows and returns focus'), async () => {
+    const section = page.locator('[data-test="menubar"]');
+    await section.scrollIntoViewIfNeeded();
+    const bar = section.locator('.v-menubar');
+    const triggers = bar.locator('.v-menubar__trigger');
+    await triggers.nth(0).click();
+    await assert((await triggers.nth(0).getAttribute('aria-expanded')) === 'true', 'first menu should open');
+    const list0 = bar.locator('.v-menubar__list').nth(0);
+    await page.waitForFunction(() => {
+      const list = document.querySelector('[data-test="menubar"] .v-menubar__list');
+      return list && list === document.activeElement;
+    }, null, { timeout: 2000 });
+    await page.keyboard.press('ArrowDown');
+    await assert((await list0.getAttribute('aria-activedescendant')).endsWith('-1'), 'active item should be the second one');
+    await page.keyboard.press('ArrowRight');
+    await assert((await triggers.nth(1).getAttribute('aria-expanded')) === 'true', 'right arrow should switch to the next menu');
+    await assert((await triggers.nth(0).getAttribute('aria-expanded')) === 'false', 'previous menu should close');
+    await page.keyboard.press('Escape');
+    await assert((await bar.locator('.v-menubar__trigger[aria-expanded="true"]').count()) === 0, 'Escape should close the menu');
+    await assert(await triggers.nth(1).evaluate((el) => el === document.activeElement), 'focus should return to trigger');
+  });
+
+  await expect(tag('tree expands, moves and selects with the keyboard'), async () => {
+    const section = page.locator('[data-test="tree"]');
+    const tree = section.locator('.v-tree');
+    await tree.scrollIntoViewIfNeeded();
+    const items = tree.locator('.v-tree__item');
+    await assert((await items.count()) === 4, `tree starts with 4 visible rows, got ${await items.count()}`);
+    await tree.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await assert((await items.count()) === 6, 'ArrowRight should expand components');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    const label = (await tree.locator('.v-tree__item[aria-selected="true"] .v-tree__label').textContent()).trim();
+    await assert(label === 'button.jsx', `selected tree item is "${label}"`);
+    await page.keyboard.press('ArrowLeft');
+    const active = (await tree.getAttribute('aria-activedescendant')) || '';
+    await assert(active.endsWith('-components'), 'ArrowLeft should move to the parent');
+  });
+
+  await expect(tag('resizable drags and nudges the splitter'), async () => {
+    const section = page.locator('[data-test="resize"]');
+    const handle = section.locator('.v-resize__handle');
+    await handle.scrollIntoViewIfNeeded();
+    await assert((await handle.getAttribute('role')) === 'separator', 'handle role');
+    await assert((await handle.getAttribute('aria-valuenow')) === '50', 'handle starts at 50');
+    await handle.focus();
+    await page.keyboard.press('ArrowRight');
+    await assert((await handle.getAttribute('aria-valuenow')) === '52', 'ArrowRight should add 2');
+    await page.keyboard.press('End');
+    await assert((await handle.getAttribute('aria-valuenow')) === '80', 'End should hit max');
+    await page.keyboard.press('Home');
+    await assert((await handle.getAttribute('aria-valuenow')) === '20', 'Home should hit min');
+    const box = await handle.boundingBox();
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 46, cy, { steps: 4 });
+    await page.mouse.up();
+    const value = Number(await handle.getAttribute('aria-valuenow'));
+    await assert(value >= 27 && value <= 33, `drag should land near 30, got ${value}`);
+    await assert((await handle.getAttribute('data-dragging')) === 'false', 'dragging flag should reset');
+  });
+
   await expect(tag('glass-card + stack-cards toggle'), async () => {
     await assert((await page.locator('[data-test="glass"] .v-glass').count()) === 1, 'glass card missing');
     const stack = page.locator('[data-test="stack"] .v-stack');

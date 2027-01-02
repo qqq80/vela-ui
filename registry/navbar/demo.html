@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>navbar · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./navbar.css" />
+    <style>
+      .demo-stage {
+        width: 100%;
+        padding-bottom: 220px;
+      }
+
+      .demo .v-navbar {
+        width: 680px;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <header class="v-navbar" data-navbar data-sticky="false" data-open="false" data-disabled="false">
+        <a class="v-navbar__brand" href="#top" aria-label="Vela 首页">
+          <span class="v-navbar__mark" aria-hidden="true">V</span>
+          Vela
+        </a>
+        <nav class="v-navbar__nav" aria-label="主导航">
+          <ul class="v-navbar__links">
+            <li><a class="v-navbar__link" href="#overview" aria-current="page">概览</a></li>
+            <li><a class="v-navbar__link" href="#components">组件</a></li>
+            <li><a class="v-navbar__link" href="#templates">模板</a></li>
+            <li><a class="v-navbar__link" href="#pricing">定价</a></li>
+          </ul>
+        </nav>
+        <div class="v-navbar__right">
+          <button class="v-navbar__action" type="button" data-nav-action>开始使用</button>
+          <button
+            class="v-navbar__toggle"
+            type="button"
+            data-nav-toggle
+            aria-label="打开菜单"
+            aria-expanded="false"
+            aria-controls="nav-panel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+        <nav class="v-navbar__panel" id="nav-panel" aria-label="移动导航" hidden>
+          <a class="v-navbar__link" href="#overview" aria-current="page">概览</a>
+          <a class="v-navbar__link" href="#components">组件</a>
+          <a class="v-navbar__link" href="#templates">模板</a>
+          <a class="v-navbar__link" href="#pricing">定价</a>
+          <button class="v-navbar__action" type="button">开始使用</button>
+        </nav>
+      </header>
+      <p class="demo-note">当前项带强调点 · 窄屏收成菜单按钮 · 可吸顶</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>';
+        var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
+
+        document.querySelectorAll('[data-navbar]').forEach(function (root) {
+          var toggle = root.querySelector('[data-nav-toggle]');
+          var panel = root.querySelector('.v-navbar__panel');
+          var brand = root.querySelector('.v-navbar__brand');
+          var links = root.querySelectorAll('.v-navbar__nav .v-navbar__link, .v-navbar__panel .v-navbar__link');
+          var open = false;
+
+          function paint() {
+            root.dataset.open = open ? 'true' : 'false';
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+            toggle.innerHTML = open ? CLOSE : MENU;
+            panel.hidden = !open;
+          }
+
+          toggle.addEventListener('click', function () {
+            open = !open;
+            paint();
+          });
+
+          brand.addEventListener('click', function (event) {
+            event.preventDefault();
+          });
+
+          links.forEach(function (link) {
+            link.addEventListener('click', function (event) {
+              event.preventDefault();
+              root.querySelectorAll('.v-navbar__link').forEach(function (item) {
+                if (item.textContent.trim() === link.textContent.trim()) {
+                  item.setAttribute('aria-current', 'page');
+                } else {
+                  item.removeAttribute('aria-current');
+                }
+              });
+              open = false;
+              paint();
+            });
+          });
+
+          root.querySelectorAll('.v-navbar__action').forEach(function (button) {
+            button.addEventListener('click', function () {
+              open = false;
+              paint();
+            });
+          });
+
+          paint();
+        });
+      })();
+    </script>
+  </body>
+</html>

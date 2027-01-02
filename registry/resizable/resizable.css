@@ -1,0 +1,120 @@
+/* Vela UI · resizable
+   Dependencies: tokens only. Variants: horizontal | vertical (via data-direction) */
+
+.v-resize {
+  display: flex;
+  width: 460px;
+  max-width: 100%;
+  height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font-family: inherit;
+}
+
+.v-resize[data-direction='vertical'] {
+  flex-direction: column;
+  width: 320px;
+  max-width: 100%;
+  height: 236px;
+}
+
+.v-resize__pane {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--v-s-4);
+  overflow: hidden;
+}
+
+.v-resize__pane--end {
+  flex: 1 1 0;
+  background: var(--v-surface-2);
+}
+
+.v-resize__title {
+  color: var(--v-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.v-resize__hint {
+  overflow: hidden;
+  color: var(--v-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+}
+
+.v-resize__handle {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-resize[data-direction='vertical'] .v-resize__handle {
+  width: auto;
+  height: 10px;
+  cursor: row-resize;
+}
+
+.v-resize__handle:hover {
+  background: color-mix(in srgb, var(--v-accent) 12%, transparent);
+}
+
+.v-resize__handle:active {
+  background: color-mix(in srgb, var(--v-accent) 20%, transparent);
+}
+
+.v-resize__handle:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: -3px;
+  border-radius: var(--v-r-1);
+}
+
+.v-resize__grip {
+  display: block;
+  width: 2px;
+  height: 28px;
+  border-radius: var(--v-r-full);
+  background: var(--v-border-strong);
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-spring);
+}
+
+.v-resize[data-direction='vertical'] .v-resize__grip {
+  width: 28px;
+  height: 2px;
+}
+
+.v-resize__handle:hover .v-resize__grip,
+.v-resize__handle:focus-visible .v-resize__grip,
+.v-resize__handle[data-dragging='true'] .v-resize__grip {
+  background: var(--v-accent);
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-resize__handle,
+  .v-resize__grip {
+    transition-duration: 1ms;
+  }
+
+  .v-resize__handle:hover .v-resize__grip,
+  .v-resize__handle:focus-visible .v-resize__grip,
+  .v-resize__handle[data-dragging='true'] .v-resize__grip {
+    transform: none;
+  }
+}

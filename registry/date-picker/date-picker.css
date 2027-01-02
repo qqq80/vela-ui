@@ -1,0 +1,305 @@
+/* Vela UI · date-picker
+   Dependencies: tokens only. Variants: default */
+
+.v-date {
+  position: relative;
+  display: inline-flex;
+  width: 240px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.v-date__field {
+  position: relative;
+  width: 100%;
+  border: 1.5px solid var(--v-border-strong);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface-2);
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-date__input {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  padding: 20px 44px 6px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.v-date__label {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  color: var(--v-muted);
+  font-size: 15px;
+  line-height: 1;
+  pointer-events: none;
+  transition:
+    top var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-date__input:focus + .v-date__label,
+.v-date__input:not(:placeholder-shown) + .v-date__label {
+  top: 0;
+  left: 10px;
+  padding: 0 5px;
+  border-radius: var(--v-r-1);
+  background: var(--v-surface);
+  transform: translateY(-50%) scale(0.82);
+}
+
+.v-date__input:focus + .v-date__label,
+.v-date[data-open='true'] .v-date__label {
+  color: var(--v-accent);
+}
+
+.v-date__field:hover {
+  border-color: color-mix(in srgb, var(--v-accent) 40%, var(--v-border-strong));
+}
+
+.v-date[data-open='true'] .v-date__field,
+.v-date__field:focus-within {
+  border-color: var(--v-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-accent) 22%, transparent);
+}
+
+.v-date__toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v-r-full);
+  background: transparent;
+  color: var(--v-muted);
+  cursor: pointer;
+  transition:
+    background var(--v-dur-1) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+.v-date__toggle:hover {
+  background: var(--v-surface);
+  color: var(--v-text);
+}
+
+.v-date__toggle:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-date__toggle:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-date__toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-date__panel {
+  position: absolute;
+  top: calc(100% + var(--v-s-2));
+  left: 0;
+  z-index: 30;
+  display: none;
+  width: 292px;
+  padding: var(--v-s-3);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+}
+
+.v-date[data-open='true'] .v-date__panel {
+  display: block;
+  animation: v-date-in var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-date__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--v-s-2);
+}
+
+.v-date__month {
+  color: var(--v-text);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-date__nav {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v-r-1);
+  background: transparent;
+  color: var(--v-muted);
+  cursor: pointer;
+  transition:
+    background var(--v-dur-1) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+.v-date__nav:hover {
+  background: var(--v-surface-2);
+  color: var(--v-text);
+}
+
+.v-date__nav:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-date__nav:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-date__nav svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-date__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.v-date__week {
+  padding: 4px 0 6px;
+  color: var(--v-muted);
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+.v-date__day {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v-r-1);
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background var(--v-dur-1) var(--v-ease-out),
+    color var(--v-dur-1) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+.v-date__day:hover:not(:disabled) {
+  background: var(--v-surface-2);
+}
+
+.v-date__day:active:not(:disabled) {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-date__day:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 1px;
+}
+
+.v-date__day[aria-current='date'] {
+  color: var(--v-accent);
+  font-weight: 700;
+}
+
+.v-date__day[aria-pressed='true'] {
+  background: var(--v-accent);
+  color: var(--v-accent-ink);
+  font-weight: 700;
+}
+
+.v-date__day[aria-pressed='true']:hover {
+  background: color-mix(in srgb, var(--v-accent) 88%, var(--v-text));
+}
+
+.v-date__day:disabled {
+  color: var(--v-muted);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.v-date[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.v-date[data-disabled='true'] .v-date__input {
+  cursor: not-allowed;
+}
+
+@keyframes v-date-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-date__field,
+  .v-date__label,
+  .v-date__toggle,
+  .v-date__nav,
+  .v-date__day {
+    transition-duration: 1ms;
+  }
+
+  .v-date__toggle:active,
+  .v-date__nav:active,
+  .v-date__day:active:not(:disabled) {
+    transform: none;
+  }
+
+  .v-date[data-open='true'] .v-date__panel {
+    animation: none;
+  }
+}

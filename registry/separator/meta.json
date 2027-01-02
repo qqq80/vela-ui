@@ -1,0 +1,27 @@
+{
+  "name": "separator",
+  "title": "Separator",
+  "titleZh": "分割线",
+  "category": "micro",
+  "order": 72,
+  "description": "水平或垂直分割线，线条两端向透明淡出；可选中间标签（如「或」），垂直模式在两段内容之间拉出一条竖线，自带 role=separator 与 aria-orientation。",
+  "descriptionEn": "A horizontal or vertical divider whose line fades to transparent at both ends, with an optional centred label such as \"or\"; the vertical mode draws a rule between inline content and carries role=separator with aria-orientation.",
+  "variants": [
+    "horizontal",
+    "vertical"
+  ],
+  "deps": [],
+  "tags": [
+    "separator",
+    "divider",
+    "layout",
+    "模块-布局"
+  ],
+  "a11y": "使用 role=separator 与 aria-orientation 表达方向；带标签时文字作为分隔线内容保留在无障碍树中；纯装饰场景可自行加 aria-hidden；无交互，减弱动态下无过渡。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 300
+}

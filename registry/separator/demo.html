@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>separator · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./separator.css" />
+    <style>
+      .demo-card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 320px;
+        padding: 20px;
+        border: 1px solid var(--v-border);
+        border-radius: var(--v-r-3);
+        background: var(--v-surface);
+        color: var(--v-text);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .demo-row-inline {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: var(--v-muted);
+        font-size: 13px;
+      }
+
+      .demo-card p {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-card">
+        <p style="color: var(--v-muted)">用工作邮箱继续，或选择另一种登录方式。</p>
+        <div class="v-sep" role="separator" aria-orientation="horizontal" data-orientation="horizontal" data-label="true">
+          <span class="v-sep__label">或</span>
+        </div>
+        <p style="font-weight: 600">使用单点登录（SSO）</p>
+        <div class="v-sep" role="separator" aria-orientation="horizontal" data-orientation="horizontal" data-label="false"></div>
+        <div class="demo-row-inline">
+          <span>免费版</span>
+          <span class="v-sep" role="separator" aria-orientation="vertical" data-orientation="vertical" data-label="false"></span>
+          <span>最多 3 个项目</span>
+          <span class="v-sep" role="separator" aria-orientation="vertical" data-orientation="vertical" data-label="false"></span>
+          <span>社区支持</span>
+        </div>
+      </div>
+      <p class="demo-note">带标签 / 纯线条 / 竖直三种形态</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

@@ -7,7 +7,7 @@
  *   node scripts/a11y.mjs --update-baseline  # 重写基线
  *   node scripts/a11y.mjs --json
  *
- * 扫描范围：首页、Playground、预设画廊、Blocks 画廊、设计语言页 + 12 个有代表性的组件详情页。
+ * 扫描范围：首页、Playground、预设画廊、Blocks 画廊、设计语言页 + 26 个有代表性的组件详情页。
  * 严重度门槛读 constraints.json › a11y.axeImpact（默认 serious / critical）。
  * 用 emulateMedia('reducedMotion: reduce') 扫描，避免入场动画中途的半透明文字被误判为对比度不足。
  */
@@ -39,6 +39,20 @@ const PAGES = [
   'components/textarea-field.html',
   'components/confirm-dialog.html',
   'components/badge.html',
+  'components/data-table.html',
+  'components/date-picker.html',
+  'components/command-palette.html',
+  'components/navbar.html',
+  'components/sidebar.html',
+  'components/spinner.html',
+  'components/avatar.html',
+  'components/hover-card.html',
+  'components/separator.html',
+  'components/scroll-area.html',
+  'components/form-field.html',
+  'components/menubar.html',
+  'components/tree.html',
+  'components/resizable.html',
 ];
 const THEMES = ['dark', 'light'];
 const BASELINE = join(ROOT, 'a11y-baseline.json');

@@ -1,0 +1,27 @@
+{
+  "name": "data-table",
+  "title": "Data Table",
+  "titleZh": "数据表格",
+  "category": "surface",
+  "order": 64,
+  "description": "可排序、可勾选的数据表格：表头排序按钮带 aria-sort 与箭头翻转，行选中整行点亮，全选支持半选态，空数据落在表体中央并给出说明，横向溢出时容器内滚动。",
+  "descriptionEn": "A sortable, selectable data table: header sort buttons carry aria-sort with a flipping arrow, selected rows light up, select-all supports the indeterminate state, and empty data lands in the body with an explanation while overflow scrolls inside the container.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "table",
+    "data",
+    "sort",
+    "select",
+    "模块-展示"
+  ],
+  "a11y": "原生 table / thead / tbody / th 结构，表头 scope=col，排序状态用 aria-sort 表达；排序按钮是原生 button 并带焦点环；勾选列用原生 checkbox（表头全选、行内 aria-label 指明对象），半选由 indeterminate 表达；空态用 td colspan 居中说明；横向滚动容器可聚焦并带 aria-label。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 400
+}

@@ -1,0 +1,31 @@
+{
+  "name": "date-picker",
+  "title": "Date Picker",
+  "titleZh": "日期选择",
+  "category": "micro",
+  "order": 65,
+  "description": "浮动标签的日期输入框 + 阳历月历面板：可直接键入 YYYY-MM-DD 或点日历图标展开，上 / 下月切换，选中日期以强调色填充，今天带描边，支持 min / max 禁用越界日期，Esc 收起并归还焦点。",
+  "descriptionEn": "A floating-label date field with a month calendar: type YYYY-MM-DD or open the panel from the icon, flip months, pick a day filled in accent, today outlined, min / max disables out-of-range days, and Esc closes back to the input.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "date",
+    "calendar",
+    "picker",
+    "模块-表单"
+  ],
+  "a11y": "输入框为原生 text，标签用 label 关联，aria-haspopup=dialog 与 aria-expanded 描述日历面板；面板 role=dialog 带 aria-label，日期按钮带完整年月日 aria-label、aria-pressed 表示选中、aria-current=date 标记今天；禁用的越界日期用原生 disabled；Esc 收起并让输入框重获焦点，焦点环 2px 主色。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 3584
+  },
+  "previewHeight": 380
+}

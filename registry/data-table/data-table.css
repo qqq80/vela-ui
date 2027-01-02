@@ -1,0 +1,172 @@
+/* Vela UI · data-table
+   Dependencies: tokens only. Variants: default */
+
+.v-table {
+  width: 560px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-3);
+  background: var(--v-surface);
+  font-family: inherit;
+  color: var(--v-text);
+}
+
+.v-table__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.v-table__scroll:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: -2px;
+}
+
+.v-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-table__th,
+.v-table__td {
+  padding: 12px 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.v-table__th {
+  background: var(--v-surface-2);
+  color: var(--v-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.v-table__th[data-align='right'],
+.v-table__td[data-align='right'] {
+  text-align: right;
+}
+
+.v-table__th[data-align='center'],
+.v-table__td[data-align='center'] {
+  text-align: center;
+}
+
+.v-table__td {
+  border-top: 1px solid var(--v-border);
+  color: var(--v-text);
+}
+
+.v-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-table__sort:hover {
+  color: var(--v-text);
+}
+
+.v-table__sort:active {
+  color: var(--v-accent);
+}
+
+.v-table__sort:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 3px;
+  border-radius: var(--v-r-1);
+}
+
+.v-table__arrow {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  transition:
+    opacity var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-spring);
+}
+
+.v-table__th[aria-sort] .v-table__arrow {
+  opacity: 1;
+  color: var(--v-accent);
+}
+
+.v-table__th[aria-sort='descending'] .v-table__arrow {
+  transform: rotate(180deg);
+}
+
+.v-table__row {
+  transition: background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-table__row:hover {
+  background: color-mix(in srgb, var(--v-surface-2) 72%, transparent);
+}
+
+.v-table__row[data-selected='true'] {
+  background: color-mix(in srgb, var(--v-accent) 10%, var(--v-surface));
+}
+
+.v-table__row[data-selected='true']:hover {
+  background: color-mix(in srgb, var(--v-accent) 15%, var(--v-surface));
+}
+
+.v-table__check {
+  width: 44px;
+  padding-right: 0;
+}
+
+.v-table__box {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--v-accent);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.v-table__box:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+
+.v-table__empty {
+  padding: var(--v-s-7) var(--v-s-4);
+  border-top: 1px solid var(--v-border);
+  color: var(--v-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.v-table[data-striped='true'] .v-table__row:nth-child(even) {
+  background: color-mix(in srgb, var(--v-surface-2) 42%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-table__sort,
+  .v-table__arrow,
+  .v-table__row {
+    transition-duration: 1ms;
+  }
+
+  .v-table__th[aria-sort='descending'] .v-table__arrow {
+    transition: none;
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "titleZh": "侧边导航",
+  "category": "surface",
+  "order": 68,
+  "description": "可折叠侧边导航：分区标题 + 导航项，当前项带强调色指示条与浅色底，折叠后宽度收到 68px 仅留标记与圆点，文字对读屏仍可见；分区标题折叠后变成细分割线。",
+  "descriptionEn": "A collapsible sidebar: section headings and nav items, the current item marked by an accent bar and tinted fill; collapsing narrows it to 68px with just the mark and dots while labels stay available to screen readers, and section headings turn into hairlines.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "nav",
+    "sidebar",
+    "layout",
+    "navigation",
+    "模块-导航"
+  ],
+  "a11y": "aside 包裹，导航区 nav + aria-label，条目为原生 a 并用 aria-current=page 标记当前项；折叠按钮是原生 button，带 aria-expanded 与随状态切换的 aria-label；折叠后文字采用视觉隐藏而非 display:none，读屏仍能读到条目名称；焦点环 2px 主色，按压有回弹，减弱动态时移除过渡。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "budget": {
+    "css": 2048,
+    "wrapper": 3072
+  },
+  "previewHeight": 420
+}

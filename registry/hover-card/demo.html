@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>hover-card · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./hover-card.css" />
+    <style>
+      .demo-stage {
+        padding-top: 150px;
+        padding-bottom: 40px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <span class="v-hovercard" data-placement="top" data-open="true">
+          <button class="v-hovercard__trigger" type="button" aria-describedby="hc-card-a">发布策略</button>
+          <span class="v-hovercard__card" id="hc-card-a" role="tooltip">
+            <span class="v-hovercard__title">发布窗口</span>
+            <span class="v-hovercard__desc">每周二、周四 14:00–16:00 可发布，需提前一天在变更单登记。</span>
+            <span class="v-hovercard__meta">更新于 2 小时前 · 平台团队</span>
+          </span>
+        </span>
+        <span class="v-hovercard" data-placement="bottom" data-open="false">
+          <button class="v-hovercard__trigger" type="button" aria-describedby="hc-card-b">回滚说明</button>
+          <span class="v-hovercard__card" id="hc-card-b" role="tooltip">
+            <span class="v-hovercard__title">回滚</span>
+            <span class="v-hovercard__desc">保留最近 5 个版本镜像，回滚约 30 秒完成，不中断现有连接。</span>
+            <span class="v-hovercard__meta">更新于昨天</span>
+          </span>
+        </span>
+      </div>
+      <p class="demo-note">悬停或 Tab 聚焦展开 · 上方卡片默认展示</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

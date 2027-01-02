@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tree · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./tree.css" />
+    <style>
+      .demo-stage {
+        width: 100%;
+      }
+
+      .demo .v-tree {
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <ul class="v-tree" id="tree-demo" role="tree" aria-label="项目文件" tabindex="0"></ul>
+      <p class="demo-note" data-tree-note>↑↓ 移动 · → 展开 · ← 收起 · Enter 选中</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var DATA = [
+          { id: 'src', label: 'src', children: [
+            { id: 'components', label: 'components', children: [
+              { id: 'button', label: 'button.jsx' },
+              { id: 'select', label: 'select-field.jsx' },
+              { id: 'stepper', label: 'number-stepper.jsx' }
+            ] },
+            { id: 'styles', label: 'styles', children: [
+              { id: 'tokens', label: 'tokens.css' },
+              { id: 'site', label: 'site.css' }
+            ] },
+            { id: 'main', label: 'main.jsx' }
+          ] },
+          { id: 'package', label: 'package.json' },
+          { id: 'readme', label: 'README.md' }
+        ];
+
+        var tree = document.getElementById('tree-demo');
+        var note = document.querySelector('[data-tree-note]');
+        var expanded = new Set(['src', 'components']);
+        var selected = 'select';
+        var activeId = 'select';
+
+        function flatten(nodes, open) {
+          var rows = [];
+          (function walk(list, depth, parent) {
+            list.forEach(function (node) {
+              var children = Array.isArray(node.children) ? node.children : [];
+              var hasChildren = children.length > 0;
+              var isOpen = hasChildren && open.has(node.id);
+              rows.push({ node: node, depth: depth, parent: parent, hasChildren: hasChildren, expanded: isOpen });
+              if (isOpen) walk(children, depth + 1, node.id);
+            });
+          })(nodes, 0, null);
+          return rows;
+        }
+
+        var rows = [];
+
+        function paint() {
+          rows = flatten(DATA, expanded);
+          if (!rows.some(function (row) { return row.node.id === activeId; })) {
+            activeId = rows[0] ? rows[0].node.id : '';
+          }
+          var html = rows.map(function (row) {
+            return (
+              '<li id="td-node-' + row.node.id + '" class="v-tree__item" role="treeitem"' +
+              ' aria-level="' + (row.depth + 1) + '"' +
+              (row.hasChildren ? ' aria-expanded="' + (row.expanded ? 'true' : 'false') + '"' : '') +
+              ' aria-selected="' + (selected === row.node.id ? 'true' : 'false') + '"' +
+              ' data-active="' + (activeId === row.node.id ? 'true' : 'false') + '"' +
+              ' data-leaf="' + (row.hasChildren ? 'false' : 'true') + '"' +
+              ' style="--depth: ' + row.depth + '">' +
+              '<span class="v-tree__chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></span>' +
+              '<span class="v-tree__label">' + row.node.label + '</span>' +
+              '<span class="v-tree__leaf-dot" aria-hidden="true"></span></li>'
+            );
+          }).join('');
+          tree.innerHTML = html;
+          if (activeId) tree.setAttribute('aria-activedescendant', 'td-node-' + activeId);
+          else tree.removeAttribute('aria-activedescendant');
+        }
+
+        function toggle(id) {
+          if (expanded.has(id)) expanded.delete(id);
+          else expanded.add(id);
+        }
+
+        function choose(row) {
+          activeId = row.node.id;
+          selected = row.node.id;
+          note.textContent = '已选中：' + row.node.label;
+          if (row.hasChildren) toggle(row.node.id);
+          paint();
+        }
+
+        tree.addEventListener('click', function (event) {
+          var item = event.target.closest('.v-tree__item');
+          if (!item) return;
+          tree.focus();
+          var id = item.id.replace('td-node-', '');
+          var row = rows.find(function (entry) { return entry.node.id === id; });
+          if (row) choose(row);
+        });
+
+        tree.addEventListener('keydown', function (event) {
+          var index = rows.findIndex(function (entry) { return entry.node.id === activeId; });
+          var row = rows[index];
+          if (!row) return;
+          var key = event.key;
+          if (key === 'ArrowDown') {
+            event.preventDefault();
+            if (rows[index + 1]) {
+              activeId = rows[index + 1].node.id;
+              paint();
+            }
+          } else if (key === 'ArrowUp') {
+            event.preventDefault();
+            if (rows[index - 1]) {
+              activeId = rows[index - 1].node.id;
+              paint();
+            }
+          } else if (key === 'Home') {
+            event.preventDefault();
+            activeId = rows[0].node.id;
+            paint();
+          } else if (key === 'End') {
+            event.preventDefault();
+            activeId = rows[rows.length - 1].node.id;
+            paint();
+          } else if (key === 'ArrowRight') {
+            event.preventDefault();
+            if (row.hasChildren && !row.expanded) {
+              toggle(row.node.id);
+              paint();
+            } else if (row.hasChildren && rows[index + 1]) {
+              activeId = rows[index + 1].node.id;
+              paint();
+            }
+          } else if (key === 'ArrowLeft') {
+            event.preventDefault();
+            if (row.hasChildren && row.expanded) {
+              toggle(row.node.id);
+              paint();
+            } else if (row.parent) {
+              activeId = row.parent;
+              paint();
+            }
+          } else if (key === 'Enter' || key === ' ') {
+            event.preventDefault();
+            choose(row);
+          }
+        });
+
+        paint();
+      })();
+    </script>
+  </body>
+</html>

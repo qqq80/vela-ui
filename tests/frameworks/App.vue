@@ -74,6 +74,20 @@ import ChoiceGroup from '../../registry/choice-group/choice-group.vue';
 import TextareaField from '../../registry/textarea-field/textarea-field.vue';
 import ConfirmDialog from '../../registry/confirm-dialog/confirm-dialog.vue';
 import Badge from '../../registry/badge/badge.vue';
+import DataTable from '../../registry/data-table/data-table.vue';
+import DatePicker from '../../registry/date-picker/date-picker.vue';
+import CommandPalette from '../../registry/command-palette/command-palette.vue';
+import Navbar from '../../registry/navbar/navbar.vue';
+import Sidebar from '../../registry/sidebar/sidebar.vue';
+import Spinner from '../../registry/spinner/spinner.vue';
+import Avatar from '../../registry/avatar/avatar.vue';
+import HoverCard from '../../registry/hover-card/hover-card.vue';
+import Separator from '../../registry/separator/separator.vue';
+import ScrollArea from '../../registry/scroll-area/scroll-area.vue';
+import FormField from '../../registry/form-field/form-field.vue';
+import Menubar from '../../registry/menubar/menubar.vue';
+import Tree from '../../registry/tree/tree.vue';
+import Resizable from '../../registry/resizable/resizable.vue';
 
 const regionOptions = [
   { value: 'hz', label: '杭州' },
@@ -88,7 +102,51 @@ const notifyOptions = [
   { value: 'email', label: '邮件摘要' },
   { value: 'inbox', label: '站内信' },
 ];
+const tableColumns = [
+  { key: 'name', label: '服务', sortable: true },
+  { key: 'env', label: '环境' },
+  { key: 'latency', label: '延迟', sortable: true, align: 'right' },
+];
+const tableRows = [
+  { id: 'gw', name: '网关服务', env: '生产', latency: 18 },
+  { id: 'bill', name: '计费服务', env: '生产', latency: 42 },
+  { id: 'search', name: '搜索索引', env: '预发', latency: 31 },
+];
+const commandItems = [
+  { id: 'dash', group: '导航', label: '打开仪表盘', hint: '查看流量', keywords: 'dashboard' },
+  { id: 'new', group: '操作', label: '新建项目', hint: '从模板开始', keywords: 'create' },
+  { id: 'deploy', group: '操作', label: '部署到生产', hint: '发布当前版本', keywords: 'release deploy' },
+  { id: 'theme', group: '设置', label: '切换主题', hint: '深色 / 浅色', keywords: 'theme' },
+];
+const navLinks = [
+  { label: '概览', href: '#overview', active: true },
+  { label: '组件', href: '#components' },
+  { label: '模板', href: '#templates' },
+];
+const sideSections = [
+  { title: '工作台', items: [{ label: '概览', href: '#overview', active: true }, { label: '部署记录', href: '#deploys', badge: 3 }] },
+  { title: '设置', items: [{ label: '账单与配额', href: '#billing' }] },
+];
+const scrollItems = ['构建开始', '拉取镜像', '重建静态资源', '上传 CDN 产物', '预热边缘节点', '健康检查通过', '切换流量', '清理缓存', '部署完成', '收到新的发布请求'];
+const barMenus = [
+  { label: '文件', items: [{ label: '新建项目', shortcut: '⌘N' }, { label: '打开最近', shortcut: '⌘O' }] },
+  { label: '编辑', items: [{ label: '复制链接', shortcut: '⌘C' }, { label: '重命名', shortcut: 'F2' }] },
+  { label: '视图', items: [{ label: '切换侧栏', shortcut: '⌘B' }] },
+];
+const treeItems = [
+  { id: 'src', label: 'src', children: [
+    { id: 'components', label: 'components', children: [
+      { id: 'button', label: 'button.jsx' },
+      { id: 'select', label: 'select-field.jsx' },
+    ] },
+    { id: 'styles', label: 'styles', children: [{ id: 'tokens', label: 'tokens.css' }] },
+  ] },
+  { id: 'package', label: 'package.json' },
+];
 const checked = ref(false);
+const cmdOpen = ref(false);
+const cmdPicked = ref('');
+const navAction = ref(0);
 const confirmOpen = ref(false);
 const modal = ref(false);
 const count = ref(12);
@@ -247,5 +305,30 @@ function pushToast() {
       <ConfirmDialog :open="confirmOpen" title="删除项目" description="删除后无法恢复。" danger @confirm="confirmOpen = false" @cancel="confirmOpen = false" />
     </section>
     <section data-test="badge"><Badge tone="success" dot>已通过</Badge></section>
+    <section data-test="table"><DataTable :columns="tableColumns" :rows="tableRows" selectable @sort="() => {}" @select="() => {}" /></section>
+    <section data-test="date"><DatePicker label="发布日期" default-value="2027-01-15" @change="() => {}" /></section>
+    <section data-test="command">
+      <button type="button" data-test="cmd-open" @click="cmdOpen = true">打开命令面板</button>
+      <output data-test="cmd-picked">{{ cmdPicked }}</output>
+      <CommandPalette :open="cmdOpen" :items="commandItems" @close="cmdOpen = false" @select="(item) => (cmdPicked = item.label)" />
+    </section>
+    <section data-test="navbar"><Navbar brand="Vela" :links="navLinks" action-label="开始使用" @action="navAction += 1" /><output data-test="nav-action">{{ navAction }}</output></section>
+    <section data-test="sidebar"><Sidebar title="Vela 控制台" :sections="sideSections" @toggle="() => {}" /></section>
+    <section data-test="spinner"><Spinner size="sm" /><Spinner size="lg" label="正在部署" /></section>
+    <section data-test="avatar">
+      <Avatar name="林晓" size="md" status="online" />
+      <Avatar :src="thumbSrc" alt="图片头像" size="lg" />
+      <Avatar src="data:image/png;base64,AAAA" name="断图" size="sm" />
+    </section>
+    <section data-test="hover"><HoverCard label="发布策略" title="发布窗口" description="每周二、周四 14:00–16:00 可发布。" meta="更新于 2 小时前" /></section>
+    <section data-test="sep"><Separator label="或" /><Separator /><Separator orientation="vertical" /></section>
+    <section data-test="scroll"><ScrollArea :items="scrollItems" label="日志列表" /></section>
+    <section data-test="field2">
+      <FormField label="项目名称" hint="用于子域名" required @change="() => {}" />
+      <FormField label="仓库地址" error="请填写合法地址" default-value="git@code.vela.dev" />
+    </section>
+    <section data-test="menubar"><Menubar :menus="barMenus" @select="() => {}" /></section>
+    <section data-test="tree"><Tree :items="treeItems" :default-expanded="['src']" default-selected="src" @select="() => {}" /></section>
+    <section data-test="resize"><Resizable start-label="文件" start-hint="src/components" end-label="预览" end-hint="number-stepper.jsx" :default-size="50" :min="20" :max="80" @resize="() => {}" /></section>
   </main>
 </template>

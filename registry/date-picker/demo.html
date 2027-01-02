@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>date-picker · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./date-picker.css" />
+    <style>
+      .demo-stage {
+        padding-bottom: 340px;
+      }
+
+      .demo-note {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        white-space: nowrap;
+        transform: translateX(-50%);
+      }
+
+      .demo-row {
+        align-items: flex-start;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <div class="v-date" data-date="release" data-open="false" data-disabled="false">
+          <div class="v-date__field">
+            <input
+              class="v-date__input"
+              id="dp-release"
+              type="text"
+              role="combobox"
+              inputmode="numeric"
+              placeholder=" "
+              value="2027-01-15"
+              autocomplete="off"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="dp-release-panel"
+            />
+            <span class="v-date__label" id="dp-release-label">发布日期</span>
+            <button class="v-date__toggle" type="button" aria-label="打开日历" aria-controls="dp-release-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="3" />
+                <path d="M8 2v4M16 2v4M3 9h18" />
+              </svg>
+            </button>
+          </div>
+          <div class="v-date__panel" id="dp-release-panel" role="dialog" aria-label="发布日期日历" hidden></div>
+        </div>
+
+        <div class="v-date" data-date="window" data-open="true" data-disabled="false">
+          <div class="v-date__field">
+            <input
+              class="v-date__input"
+              id="dp-window"
+              type="text"
+              role="combobox"
+              inputmode="numeric"
+              placeholder=" "
+              value="2027-01-15"
+              autocomplete="off"
+              aria-haspopup="dialog"
+              aria-expanded="true"
+              aria-controls="dp-window-panel"
+            />
+            <span class="v-date__label" id="dp-window-label">上线窗口</span>
+            <button class="v-date__toggle" type="button" aria-label="收起日历" aria-controls="dp-window-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="3" />
+                <path d="M8 2v4M16 2v4M3 9h18" />
+              </svg>
+            </button>
+          </div>
+          <div class="v-date__panel" id="dp-window-panel" role="dialog" aria-label="上线窗口日历"></div>
+        </div>
+      </div>
+      <p class="demo-note">键入 YYYY-MM-DD 或点图标展开 · 方向键切月 · Esc 收起</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        var TODAY = new Date();
+        var WEEK = ['一', '二', '三', '四', '五', '六', '日'];
+
+        function pad(n) {
+          return String(n).padStart(2, '0');
+        }
+
+        function format(y, m, d) {
+          return y + '-' + pad(m + 1) + '-' + pad(d);
+        }
+
+        function parse(value) {
+          var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+          if (!match) return null;
+          var y = Number(match[1]);
+          var m = Number(match[2]) - 1;
+          var d = Number(match[3]);
+          var date = new Date(y, m, d);
+          if (date.getFullYear() !== y || date.getMonth() !== m || date.getDate() !== d) return null;
+          return { y: y, m: m, d: d };
+        }
+
+        function calendarIcon(path) {
+          return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" /></svg>';
+        }
+
+        document.querySelectorAll('[data-date]').forEach(function (root) {
+          var input = root.querySelector('.v-date__input');
+          var toggle = root.querySelector('.v-date__toggle');
+          var panel = root.querySelector('.v-date__panel');
+          var label = root.querySelector('.v-date__label').textContent;
+          var value = input.value || '';
+          var text = input.value || '';
+          var open = root.dataset.open === 'true';
+          var seed = parse(value) || { y: TODAY.getFullYear(), m: TODAY.getMonth() };
+          var view = { y: seed.y, m: seed.m };
+
+          function render() {
+            root.dataset.open = open ? 'true' : 'false';
+            input.value = text;
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggle.setAttribute('aria-label', open ? '收起日历' : '打开日历');
+            panel.hidden = !open;
+            if (!open) return;
+            var leading = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
+            var total = new Date(view.y, view.m + 1, 0).getDate();
+            var todayStr = format(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+            var html =
+              '<div class="v-date__head">' +
+              '<button class="v-date__nav" type="button" data-nav="-1" aria-label="上个月">' + calendarIcon('m15 5-7 7 7 7') + '</button>' +
+              '<span class="v-date__month">' + view.y + ' 年 ' + (view.m + 1) + ' 月</span>' +
+              '<button class="v-date__nav" type="button" data-nav="1" aria-label="下个月">' + calendarIcon('m9 5 7 7-7 7') + '</button>' +
+              '</div><div class="v-date__grid" role="grid" aria-label="' + view.y + ' 年 ' + (view.m + 1) + ' 月">';
+            WEEK.forEach(function (day) {
+              html += '<span class="v-date__week" aria-hidden="true">' + day + '</span>';
+            });
+            for (var b = 0; b < leading; b += 1) html += '<span aria-hidden="true"></span>';
+            for (var day = 1; day <= total; day += 1) {
+              var dateStr = format(view.y, view.m, day);
+              var pressed = dateStr === value ? 'true' : 'false';
+              var current = dateStr === todayStr ? ' aria-current="date"' : '';
+              html +=
+                '<button class="v-date__day" type="button" aria-label="' + view.y + '年' + (view.m + 1) + '月' + day + '日"' +
+                ' aria-pressed="' + pressed + '"' + current + '>' + day + '</button>';
+            }
+            html += '</div>';
+            panel.innerHTML = html;
+          }
+
+          function openPanel() {
+            var current = parse(value);
+            view = {
+              y: current ? current.y : TODAY.getFullYear(),
+              m: current ? current.m : TODAY.getMonth(),
+            };
+            open = true;
+            render();
+          }
+
+          root.addEventListener('click', function (event) {
+            var nav = event.target.closest('[data-nav]');
+            if (nav) {
+              var next = new Date(view.y, view.m + Number(nav.dataset.nav), 1);
+              view = { y: next.getFullYear(), m: next.getMonth() };
+              render();
+              return;
+            }
+            var day = event.target.closest('.v-date__day');
+            if (day) {
+              value = format(view.y, view.m, Number(day.textContent.trim()));
+              text = value;
+              open = false;
+              render();
+              input.focus();
+              return;
+            }
+            if (event.target.closest('.v-date__toggle')) {
+              if (open) {
+                open = false;
+                render();
+              } else {
+                openPanel();
+              }
+            }
+          });
+
+          input.addEventListener('input', function () {
+            text = input.value;
+          });
+
+          input.addEventListener('click', function () {
+            if (!open) openPanel();
+          });
+
+          input.addEventListener('blur', function () {
+            if (text === value) return;
+            var parsed = parse(text);
+            if (parsed) {
+              value = format(parsed.y, parsed.m, parsed.d);
+            }
+            text = value;
+            render();
+          });
+
+          root.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && open) {
+              event.preventDefault();
+              open = false;
+              text = value;
+              render();
+            } else if (event.key === 'ArrowDown' && !open) {
+              event.preventDefault();
+              openPanel();
+            } else if (event.key === 'Enter' && event.target === input) {
+              event.preventDefault();
+              var parsed = parse(text);
+              if (parsed) value = format(parsed.y, parsed.m, parsed.d);
+              text = value;
+              open = false;
+              render();
+            }
+          });
+
+          document.addEventListener('pointerdown', function (event) {
+            if (open && !root.contains(event.target)) {
+              open = false;
+              text = value;
+              render();
+            }
+          });
+
+          render();
+        });
+      })();
+    </script>
+  </body>
+</html>

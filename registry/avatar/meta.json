@@ -1,0 +1,28 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "titleZh": "头像",
+  "category": "surface",
+  "order": 70,
+  "description": "单个用户头像：图片加载失败或未提供时回退到姓名首字母，支持 sm / md / lg 三档尺寸、圆形与圆角方形，以及在线 / 忙碌 / 离开 / 离线四种状态圆点。",
+  "descriptionEn": "A single user avatar: falls back to initials when no image is given or loading fails, with sm / md / lg sizes, circle and rounded-square shapes, and online / busy / away / offline status dots.",
+  "variants": [
+    "sm",
+    "md",
+    "lg"
+  ],
+  "deps": [],
+  "tags": [
+    "avatar",
+    "user",
+    "profile",
+    "模块-展示"
+  ],
+  "a11y": "外层 role=img 并以 aria-label 给出姓名（优先 alt），内部图片 alt 为空、首字母与状态圆点均标 aria-hidden，避免重复朗读；状态颜色只是补充，具体在线状态由调用方在文字里说明；禁用态与减弱动态不引入额外动效。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "previewHeight": 280
+}

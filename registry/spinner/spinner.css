@@ -1,0 +1,84 @@
+/* Vela UI · spinner
+   Dependencies: tokens only. Variants: sm | md | lg (via data-size) */
+
+.v-spinner {
+  display: inline-flex;
+  align-items: center;
+  color: var(--v-accent);
+  font-family: inherit;
+}
+
+.v-spinner[data-tone='muted'] {
+  color: var(--v-muted);
+}
+
+.v-spinner__ring {
+  display: block;
+  width: 24px;
+  height: 24px;
+  animation: v-spin calc(var(--v-dur-4) * 1.6) linear infinite;
+}
+
+.v-spinner[data-size='sm'] .v-spinner__ring {
+  width: 16px;
+  height: 16px;
+}
+
+.v-spinner[data-size='lg'] .v-spinner__ring {
+  width: 36px;
+  height: 36px;
+}
+
+.v-spinner__track {
+  fill: none;
+  stroke: var(--v-border);
+  stroke-width: 2.6;
+}
+
+.v-spinner__arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 18 46;
+  animation: v-spin-dash calc(var(--v-dur-4) * 2.2) var(--v-ease-in-out) infinite;
+}
+
+.v-spinner__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes v-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes v-spin-dash {
+  0% {
+    stroke-dasharray: 10 46;
+  }
+  50% {
+    stroke-dasharray: 34 46;
+  }
+  100% {
+    stroke-dasharray: 10 46;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-spinner__ring,
+  .v-spinner__arc {
+    animation: none;
+  }
+
+  .v-spinner__arc {
+    stroke-dasharray: 26 46;
+  }
+}

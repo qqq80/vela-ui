@@ -1,0 +1,145 @@
+/* Vela UI · menubar
+   Dependencies: tokens only. Variants: default */
+
+.v-menubar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface);
+  font-family: inherit;
+}
+
+.v-menubar__menu {
+  position: relative;
+}
+
+.v-menubar__trigger {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--v-r-1);
+  background: transparent;
+  color: var(--v-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-press) var(--v-ease-spring);
+}
+
+.v-menubar__trigger:hover {
+  background: var(--v-surface-2);
+  color: var(--v-text);
+}
+
+.v-menubar__trigger:active {
+  transform: scale(var(--v-scale-1));
+}
+
+.v-menubar__trigger:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: -2px;
+}
+
+.v-menubar__trigger[aria-expanded='true'] {
+  background: var(--v-surface-2);
+  color: var(--v-text);
+}
+
+.v-menubar__list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  display: none;
+  min-width: 208px;
+  padding: 4px;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface);
+  box-shadow: var(--v-shadow-2);
+}
+
+.v-menubar__list:not([hidden]) {
+  display: block;
+  animation: v-menubar-in var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-menubar__list:focus {
+  outline: none;
+}
+
+.v-menubar__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v-s-4);
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--v-r-1);
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--v-dur-1) var(--v-ease-out);
+}
+
+.v-menubar__item:hover {
+  background: var(--v-surface-2);
+}
+
+.v-menubar__item:active {
+  background: color-mix(in srgb, var(--v-accent) 20%, var(--v-surface-2));
+}
+
+.v-menubar__item:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: -2px;
+}
+
+.v-menubar__item[data-active='true'] {
+  background: color-mix(in srgb, var(--v-accent) 14%, var(--v-surface));
+}
+
+.v-menubar__key {
+  flex: none;
+  color: var(--v-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes v-menubar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-menubar__trigger,
+  .v-menubar__item {
+    transition-duration: 1ms;
+  }
+
+  .v-menubar__trigger:active {
+    transform: none;
+  }
+
+  .v-menubar__list:not([hidden]) {
+    animation: none;
+  }
+}
