@@ -1,0 +1,62 @@
+/* Vela UI · badge
+   Dependencies: tokens only. Variants: neutral | accent | success | warning | danger */
+
+.v-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-r-full);
+  background: var(--v-surface-2);
+  color: var(--v-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-badge[data-dot='true']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--v-r-full);
+  background: currentColor;
+}
+
+.v-badge[data-tone='neutral'] {
+  color: var(--v-muted);
+}
+
+.v-badge[data-tone='accent'] {
+  border-color: color-mix(in srgb, var(--v-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--v-accent) 14%, var(--v-surface));
+  color: color-mix(in srgb, var(--v-accent) 86%, var(--v-text));
+}
+
+.v-badge[data-tone='success'] {
+  border-color: color-mix(in srgb, var(--v-success) 34%, transparent);
+  background: color-mix(in srgb, var(--v-success) 14%, var(--v-surface));
+  color: color-mix(in srgb, var(--v-success) 84%, var(--v-text));
+}
+
+.v-badge[data-tone='warning'] {
+  border-color: color-mix(in srgb, var(--v-warning) 34%, transparent);
+  background: color-mix(in srgb, var(--v-warning) 14%, var(--v-surface));
+  color: color-mix(in srgb, var(--v-warning) 82%, var(--v-text));
+}
+
+.v-badge[data-tone='danger'] {
+  border-color: color-mix(in srgb, var(--v-danger) 34%, transparent);
+  background: color-mix(in srgb, var(--v-danger) 14%, var(--v-surface));
+  color: color-mix(in srgb, var(--v-danger) 86%, var(--v-text));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-badge {
+    transition: none;
+  }
+}

@@ -69,8 +69,27 @@ import DepthCarousel from '../../registry/depth-carousel/depth-carousel.vue';
 import FlyingPosters from '../../registry/flying-posters/flying-posters.vue';
 import MorphSlider from '../../registry/morph-slider/morph-slider.vue';
 import CircularGallery from '../../registry/circular-gallery/circular-gallery.vue';
+import SelectField from '../../registry/select-field/select-field.vue';
+import ChoiceGroup from '../../registry/choice-group/choice-group.vue';
+import TextareaField from '../../registry/textarea-field/textarea-field.vue';
+import ConfirmDialog from '../../registry/confirm-dialog/confirm-dialog.vue';
+import Badge from '../../registry/badge/badge.vue';
 
+const regionOptions = [
+  { value: 'hz', label: '杭州' },
+  { value: 'sh', label: '上海' },
+  { value: 'sg', label: '新加坡' },
+];
+const billingOptions = [
+  { value: 'monthly', label: '按月付费' },
+  { value: 'yearly', label: '按年付费' },
+];
+const notifyOptions = [
+  { value: 'email', label: '邮件摘要' },
+  { value: 'inbox', label: '站内信' },
+];
 const checked = ref(false);
+const confirmOpen = ref(false);
 const modal = ref(false);
 const count = ref(12);
 const toasts = ref(null);
@@ -217,5 +236,16 @@ function pushToast() {
     <section data-test="sheet"><SheetBottom :open="false" title="发布设置">正文内容</SheetBottom></section>
     <section data-test="orbit"><OrbitingCircles :items="[[{ label: 'r', icon: 'R' }, { label: 'v', icon: 'V' }]]">中心</OrbitingCircles></section>
     <section data-test="meteor"><Meteors :count="3" /></section>
+    <section data-test="select"><SelectField label="部署区域" :options="regionOptions" default-value="hz" @change="() => {}" /></section>
+    <section data-test="choice">
+      <ChoiceGroup legend="计费周期" name="billing" type="radio" :options="billingOptions" default-value="monthly" @change="() => {}" />
+      <ChoiceGroup legend="通知渠道" name="notify" type="checkbox" :options="notifyOptions" :default-value="['email']" @change="() => {}" />
+    </section>
+    <section data-test="textarea"><TextareaField label="发布说明" default-value="初始版本" :max-length="40" hint="支持 Markdown" @change="() => {}" /></section>
+    <section data-test="confirm">
+      <button type="button" data-test="confirm-open" @click="confirmOpen = true">打开确认框</button>
+      <ConfirmDialog :open="confirmOpen" title="删除项目" description="删除后无法恢复。" danger @confirm="confirmOpen = false" @cancel="confirmOpen = false" />
+    </section>
+    <section data-test="badge"><Badge tone="success" dot>已通过</Badge></section>
   </main>
 </template>

@@ -468,6 +468,90 @@ async function runFramework(framework) {
     await assert((await input.getAttribute('aria-valuenow')) === '5', 'aria-valuenow not synced');
   });
 
+  await expect(tag('select-field opens, moves and commits by keyboard'), async () => {
+    const section = page.locator('[data-test="select"]');
+    const trigger = section.locator('.v-select__control');
+    await trigger.scrollIntoViewIfNeeded();
+    await assert((await trigger.getAttribute('role')) === 'combobox', 'select trigger is not a combobox');
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await assert((await trigger.getAttribute('aria-expanded')) === 'true', 'select did not open on ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await assert((await trigger.getAttribute('aria-expanded')) === 'false', 'select did not close after Enter');
+    const valueText = (await section.locator('.v-select__value').textContent()).trim();
+    await assert(valueText === '上海', `select value is "${valueText}"`);
+    const picked = (await section.locator('.v-select__opt[aria-selected="true"]').textContent()).trim();
+    await assert(picked.startsWith('上海'), `selected option is "${picked}"`);
+    await page.keyboard.press('ArrowDown');
+    await assert((await trigger.getAttribute('aria-expanded')) === 'true', 'select did not reopen');
+    await page.keyboard.press('Escape');
+    await assert((await trigger.getAttribute('aria-expanded')) === 'false', 'select did not close on Escape');
+  });
+
+  await expect(tag('choice-group switches radio and toggles checkbox'), async () => {
+    const section = page.locator('[data-test="choice"]');
+    await section.scrollIntoViewIfNeeded();
+    const radios = section.locator('input[type="radio"]');
+    await assert(await radios.nth(0).isChecked(), 'first radio should start checked');
+    await section.locator('.v-choice').nth(0).locator('.v-choice__item').nth(1).click();
+    await assert(await radios.nth(1).isChecked(), 'second radio did not check');
+    await assert(!(await radios.nth(0).isChecked()), 'first radio should uncheck');
+    const boxes = section.locator('input[type="checkbox"]');
+    await assert(await boxes.nth(0).isChecked(), 'first checkbox should start checked');
+    await section.locator('.v-choice').nth(1).locator('.v-choice__item').nth(1).click();
+    await assert(await boxes.nth(1).isChecked(), 'second checkbox did not check');
+  });
+
+  await expect(tag('textarea-field counts characters on input'), async () => {
+    const section = page.locator('[data-test="textarea"]');
+    const area = section.locator('textarea');
+    await area.scrollIntoViewIfNeeded();
+    const count = section.locator('.v-area__count');
+    await assert((await count.textContent()).trim() === '4 / 40', `initial count is "${(await count.textContent()).trim()}"`);
+    await area.fill('发布说明文本');
+    await assert((await count.textContent()).trim() === '6 / 40', `filled count is "${(await count.textContent()).trim()}"`);
+    const hint = (await section.locator('.v-area__msg').textContent()).trim();
+    await assert(hint === '支持 Markdown', `hint is "${hint}"`);
+  });
+
+  await expect(tag('confirm-dialog opens modally, cancels with Esc and confirms'), async () => {
+    const section = page.locator('[data-test="confirm"]');
+    const dialog = section.locator('dialog.v-confirm');
+    const openBtn = section.locator('[data-test="confirm-open"]');
+    await openBtn.scrollIntoViewIfNeeded();
+    await assert(!(await dialog.evaluate((el) => el.open)), 'dialog should start closed');
+    await openBtn.click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-test="confirm"] dialog')?.open === true,
+      null,
+      { timeout: 2000 },
+    );
+    await assert(await dialog.evaluate((el) => el.matches(':modal')), 'dialog did not open as modal');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(
+      () => document.querySelector('[data-test="confirm"] dialog')?.open === false,
+      null,
+      { timeout: 2000 },
+    );
+    await openBtn.click();
+    await page.locator('[data-test="confirm"] dialog .v-confirm__btn--primary').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-test="confirm"] dialog')?.open === false,
+      null,
+      { timeout: 2000 },
+    );
+  });
+
+  await expect(tag('badge renders tone, dot and label'), async () => {
+    const badge = page.locator('[data-test="badge"] .v-badge');
+    await badge.scrollIntoViewIfNeeded();
+    await assert((await badge.getAttribute('data-tone')) === 'success', 'badge tone missing');
+    await assert((await badge.getAttribute('data-dot')) === 'true', 'badge dot flag missing');
+    const text = (await badge.textContent()).trim();
+    await assert(text === '已通过', `badge label is "${text}"`);
+  });
+
   await expect(tag('glass-card + stack-cards toggle'), async () => {
     await assert((await page.locator('[data-test="glass"] .v-glass').count()) === 1, 'glass card missing');
     const stack = page.locator('[data-test="stack"] .v-stack');

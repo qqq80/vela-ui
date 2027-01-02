@@ -1,0 +1,27 @@
+{
+  "name": "choice-group",
+  "title": "Choice Group",
+  "titleZh": "单选 / 复选组",
+  "category": "micro",
+  "order": 60,
+  "description": "原生 input 承载的单选组与复选组：圆形单选点弹性放大、方形复选框描出对勾，悬停整行亮起，键盘由浏览器原生处理，含说明文字与禁用项。",
+  "descriptionEn": "Radio and checkbox groups on native inputs: a spring dot for radios, a drawn tick for checkboxes, a lit row on hover, native keyboard handling, hints and disabled items.",
+  "variants": [
+    "radio",
+    "checkbox"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "radio",
+    "checkbox",
+    "choice",
+    "模块-表单"
+  ],
+  "a11y": "fieldset + legend 提供组名；每项是 label 包裹原生 radio / checkbox，点击整行即可切换；视觉标记 aria-hidden，状态由原生 checked 表达；聚焦环落在标记上（2px 主色），禁用项用原生 disabled 并停掉悬停与按压。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

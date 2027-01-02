@@ -1,0 +1,30 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "titleZh": "徽章标签",
+  "category": "micro",
+  "order": 63,
+  "description": "胶囊状的状态徽章：neutral / accent / success / warning / danger 五种语气，可选前置状态圆点，底色与描边由语义色与表面混合派生，深浅主题都保持可读。",
+  "descriptionEn": "A pill badge with neutral, accent, success, warning and danger tones, an optional status dot, and tinted surfaces derived from the semantic colours in both themes.",
+  "variants": [
+    "neutral",
+    "accent",
+    "success",
+    "warning",
+    "danger"
+  ],
+  "deps": [],
+  "tags": [
+    "badge",
+    "tag",
+    "status",
+    "label",
+    "模块-展示"
+  ],
+  "a11y": "静态展示元素用 span 承载，文字本身说明状态，颜色只是补充；状态圆点为 ::before 装饰不进入无障碍树；字号 12px 起、行高 1，明暗主题下文字与派生底色都保持对比度。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

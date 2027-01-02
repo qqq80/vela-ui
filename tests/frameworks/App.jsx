@@ -68,6 +68,11 @@ import DepthCarousel from '../../registry/depth-carousel/depth-carousel.jsx';
 import FlyingPosters from '../../registry/flying-posters/flying-posters.jsx';
 import MorphSlider from '../../registry/morph-slider/morph-slider.jsx';
 import CircularGallery from '../../registry/circular-gallery/circular-gallery.jsx';
+import SelectField from '../../registry/select-field/select-field.jsx';
+import ChoiceGroup from '../../registry/choice-group/choice-group.jsx';
+import TextareaField from '../../registry/textarea-field/textarea-field.jsx';
+import ConfirmDialog from '../../registry/confirm-dialog/confirm-dialog.jsx';
+import Badge from '../../registry/badge/badge.jsx';
 
 const tabs = [
   { label: '概览', content: '第一页' },
@@ -76,6 +81,19 @@ const tabs = [
 const items = [
   { title: '问题一', content: '回答一' },
   { title: '问题二', content: '回答二' },
+];
+const regionOptions = [
+  { value: 'hz', label: '杭州' },
+  { value: 'sh', label: '上海' },
+  { value: 'sg', label: '新加坡' },
+];
+const billingOptions = [
+  { value: 'monthly', label: '按月付费' },
+  { value: 'yearly', label: '按年付费' },
+];
+const notifyOptions = [
+  { value: 'email', label: '邮件摘要' },
+  { value: 'inbox', label: '站内信' },
 ];
 const menuItems = [
   { label: '重命名', hint: 'F2' },
@@ -116,6 +134,7 @@ const deckItems = ['<p>一</p>', '<p>二</p>', '<p>三</p>'];
 
 export default function App() {
   const [modal, setModal] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
 
   return (
@@ -207,6 +226,17 @@ export default function App() {
       <section data-test="sheet"><SheetBottom open={false} title="发布设置">正文内容</SheetBottom></section>
       <section data-test="orbit"><OrbitingCircles items={[{ label: 'r', icon: 'R' }, { label: 'v', icon: 'V' }]}>中心</OrbitingCircles></section>
       <section data-test="meteor"><Meteors count={3} /></section>
+      <section data-test="select"><SelectField label="部署区域" options={regionOptions} defaultValue="hz" onChange={() => {}} /></section>
+      <section data-test="choice">
+        <ChoiceGroup legend="计费周期" name="billing" type="radio" options={billingOptions} defaultValue="monthly" onChange={() => {}} />
+        <ChoiceGroup legend="通知渠道" name="notify" type="checkbox" options={notifyOptions} defaultValue={['email']} onChange={() => {}} />
+      </section>
+      <section data-test="textarea"><TextareaField label="发布说明" defaultValue="初始版本" maxLength={40} hint="支持 Markdown" onChange={() => {}} /></section>
+      <section data-test="confirm">
+        <button type="button" data-test="confirm-open" onClick={() => setConfirmOpen(true)}>打开确认框</button>
+        <ConfirmDialog open={confirmOpen} title="删除项目" description="删除后无法恢复。" danger onConfirm={() => setConfirmOpen(false)} onCancel={() => setConfirmOpen(false)} />
+      </section>
+      <section data-test="badge"><Badge tone="success" dot>已通过</Badge></section>
     </main>
   );
 }

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>select-field · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./select-field.css" />
+    <style>
+      .demo .v-select {
+        width: 240px;
+      }
+
+      .demo-stage {
+        padding-bottom: 200px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <div class="v-select" data-select data-filled="true" data-open="false" data-disabled="false">
+          <button
+            class="v-select__control"
+            type="button"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="sel-region-list"
+            aria-labelledby="sel-region-label"
+          >
+            <span class="v-select__value">杭州</span>
+            <span class="v-select__label" id="sel-region-label">部署区域</span>
+            <svg class="v-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <ul class="v-select__list" id="sel-region-list" role="listbox" aria-labelledby="sel-region-label" hidden>
+            <li class="v-select__opt" id="sel-region-0" role="option" aria-selected="true" data-active="false">
+              <span>杭州</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+            <li class="v-select__opt" id="sel-region-1" role="option" aria-selected="false" data-active="false">
+              <span>上海</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+            <li class="v-select__opt" id="sel-region-2" role="option" aria-selected="false" data-active="false">
+              <span>新加坡</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+            <li class="v-select__opt" id="sel-region-3" role="option" aria-selected="false" data-active="false">
+              <span>法兰克福</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+          </ul>
+        </div>
+        <div class="v-select" data-select data-filled="false" data-open="false" data-disabled="false">
+          <button
+            class="v-select__control"
+            type="button"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="sel-runtime-list"
+            aria-labelledby="sel-runtime-label"
+          >
+            <span class="v-select__value"></span>
+            <span class="v-select__label" id="sel-runtime-label">运行环境</span>
+            <svg class="v-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <ul class="v-select__list" id="sel-runtime-list" role="listbox" aria-labelledby="sel-runtime-label" hidden>
+            <li class="v-select__opt" id="sel-runtime-0" role="option" aria-selected="false" data-active="false">
+              <span>生产环境</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+            <li class="v-select__opt" id="sel-runtime-1" role="option" aria-selected="false" data-active="false">
+              <span>预发环境</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+            <li class="v-select__opt" id="sel-runtime-2" role="option" aria-selected="false" data-active="false">
+              <span>本地开发</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+          </ul>
+        </div>
+        <div class="v-select" data-select data-filled="true" data-open="false" data-disabled="true">
+          <button
+            class="v-select__control"
+            type="button"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="sel-plan-list"
+            aria-labelledby="sel-plan-label"
+            disabled
+          >
+            <span class="v-select__value">8 vCPU · 32 GB</span>
+            <span class="v-select__label" id="sel-plan-label">实例规格</span>
+            <svg class="v-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <ul class="v-select__list" id="sel-plan-list" role="listbox" aria-labelledby="sel-plan-label" hidden>
+            <li class="v-select__opt" id="sel-plan-0" role="option" aria-selected="true" data-active="false">
+              <span>8 vCPU · 32 GB</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+            <li class="v-select__opt" id="sel-plan-1" role="option" aria-selected="false" data-active="false">
+              <span>16 vCPU · 64 GB</span>
+              <svg class="v-select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p class="demo-note">点击或方向键展开 · Enter 选中 · Esc 收起</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.v-select').forEach(function (root) {
+          var btn = root.querySelector('.v-select__control');
+          var list = root.querySelector('.v-select__list');
+          var valueEl = root.querySelector('.v-select__value');
+          var opts = Array.prototype.slice.call(list.querySelectorAll('[role="option"]'));
+          var active = 0;
+          var open = false;
+
+          function selectedIndex() {
+            for (var i = 0; i < opts.length; i += 1) {
+              if (opts[i].getAttribute('aria-selected') === 'true') return i;
+            }
+            return 0;
+          }
+
+          function paint() {
+            root.dataset.open = open ? 'true' : 'false';
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            list.hidden = !open;
+            opts.forEach(function (opt, index) {
+              opt.dataset.active = index === active ? 'true' : 'false';
+            });
+            if (open) btn.setAttribute('aria-activedescendant', opts[active].id);
+            else btn.removeAttribute('aria-activedescendant');
+          }
+
+          function setOpen(next) {
+            open = next;
+            if (next) active = selectedIndex();
+            paint();
+          }
+
+          function move(next) {
+            active = Math.max(0, Math.min(opts.length - 1, next));
+            paint();
+          }
+
+          function commit(index) {
+            var opt = opts[index];
+            if (!opt) return;
+            opts.forEach(function (item) {
+              item.setAttribute('aria-selected', item === opt ? 'true' : 'false');
+            });
+            valueEl.textContent = opt.querySelector('span').textContent;
+            root.dataset.filled = 'true';
+            open = false;
+            paint();
+            btn.focus();
+          }
+
+          btn.addEventListener('click', function () {
+            setOpen(!open);
+          });
+
+          btn.addEventListener('keydown', function (event) {
+            var key = event.key;
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+              event.preventDefault();
+              if (!open) return setOpen(true);
+              move(active + (key === 'ArrowDown' ? 1 : -1));
+            } else if (key === 'Home' || key === 'End') {
+              if (!open) return;
+              event.preventDefault();
+              move(key === 'Home' ? 0 : opts.length - 1);
+            } else if (key === 'Enter' || key === ' ') {
+              event.preventDefault();
+              if (open) commit(active);
+              else setOpen(true);
+            } else if (key === 'Escape') {
+              if (!open) return;
+              event.preventDefault();
+              setOpen(false);
+            } else if (key.length === 1 && /\S/.test(key)) {
+              var char = key.toLowerCase();
+              var start = open ? active + 1 : 0;
+              for (var step = 0; step < opts.length; step += 1) {
+                var index = (start + step) % opts.length;
+                var text = opts[index].querySelector('span').textContent.toLowerCase();
+                if (text.indexOf(char) === 0) {
+                  if (open) move(index);
+                  else commit(index);
+                  break;
+                }
+              }
+            }
+          });
+
+          opts.forEach(function (opt, index) {
+            opt.addEventListener('click', function () {
+              commit(index);
+            });
+            opt.addEventListener('pointermove', function () {
+              if (open) move(index);
+            });
+          });
+
+          document.addEventListener('pointerdown', function (event) {
+            if (open && !root.contains(event.target)) {
+              open = false;
+              paint();
+            }
+          });
+
+          paint();
+        });
+      })();
+    </script>
+  </body>
+</html>

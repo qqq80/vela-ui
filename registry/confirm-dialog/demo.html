@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>confirm-dialog · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./confirm-dialog.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <button class="demo-btn demo-btn--accent" type="button" data-open="confirm-publish">发布版本</button>
+        <button class="demo-btn" type="button" data-open="confirm-danger">删除项目</button>
+      </div>
+      <p class="demo-note">Esc 或点遮罩取消 · 确认按钮才执行</p>
+    </main>
+
+    <dialog class="v-confirm" id="confirm-danger" data-tone="danger" aria-labelledby="cd-title" aria-describedby="cd-desc">
+      <div class="v-confirm__panel">
+        <span class="v-confirm__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5" />
+            <path d="M12 16.5v.01" />
+          </svg>
+        </span>
+        <h2 class="v-confirm__title" id="cd-title">删除这 3 个项目？</h2>
+        <p class="v-confirm__desc" id="cd-desc">删除后无法恢复，关联的部署配置与访问域名也会一并移除。</p>
+        <div class="v-confirm__actions">
+          <button class="v-confirm__btn" type="button" data-close>取消</button>
+          <button class="v-confirm__btn v-confirm__btn--primary" type="button" data-close>删除项目</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="v-confirm" id="confirm-publish" data-tone="accent" aria-labelledby="cp-title" aria-describedby="cp-desc">
+      <div class="v-confirm__panel">
+        <span class="v-confirm__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5" />
+            <path d="M12 16.5v.01" />
+          </svg>
+        </span>
+        <h2 class="v-confirm__title" id="cp-title">发布 0.10.0 版本？</h2>
+        <p class="v-confirm__desc" id="cp-desc">发布后组件文档与 CDN 产物立即更新，旧版本保留可回滚。</p>
+        <div class="v-confirm__actions">
+          <button class="v-confirm__btn" type="button" data-close>取消</button>
+          <button class="v-confirm__btn v-confirm__btn--primary" type="button" data-close>立即发布</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.v-confirm').forEach(function (dialog) {
+          dialog.addEventListener('cancel', function (event) {
+            event.preventDefault();
+            dialog.close();
+          });
+          dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) dialog.close();
+          });
+          dialog.querySelectorAll('[data-close]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              dialog.close();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-open]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var target = document.getElementById(btn.dataset.open);
+            if (target && !target.open) target.showModal();
+          });
+        });
+
+        var first = document.getElementById('confirm-danger');
+        if (first) first.showModal();
+      })();
+    </script>
+  </body>
+</html>

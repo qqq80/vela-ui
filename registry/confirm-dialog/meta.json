@@ -1,0 +1,27 @@
+{
+  "name": "confirm-dialog",
+  "title": "Confirm Dialog",
+  "titleZh": "确认对话框",
+  "category": "overlay",
+  "order": 62,
+  "description": "基于原生 dialog 的确认弹窗：标题、说明与取消 / 确认两个动作，danger 语气用于删除等不可逆操作；自带遮罩、焦点圈定、Esc 取消与点击遮罩关闭。",
+  "descriptionEn": "A confirmation dialog on the native dialog element: title, description, cancel and confirm actions, with a danger tone for destructive steps, built-in focus trapping, Esc and backdrop dismissal.",
+  "variants": [
+    "accent",
+    "danger"
+  ],
+  "deps": [],
+  "tags": [
+    "overlay",
+    "dialog",
+    "confirm",
+    "modal",
+    "模块-浮层"
+  ],
+  "a11y": "使用原生 dialog + showModal()，自带焦点圈定、Esc 与遮罩；aria-labelledby 指向标题、aria-describedby 指向说明；Esc 触发 cancel 事件并转成 onCancel，点击遮罩只关闭不确认；确认按钮为原生 button，焦点环 2px 主色，禁用态停掉悬停与按压。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

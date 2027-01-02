@@ -1553,7 +1553,8 @@ kbd {
 }
 
 .tk-str {
-  color: var(--v-success);
+  /* mixed toward text so string tokens clear 4.5:1 in both themes */
+  color: color-mix(in srgb, var(--v-success) 66%, var(--v-text));
 }
 
 .tk-prop,

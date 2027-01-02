@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>choice-group · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./choice-group.css" />
+    <style>
+      .demo .v-choice {
+        width: 240px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row">
+        <fieldset class="v-choice" data-type="radio" data-disabled="false">
+          <legend class="v-choice__legend">计费周期</legend>
+          <label class="v-choice__item" data-disabled="false">
+            <input class="v-choice__input" type="radio" name="billing" value="monthly" checked />
+            <span class="v-choice__mark" aria-hidden="true">
+              <svg class="v-choice__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+            </span>
+            <span class="v-choice__text">
+              <span class="v-choice__label">按月付费</span>
+              <span class="v-choice__hint">每月续订，随时取消</span>
+            </span>
+          </label>
+          <label class="v-choice__item" data-disabled="false">
+            <input class="v-choice__input" type="radio" name="billing" value="yearly" />
+            <span class="v-choice__mark" aria-hidden="true">
+              <svg class="v-choice__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+            </span>
+            <span class="v-choice__text">
+              <span class="v-choice__label">按年付费</span>
+              <span class="v-choice__hint">每年省下 17%</span>
+            </span>
+          </label>
+          <label class="v-choice__item" data-disabled="true">
+            <input class="v-choice__input" type="radio" name="billing" value="invoice" disabled />
+            <span class="v-choice__mark" aria-hidden="true">
+              <svg class="v-choice__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+            </span>
+            <span class="v-choice__text">
+              <span class="v-choice__label">对公转账</span>
+              <span class="v-choice__hint">需企业认证</span>
+            </span>
+          </label>
+        </fieldset>
+        <fieldset class="v-choice" data-type="checkbox" data-disabled="false">
+          <legend class="v-choice__legend">通知渠道</legend>
+          <label class="v-choice__item" data-disabled="false">
+            <input class="v-choice__input" type="checkbox" name="notify" value="email" checked />
+            <span class="v-choice__mark" aria-hidden="true">
+              <svg class="v-choice__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+            </span>
+            <span class="v-choice__text">
+              <span class="v-choice__label">邮件摘要</span>
+              <span class="v-choice__hint">每日一次汇总</span>
+            </span>
+          </label>
+          <label class="v-choice__item" data-disabled="false">
+            <input class="v-choice__input" type="checkbox" name="notify" value="inbox" checked />
+            <span class="v-choice__mark" aria-hidden="true">
+              <svg class="v-choice__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+            </span>
+            <span class="v-choice__text">
+              <span class="v-choice__label">站内信</span>
+              <span class="v-choice__hint">构建失败与配额提醒</span>
+            </span>
+          </label>
+          <label class="v-choice__item" data-disabled="false">
+            <input class="v-choice__input" type="checkbox" name="notify" value="webhook" />
+            <span class="v-choice__mark" aria-hidden="true">
+              <svg class="v-choice__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+            </span>
+            <span class="v-choice__text">
+              <span class="v-choice__label">Webhook</span>
+              <span class="v-choice__hint">推送到自建地址</span>
+            </span>
+          </label>
+        </fieldset>
+      </div>
+      <p class="demo-note">整行可点 · 原生方向键切换 · 禁用项停掉悬停</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

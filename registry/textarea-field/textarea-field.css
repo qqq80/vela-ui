@@ -1,0 +1,139 @@
+/* Vela UI · textarea-field
+   Dependencies: tokens only. Variants: default */
+
+.v-area {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--v-s-2);
+  width: 320px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.v-area__control {
+  position: relative;
+  display: block;
+  border: 1.5px solid var(--v-border-strong);
+  border-radius: var(--v-r-2);
+  background: var(--v-surface-2);
+  transition:
+    border-color var(--v-dur-2) var(--v-ease-out),
+    box-shadow var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-area__input {
+  display: block;
+  width: 100%;
+  min-height: 128px;
+  max-height: 320px;
+  margin: 0;
+  padding: 24px 14px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--v-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+  outline: none;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.v-area__label {
+  position: absolute;
+  left: 14px;
+  top: 28px;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  color: var(--v-muted);
+  font-size: 15px;
+  line-height: 1;
+  pointer-events: none;
+  transition:
+    top var(--v-dur-2) var(--v-ease-out),
+    transform var(--v-dur-2) var(--v-ease-out),
+    color var(--v-dur-2) var(--v-ease-out),
+    background var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-area__input:focus + .v-area__label,
+.v-area__input:not(:placeholder-shown) + .v-area__label {
+  top: 0;
+  left: 10px;
+  padding: 0 5px;
+  border-radius: var(--v-r-1);
+  background: var(--v-surface);
+  transform: translateY(-50%) scale(0.82);
+}
+
+.v-area__input:focus + .v-area__label {
+  color: var(--v-accent);
+}
+
+.v-area__control:focus-within {
+  border-color: var(--v-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-accent) 22%, transparent);
+}
+
+.v-area:hover:not(:focus-within):not([data-disabled='true']) .v-area__control {
+  border-color: color-mix(in srgb, var(--v-accent) 40%, var(--v-border-strong));
+}
+
+.v-area__foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--v-s-3);
+  padding-left: 2px;
+}
+
+.v-area__msg {
+  color: var(--v-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.v-area__count {
+  flex: none;
+  color: var(--v-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-area__count[data-limit='true'] {
+  color: var(--v-danger);
+}
+
+.v-area[data-invalid='true'] .v-area__control {
+  border-color: var(--v-danger);
+}
+
+.v-area[data-invalid='true'] .v-area__control:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-danger) 22%, transparent);
+}
+
+.v-area[data-invalid='true'] .v-area__input:focus + .v-area__label {
+  color: var(--v-danger);
+}
+
+.v-area[data-invalid='true'] .v-area__msg {
+  color: var(--v-danger);
+}
+
+.v-area[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.v-area[data-disabled='true'] .v-area__input {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-area__control,
+  .v-area__label {
+    transition-duration: 1ms;
+  }
+}

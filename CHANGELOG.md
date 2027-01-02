@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`number-stepper` component** (69th, `micro`): a quantity stepper following soft-card's `.sc-stepper` interaction model — a 48px pill tray with 40px round −/+ buttons (44px hit area) around an editable value. Arrow keys step by `step`, PageUp/PageDown by `step × 10`, Enter or blur commits and clamps to `[min, max]`, buttons disable at the bounds, `role="spinbutton"` value semantics stay in sync. Each committed change also pops the value itself — `is-bump` / `is-bump-down` scale 1.16 → 0.98 → 1 over 220ms with a 2px nudge in the direction of travel (up on increase, down on decrease); reduced-motion removes it. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
 
+- **`select-field` component** (70th, `micro`): a floating-label dropdown on a native `button[role="combobox"]` + `ul[role="listbox"]` — Arrow keys / Home / End move, Enter commits, Esc closes, first-letter typeahead jumps, `aria-activedescendant` tracks the active option, the chosen option is ticked and focus returns to the trigger. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+- **`choice-group` component** (71st, `micro`): radio and checkbox sets on native inputs inside `fieldset` / `legend` — a spring dot for radios, a drawn tick for checkboxes, hover lights the whole row, hints and per-item disabled states; keyboard behaviour comes straight from the browser. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+- **`textarea-field` component** (72nd, `micro`): multi-line sibling of `text-field` — floating label, grows with content (`field-sizing: content`), live character counter that turns warning-coloured at the limit, error state via `aria-invalid` and `role="alert"`. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+- **`confirm-dialog` component** (73rd, `overlay`): confirmation dialog built on `<dialog>.showModal()` — title, description, cancel / confirm actions and a `danger` tone; the browser supplies the top layer, focus trap and Esc, while `cancel` is forwarded to `onCancel` and backdrop clicks dismiss without confirming. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+- **`badge` component** (74th, `micro`): pill status badge in `neutral` / `accent` / `success` / `warning` / `danger` tones with an optional status dot; surfaces and borders are mixed from semantic colours so both themes stay readable. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+- Test/docs sync: framework assertions 156 → 171, visual baselines 225 → 240, a11y scan pages 12 → 17, docs string-token highlight contrast fixed in light theme.
+
 ## [0.9.0] - 2027-01-02
 
 ### Added

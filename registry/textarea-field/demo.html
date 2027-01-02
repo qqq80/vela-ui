@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>textarea-field · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./textarea-field.css" />
+    <style>
+      .demo .v-area {
+        width: 250px;
+      }
+    </style>
+  </head>
+  <body class="demo">
+    <main class="demo-stage">
+      <div class="demo-row" style="align-items: flex-start">
+        <label class="v-area" data-invalid="false" data-disabled="false">
+          <span class="v-area__control">
+            <textarea class="v-area__input" placeholder=" " rows="3" maxlength="200" aria-describedby="ta-hint"></textarea>
+            <span class="v-area__label">发布说明</span>
+          </span>
+          <span class="v-area__foot">
+            <span class="v-area__msg" id="ta-hint">支持 Markdown，最多 200 字</span>
+            <span class="v-area__count" data-limit="false" aria-hidden="true">0 / 200</span>
+          </span>
+        </label>
+        <label class="v-area" data-invalid="false" data-disabled="false">
+          <span class="v-area__control">
+            <textarea class="v-area__input" placeholder=" " rows="3" maxlength="120" aria-describedby="ta-note">修复了移动端抽屉在横屏时高度被裁切的问题，并为键盘导航补齐了焦点环。</textarea>
+            <span class="v-area__label">更新日志</span>
+          </span>
+          <span class="v-area__foot">
+            <span class="v-area__msg" id="ta-note">将展示在版本详情页</span>
+            <span class="v-area__count" data-limit="false" aria-hidden="true">0 / 120</span>
+          </span>
+        </label>
+        <label class="v-area" data-invalid="true" data-disabled="false">
+          <span class="v-area__control">
+            <textarea class="v-area__input" placeholder=" " rows="3" maxlength="80" aria-invalid="true" aria-describedby="ta-err"></textarea>
+            <span class="v-area__label">拒绝原因</span>
+          </span>
+          <span class="v-area__foot">
+            <span class="v-area__msg" id="ta-err" role="alert">请填写至少 10 个字说明原因</span>
+            <span class="v-area__count" data-limit="false" aria-hidden="true">0 / 80</span>
+          </span>
+        </label>
+      </div>
+      <p class="demo-note">聚焦标签上浮 · 随内容增高 · 计数到上限变警示色</p>
+    </main>
+    <script src="./bridge.js"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.v-area').forEach(function (root) {
+          var input = root.querySelector('.v-area__input');
+          var count = root.querySelector('.v-area__count');
+          if (!input || !count) return;
+          var max = Number(input.getAttribute('maxlength') || 0);
+          function paint() {
+            count.textContent = input.value.length + ' / ' + max;
+            count.dataset.limit = max > 0 && input.value.length >= max ? 'true' : 'false';
+          }
+          input.addEventListener('input', paint);
+          paint();
+        });
+      })();
+    </script>
+  </body>
+</html>

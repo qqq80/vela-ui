@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>badge · Vela UI</title>
+    <link rel="stylesheet" href="./vela-tokens.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./badge.css" />
+  </head>
+  <body class="demo">
+    <main class="demo-stage" aria-label="徽章语气示例">
+      <div class="demo-row">
+        <span class="v-badge" data-tone="neutral" data-dot="false">草稿</span>
+        <span class="v-badge" data-tone="accent" data-dot="true">预览中</span>
+        <span class="v-badge" data-tone="success" data-dot="true">已通过</span>
+        <span class="v-badge" data-tone="warning" data-dot="true">配额将满</span>
+        <span class="v-badge" data-tone="danger" data-dot="true">构建失败</span>
+      </div>
+      <div class="demo-row">
+        <span class="v-badge" data-tone="accent" data-dot="false">v0.10.0</span>
+        <span class="v-badge" data-tone="success" data-dot="false">MIT License</span>
+        <span class="v-badge" data-tone="neutral" data-dot="true">2 个待处理</span>
+      </div>
+      <p class="demo-note">五种语气 × 可选状态圆点 · 深浅主题同源</p>
+    </main>
+    <script src="./bridge.js"></script>
+  </body>
+</html>

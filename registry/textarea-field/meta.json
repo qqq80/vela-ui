@@ -1,0 +1,25 @@
+{
+  "name": "textarea-field",
+  "title": "Textarea Field",
+  "titleZh": "多行输入框",
+  "category": "micro",
+  "order": 61,
+  "description": "与输入框同款浮动标签的多行文本域：随内容自动增高，底部并排提示与字数计数，达到上限时计数转为警示色，错误态用 aria-invalid 与 role=\"alert\" 表达。",
+  "descriptionEn": "A floating-label textarea that grows with its content, pairs a hint with a live character counter, turns the counter to warning at the limit, and flags errors via aria-invalid plus role=\"alert\".",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "textarea",
+    "input",
+    "模块-表单"
+  ],
+  "a11y": "label 包裹原生 textarea，无文案时标签上浮；错误态标 aria-invalid，提示带 role=\"alert\" 并用 aria-describedby 关联；计数器 aria-hidden 避免整串数字被反复播报；禁用态用原生 disabled 并停掉悬停样式，焦点环落在控件容器。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}

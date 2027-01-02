@@ -1,0 +1,25 @@
+{
+  "name": "select-field",
+  "title": "Select Field",
+  "titleZh": "下拉选择",
+  "category": "micro",
+  "order": 59,
+  "description": "带浮动标签的下拉选择框：点击或方向键展开，↑↓ / Home / End 移动、Enter 选中、Esc 收起、首字母跳转，选中项打勾，关闭后焦点回到触发按钮。",
+  "descriptionEn": "A floating-label select: opens on click or arrow keys, moves with arrow keys / Home / End, commits on Enter, closes on Esc, jumps by first letter, and returns focus to the trigger.",
+  "variants": [
+    "default"
+  ],
+  "deps": [],
+  "tags": [
+    "form",
+    "select",
+    "dropdown",
+    "模块-表单"
+  ],
+  "a11y": "触发按钮 role=\"combobox\" + aria-haspopup=\"listbox\" + aria-expanded + aria-controls 指向列表，名称由 label id 通过 aria-labelledby 提供；列表 role=\"listbox\"，选项 role=\"option\" 并以 aria-selected 表达选中；键盘移动时用 aria-activedescendant 指向当前项；禁用以原生 disabled 表达，焦点环 2px 主色，列表关闭时加 hidden。",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte"
+  ]
+}
