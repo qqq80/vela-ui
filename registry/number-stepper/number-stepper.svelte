@@ -15,11 +15,19 @@
   let value = $state(untrack(() => clamp(defaultValue)));
   let inputEl = $state(null);
 
+  function bump(dir) {
+    if (!inputEl) return;
+    inputEl.classList.remove('is-bump', 'is-bump-down');
+    void inputEl.offsetWidth;
+    inputEl.classList.add(dir > 0 ? 'is-bump' : 'is-bump-down');
+  }
+
   function apply(next) {
     if (!Number.isFinite(next)) return;
     const clamped = clamp(next);
     if (inputEl) inputEl.value = String(clamped);
     if (clamped === value) return;
+    bump(clamped - value);
     value = clamped;
     onchange?.(clamped);
   }

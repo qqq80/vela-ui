@@ -92,16 +92,26 @@
             }, 1400);
           }
 
+          function bump(dir) {
+            input.classList.remove('is-bump', 'is-bump-down');
+            void input.offsetWidth;
+            input.classList.add(dir > 0 ? 'is-bump' : 'is-bump-down');
+          }
+
           function render(next, silent) {
             if (!isFinite(next)) return;
             var clamped = clamp(next);
             var changed = clamped !== value;
+            var prev = value;
             value = clamped;
             input.value = String(value);
             input.setAttribute('aria-valuenow', String(value));
             minus.disabled = disabled || value <= min;
             plus.disabled = disabled || value >= max;
-            if (changed && !silent) announce();
+            if (changed) {
+              bump(clamped - prev);
+              if (!silent) announce();
+            }
           }
 
           function commit() {

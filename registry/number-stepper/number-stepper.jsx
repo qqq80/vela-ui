@@ -14,11 +14,20 @@ export default function NumberStepper({
   const [value, setValue] = useState(() => clamp(defaultValue));
   const inputRef = useRef(null);
 
+  function bump(dir) {
+    const el = inputRef.current;
+    if (!el) return;
+    el.classList.remove('is-bump', 'is-bump-down');
+    void el.offsetWidth;
+    el.classList.add(dir > 0 ? 'is-bump' : 'is-bump-down');
+  }
+
   function apply(next) {
     if (!Number.isFinite(next)) return;
     const clamped = clamp(next);
     if (inputRef.current) inputRef.current.value = String(clamped);
     if (clamped === value) return;
+    bump(clamped - value);
     setValue(clamped);
     onChange?.(clamped);
   }

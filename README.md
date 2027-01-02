@@ -200,7 +200,7 @@ const lossless = ref(true);
 | | `dock` | 程序坞：悬停放大相邻跟随，tooltip 从下方浮出 |
 | | `text-field` | 标签聚焦 / 有值时上浮到边线，支持错误、提示与禁用态 |
 | | `slider-range` | 原生滑杆，轨道随值填充强调色，滑块按下放大回弹 |
-| | `number-stepper` | 数字步进器：圆形 ± 夹住可输入数值，方向键 / 翻页键 / 直接输入，越界夹紧并禁用对应按钮 |
+| | `number-stepper` | 数字步进器：圆形 ± 夹住可输入数值，方向键 / 翻页键 / 直接输入，越界夹紧并禁用对应按钮；数值变化时数字带方向回弹 |
 | | `pagination-bar` | 页码自动折叠中间页，当前页强调色胶囊，边界禁用箭头 |
 | | `breadcrumb-trail` | 路径导航，链接悬停下划线展开，末项 `aria-current` |
 | | `stepper-flow` | 横向 / 纵向步骤条，完成项变对勾并点亮连线 |
@@ -363,7 +363,7 @@ apps/docs/       构建产物：index / 69 个组件页 / blocks 画廊与详情
 5. **体积预算** — 布局 CSS ≤ 4 KB gzip，增强 JS ≤ 2 KB gzip，零 import / require
 6. **产物一致** — 构建出的 demo、`r/blocks/<name>.json`（`registry:block`，`registryDependencies` 指向各组件）、`r/blocks/index.json`、`blocks.html` 与 `blocks/<name>.html` 必须与源码逐字节一致
 
-当前 69 个组件 CSS 合计 **54.3 KB (gzip)**，零依赖核心 JS 合计 **41.6 KB (gzip)**，三种封装合计 **117.2 KB (gzip)**，运行时依赖 **0**。默认体积预算 CSS / 封装 1536 B、核心 2048 B；6 个场景动效组件在 `meta.budget` 里显式提额（上限 CSS 8192 / 核心 16384 / 封装 4096 B），门禁只认显式声明。
+当前 69 个组件 CSS 合计 **54.4 KB (gzip)**，零依赖核心 JS 合计 **41.6 KB (gzip)**，三种封装合计 **117.4 KB (gzip)**，运行时依赖 **0**。默认体积预算 CSS / 封装 1536 B、核心 2048 B；6 个场景动效组件在 `meta.budget` 里显式提额（上限 CSS 8192 / 核心 16384 / 封装 4096 B），门禁只认显式声明。
 
 ## 测试与验证
 

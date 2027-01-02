@@ -15,11 +15,20 @@ const clamp = (input) => Math.min(props.max, Math.max(props.min, input));
 const value = ref(clamp(props.defaultValue));
 const inputEl = ref(null);
 
+function bump(dir) {
+  const el = inputEl.value;
+  if (!el) return;
+  el.classList.remove('is-bump', 'is-bump-down');
+  void el.offsetWidth;
+  el.classList.add(dir > 0 ? 'is-bump' : 'is-bump-down');
+}
+
 function apply(next) {
   if (!Number.isFinite(next)) return;
   const clamped = clamp(next);
   if (inputEl.value) inputEl.value.value = String(clamped);
   if (clamped === value.value) return;
+  bump(clamped - value.value);
   value.value = clamped;
   emit('change', clamped);
 }

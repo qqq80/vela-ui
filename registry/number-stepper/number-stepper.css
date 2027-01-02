@@ -122,6 +122,32 @@
   -webkit-text-fill-color: currentColor;
 }
 
+/* Value changes pop the number itself: up on increase, down on decrease. */
+@keyframes v-numstep-bump {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  38% {
+    transform: translateY(calc(var(--ns-dir, 1) * -2px)) scale(1.16);
+  }
+  72% {
+    transform: translateY(calc(var(--ns-dir, 1) * 1px)) scale(0.98);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.v-numstep__input.is-bump {
+  --ns-dir: 1;
+  animation: v-numstep-bump var(--v-dur-2) var(--v-ease-out);
+}
+
+.v-numstep__input.is-bump-down {
+  --ns-dir: -1;
+  animation: v-numstep-bump var(--v-dur-2) var(--v-ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v-numstep,
   .v-numstep__btn,
@@ -131,5 +157,10 @@
 
   .v-numstep__btn:active:not(:disabled) {
     transform: none;
+  }
+
+  .v-numstep__input.is-bump,
+  .v-numstep__input.is-bump-down {
+    animation: none;
   }
 }

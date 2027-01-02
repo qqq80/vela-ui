@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`number-stepper` component** (69th, `micro`): a quantity stepper following soft-card's `.sc-stepper` interaction model — a 48px pill tray with 40px round −/+ buttons (44px hit area) around an editable value. Arrow keys step by `step`, PageUp/PageDown by `step × 10`, Enter or blur commits and clamps to `[min, max]`, buttons disable at the bounds, `role="spinbutton"` value semantics stay in sync; React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
+- **`number-stepper` component** (69th, `micro`): a quantity stepper following soft-card's `.sc-stepper` interaction model — a 48px pill tray with 40px round −/+ buttons (44px hit area) around an editable value. Arrow keys step by `step`, PageUp/PageDown by `step × 10`, Enter or blur commits and clamps to `[min, max]`, buttons disable at the bounds, `role="spinbutton"` value semantics stay in sync. Each committed change also pops the value itself — `is-bump` / `is-bump-down` scale 1.16 → 0.98 → 1 over 220ms with a 2px nudge in the direction of travel (up on increase, down on decrease); reduced-motion removes it. React / Vue 3 / Svelte 5 wrappers, demo, 3 visual baselines.
 
 ## [0.9.0] - 2027-01-02
 
