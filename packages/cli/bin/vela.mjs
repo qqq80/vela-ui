@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOCAL_REG = join(HERE, '..', '..', '..', 'apps', 'docs', 'r');
 const REMOTE_REG = 'https://qqq80.github.io/vela-ui/r';

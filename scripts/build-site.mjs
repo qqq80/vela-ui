@@ -408,7 +408,7 @@ writeFileSync(
 
 /* ------------------------------------------------------------------ shell */
 
-function layout({ title, description, root, content, page = 'doc', scripts = '', path = 'index.html' }) {
+function layout({ title, description, root, content, page = 'doc', scripts = '', path = 'index.html', head = '' }) {
   const canonical = new URL(path, SITE.url).href;
   const ogImage = new URL('assets/og.png', SITE.url).href;
   const seo = [
@@ -448,6 +448,7 @@ function layout({ title, description, root, content, page = 'doc', scripts = '',
 <meta name="color-scheme" content="dark light">
 ${seo}
 <link rel="stylesheet" href="${root}assets/vela-tokens.css?v=${assetV('assets/vela-tokens.css')}">
+${head}
 <link rel="stylesheet" href="${root}assets/site.css?v=${assetV('assets/site.css')}">
 </head>
 <body class="site site--${page}">
@@ -460,6 +461,7 @@ ${seo}
     <nav class="site-nav" aria-label="主导航">
       <a href="${root}index.html#components">组件</a>
       <a href="${root}blocks.html">Blocks</a>
+      <a href="${root}presets.html">预设</a>
       <a href="${root}playground.html">Playground</a>
       <a href="${root}llms.txt">llms.txt</a>
       <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -487,6 +489,7 @@ ${content}
       <p class="site-footer__meta">MIT 许可 · 0 运行时依赖 · 由 tokens.json 驱动</p>
     </div>
     <div class="site-footer__links">
+      <a href="${root}presets.html">主题预设</a>
       <a href="${root}playground.html">令牌 Playground</a>
       <a href="${root}llms.txt">llms.txt</a>
       <a href="${SITE.repo}" target="_blank" rel="noreferrer">GitHub</a>
@@ -571,6 +574,13 @@ function homePage() {
   const filters = Object.entries(CATEGORIES)
     .map(([key, value]) => `<button class="chip chip--btn" type="button" data-filter="${key}" aria-pressed="false">${value.zh}</button>`)
     .join('');
+  const bandSwatches = presetCatalog.color
+    .map((p) => {
+      const d = p.vars.dark;
+      const l = p.vars.light;
+      return `<i style="background:linear-gradient(135deg, ${d.bg} 52%, ${d.accent} 52%)"></i><i style="background:linear-gradient(135deg, ${l.bg} 52%, ${l.accent} 52%)"></i>`;
+    })
+    .join('');
 
   const content = `<main>
 <section class="hero wrap">
@@ -611,6 +621,16 @@ function homePage() {
     <h3>降级写进底层</h3>
     <p><code>prefers-reduced-motion</code> 时令牌层把全部时长压到 1ms，组件无需各自判断也会安静下来。</p>
   </article>
+</section>
+
+<section class="wrap presets-band" aria-label="主题预设">
+  <a class="presets-band__card" href="presets.html">
+    <span class="presets-band__swatches" aria-hidden="true">${bandSwatches}</span>
+    <span class="presets-band__copy">
+      <b>主题预设 · ${presetCatalog.color.length} 套色板 × ${presetCatalog.accent.length} 种强调色 × ${presetCatalog.motion.length} 种节奏</b>
+      <span>整套色板与强调色均已过 WCAG AA 门禁，点开预设画廊实时试 ${presetCatalog.color.length * presetCatalog.accent.length * presetCatalog.motion.length} 种组合，一键复制接入代码 →</span>
+    </span>
+  </a>
 </section>
 
 <section class="collection wrap" id="components">
@@ -899,6 +919,283 @@ function playgroundPage() {
   });
 }
 
+/* --------------------------------------------------------------- presets */
+
+function presetsPage() {
+  const root = './';
+  const colors = presetCatalog.color;
+  const accents = presetCatalog.accent;
+  const motions = presetCatalog.motion;
+  const head = [
+    ...colors.map((p) => `<link rel="stylesheet" href="${root}r/presets/colors/${p.id}.css">`),
+    ...accents.map((p) => `<link rel="stylesheet" href="${root}r/presets/accents/${p.id}.css">`),
+    ...motions.map((p) => `<link rel="stylesheet" href="${root}r/presets/motion/${p.id}.css">`),
+  ].join('\n');
+
+  const pane = (v, tag) => `<span class="pz-pane" style="background:${v.bg};color:${v.text}">
+          <span class="pz-pane__bar" style="background:${v.surface};border-color:${v.border}"></span>
+          <span class="pz-pane__row"><i style="background:${v.accent}"></i><b>Aa</b><em>${tag}</em></span>
+        </span>`;
+
+  const colorCards = colors
+    .map(
+      (p) => `<button class="pz-color" type="button" data-color="${esc(p.id)}" aria-pressed="false">
+      <span class="pz-color__preview" aria-hidden="true">
+        ${pane(p.vars.dark, 'DARK')}
+        ${pane(p.vars.light, 'LIGHT')}
+      </span>
+      <span class="pz-color__meta">
+        <span class="pz-color__name">${esc(p.label)}<i>${esc(p.labelEn)}</i></span>
+        <span class="pz-color__desc">${esc(p.description)}</span>
+      </span>
+    </button>`,
+    )
+    .join('\n');
+
+  const accentButtons = accents
+    .map((p) => {
+      const sd = (p.swatches && p.swatches.dark && p.swatches.dark.accent) || '';
+      const sl = (p.swatches && p.swatches.light && p.swatches.light.accent) || '';
+      const style = sd || sl ? ` style="--dot-d:${sd};--dot-l:${sl}"` : '';
+      return `<button class="chip chip--btn pz-accent" type="button" data-pz-accent="${esc(p.id)}" aria-pressed="false"${style}><span class="pz-accent__dot" aria-hidden="true"></span>${esc(p.label)}<i>${esc(p.labelEn)}</i></button>`;
+    })
+    .join('\n');
+
+  const motionButtons = motions
+    .map(
+      (p) =>
+        `<button class="chip chip--btn pz-motion" type="button" data-pz-motion="${esc(p.id)}" aria-pressed="false">${esc(p.label)}<i>${esc(p.labelEn)} · ${esc(p.dur4)}</i></button>`,
+    )
+    .join('\n');
+
+  const swatch = (key) =>
+    `<span class="pz-swatch"><i style="background:var(--v-${key})"></i><code>--v-${key}</code><b data-hex="${key}">—</b></span>`;
+
+  const content = `<main class="wrap pz">
+  <header class="pz__head">
+    <p class="eyebrow">presets</p>
+    <h1 class="section-title">选一套，整页一起换</h1>
+    <p class="pz__lead">颜色预设 × 强调色预设 × 动效预设，三层正交叠加，共 ${colors.length * accents.length * motions.length} 种组合，每套都过 WCAG AA 门禁。点选任意一项，下面所有控件、色值读数与接入代码都会实时跟随——这就是「令牌即契约」。</p>
+  </header>
+
+  <section class="pz-sec" aria-labelledby="pz-colors-h">
+    <div class="pz-sec__head">
+      <h2 id="pz-colors-h">颜色预设</h2>
+      <p>整套色板一起换：背景、卡片、描边、文字与默认强调色，每套都有深、浅两份。</p>
+    </div>
+    <div class="pz-colors" role="group" aria-label="颜色预设">
+${colorCards}
+    </div>
+  </section>
+
+  <section class="pz-sec" aria-labelledby="pz-accents-h">
+    <div class="pz-sec__head">
+      <h2 id="pz-accents-h">强调色预设</h2>
+      <p>只覆盖 <code>--v-accent</code>、<code>--v-accent-ink</code>、<code>--v-accent-2</code>，可叠在任意色板上。</p>
+    </div>
+    <div class="pz-accents" role="group" aria-label="强调色预设">
+${accentButtons}
+    </div>
+  </section>
+
+  <section class="pz-sec" aria-labelledby="pz-motion-h">
+    <div class="pz-sec__head">
+      <h2 id="pz-motion-h">动效预设</h2>
+      <p>同一套曲线，三种节奏：时长与错开间距整体缩放，系统的低动效偏好永远优先。</p>
+    </div>
+    <div class="pz-motions" role="group" aria-label="动效预设">
+${motionButtons}
+    </div>
+    <div class="pz-replay">
+      <div class="pz-track" aria-hidden="true"><span class="pz-track__dot"></span></div>
+      <button class="btn btn--sm" type="button" id="pz-replay">重播</button>
+      <span class="pz-dur" id="pz-motion-note"></span>
+    </div>
+  </section>
+
+  <section class="pz-sec" aria-labelledby="pz-preview-h">
+    <div class="pz-sec__head">
+      <h2 id="pz-preview-h">实时预览</h2>
+      <p>下面都是真浏览器算出来的令牌值，不是示意图。</p>
+    </div>
+    <div class="pz-demo">
+      <div>
+        <p class="pz-demo__label">按钮与标签</p>
+        <div class="pz-demo__row">
+          <button class="btn btn--primary" type="button">主操作</button>
+          <button class="btn" type="button">次要操作</button>
+          <span class="chip chip--btn is-active">已选标签</span>
+          <span class="chip">中性标签</span>
+        </div>
+        <p class="pz-demo__label">强调色填充</p>
+        <div class="pz-demo__bar" aria-hidden="true"></div>
+        <p class="pz-demo__label">当前色值</p>
+        <div class="pz-swatches">
+          ${['bg', 'surface', 'border', 'text', 'accent', 'accent-2'].map(swatch).join('\n          ')}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pz-sec" aria-labelledby="pz-code-h">
+    <div class="pz-sec__head">
+      <h2 id="pz-code-h">怎么接进项目</h2>
+      <p>按序引入令牌与三份预设，在 <code>&lt;html&gt;</code> 上声明属性；什么都不加时等于默认组合，零漂移。</p>
+    </div>
+    <div class="pz-code">
+      <div class="pz-code__bar">
+        <span class="pz-code__label">当前组合</span>
+        <button class="btn btn--sm" type="button" data-copy-target="pz-code">复制</button>
+      </div>
+      <pre class="pz-code__pre"><code id="pz-code"></code></pre>
+    </div>
+    <div class="pz-cli">
+      <span class="pz-code__label">CLI</span>
+      <code id="pz-cli"></code>
+    </div>
+  </section>
+</main>`;
+
+  const script = `<script>
+(function () {
+  var root = document.documentElement;
+  var catalog = window.VELA_PRESETS || { default: {}, color: [], accent: [], motion: [] };
+  var state = {
+    color: (catalog.default && catalog.default.color) || 'electrolime',
+    accent: (catalog.default && catalog.default.accent) || 'theme',
+    motion: (catalog.default && catalog.default.motion) || 'signature',
+  };
+  function find(kind, id) {
+    var list = catalog[kind] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  var params = new URLSearchParams(window.location.search);
+  ['color', 'accent', 'motion'].forEach(function (kind) {
+    var hit = find(kind, params.get(kind));
+    if (hit) state[kind] = hit.id;
+  });
+
+  var els = {
+    color: Array.prototype.slice.call(document.querySelectorAll('.pz-color')),
+    accent: Array.prototype.slice.call(document.querySelectorAll('.pz-accent')),
+    motion: Array.prototype.slice.call(document.querySelectorAll('.pz-motion')),
+  };
+  var track = document.querySelector('.pz-track');
+  var dot = track ? track.querySelector('.pz-track__dot') : null;
+
+  function readToken(name) {
+    return getComputedStyle(root).getPropertyValue(name).trim();
+  }
+
+  function refreshSwatches() {
+    var keys = ['bg', 'surface', 'border', 'text', 'accent', 'accent-2'];
+    for (var i = 0; i < keys.length; i++) {
+      var out = document.querySelector('[data-hex="' + keys[i] + '"]');
+      if (out) out.textContent = readToken('--v-' + keys[i]).toUpperCase();
+    }
+  }
+
+  function replay() {
+    if (!track || !dot) return;
+    dot.style.transition = 'none';
+    dot.style.transform = 'translateX(0)';
+    void dot.offsetWidth;
+    dot.style.transition = '';
+    var dist = Math.max(0, track.clientWidth - dot.offsetWidth - 10);
+    dot.style.transform = 'translateX(' + dist + 'px)';
+  }
+
+  function refreshCode() {
+    var code = document.getElementById('pz-code');
+    var cli = document.getElementById('pz-cli');
+    if (code) {
+      code.textContent = [
+        "@import './vela/vela-tokens.css';",
+        "@import './vela/presets/colors/" + state.color + ".css';",
+        "@import './vela/presets/accents/" + state.accent + ".css';",
+        "@import './vela/presets/motion/" + state.motion + ".css';",
+        '',
+        '<html data-preset="' + state.color + '" data-accent="' + state.accent + '" data-motion-preset="' + state.motion + '">',
+      ].join('\\n');
+    }
+    if (cli) {
+      cli.textContent = 'node packages/cli/bin/vela.mjs init --preset ' + state.color + ' --accent ' + state.accent + ' --motion ' + state.motion;
+    }
+  }
+
+  function setPressed(kind) {
+    var attr = kind === 'color' ? 'data-color' : kind === 'accent' ? 'data-pz-accent' : 'data-pz-motion';
+    els[kind].forEach(function (el) {
+      var on = el.getAttribute(attr) === state[kind];
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function apply() {
+    root.setAttribute('data-preset', state.color);
+    root.setAttribute('data-accent', state.accent);
+    root.setAttribute('data-motion-preset', state.motion);
+    ['color', 'accent', 'motion'].forEach(setPressed);
+    refreshCode();
+    refreshSwatches();
+    var note = document.getElementById('pz-motion-note');
+    var cur = find('motion', state.motion);
+    if (note && cur) note.textContent = '--v-dur-4 = ' + cur.dur4 + ' · stagger = ' + cur.stagger;
+  }
+
+  function writeUrl() {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set('color', state.color);
+      url.searchParams.set('accent', state.accent);
+      url.searchParams.set('motion', state.motion);
+      window.history.replaceState(null, '', url.pathname + url.search);
+    } catch (err) {}
+  }
+
+  document.addEventListener('click', function (event) {
+    var btn = event.target.closest ? event.target.closest('button') : null;
+    if (!btn) return;
+    if (btn.classList.contains('pz-color')) {
+      state.color = btn.getAttribute('data-color');
+    } else if (btn.classList.contains('pz-accent')) {
+      state.accent = btn.getAttribute('data-pz-accent');
+    } else if (btn.classList.contains('pz-motion')) {
+      state.motion = btn.getAttribute('data-pz-motion');
+    } else if (btn.id === 'pz-replay') {
+      replay();
+      return;
+    } else {
+      return;
+    }
+    apply();
+    writeUrl();
+    if (btn.classList.contains('pz-motion')) replay();
+  });
+
+  if (window.MutationObserver) {
+    new MutationObserver(refreshSwatches).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  apply();
+  replay();
+})();
+<\/script>`;
+
+  return layout({
+    title: `主题预设 · ${SITE.name}`,
+    description: 'Vela UI 主题预设画廊：3 套色板 × 7 种强调色 × 3 种动效，点选实时预览并复制接入代码。',
+    root,
+    content,
+    page: 'presets',
+    path: 'presets.html',
+    head,
+    scripts: script,
+  });
+}
+
 /* ----------------------------------------------------------------- blocks */
 
 function blocksPage() {
@@ -1125,6 +1422,7 @@ function llmsTxt() {
   lines.push('Always import tokens first: `@import "./vela-tokens.css";`');
   lines.push('');
   lines.push('Presets (orthogonal, import after tokens.css): `/r/presets/colors/<id>.css` — electrolime | paper-ink | noir-neon; `/r/presets/accents/<id>.css` — theme (follows color) | lime | ocean | rose | amber | violet | teal; `/r/presets/motion/<id>.css` — signature | crisp | ceremonial. Set `data-preset`, `data-accent` and `data-motion-preset` on `<html>`. Accent presets override `--v-accent`, `--v-accent-ink` and `--v-accent-2` on top of any color preset. Catalog: `/r/presets/index.json`; design-tool adapter: `/r/figma-variables.json`. Run `vela init --preset <color> --accent <accent> --motion <motion>` to install selected presets.');
+  lines.push('- /presets.html — interactive preset gallery: pick color × accent × motion, live preview and copy-ready snippet.');
   lines.push('');
   lines.push('## Components');
   lines.push('');
@@ -1172,6 +1470,7 @@ writeFileSync(join(DOCS, 'index.html'), homePage());
   });
 }
 writeFileSync(join(DOCS, 'playground.html'), playgroundPage());
+writeFileSync(join(DOCS, 'presets.html'), presetsPage());
 writeFileSync(join(DOCS, 'blocks.html'), blocksPage());
 for (const b of blocks) {
   writeFileSync(join(OUT_B, `${b.slug}.html`), blockDetailPage(b));
@@ -1186,6 +1485,7 @@ writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
     'blocks.html',
     ...blocks.map((b) => `blocks/${b.slug}.html`),
     'playground.html',
+    'presets.html',
   ];
   const today = new Date().toISOString().slice(0, 10);
   const urls = paths
@@ -1197,4 +1497,4 @@ writeFileSync(join(DOCS, 'llms.txt'), llmsTxt());
 
 const totalCss = components.reduce((sum, c) => sum + c.cssGzip, 0);
 console.log(`[site] ${components.length} components · ${blocks.length} blocks · total CSS gzip ${kb(totalCss)}`);
-console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, llms.txt, sitemap.xml, robots.txt, r/*.json`);
+console.log(`[site] pages: index.html, ${components.length} detail pages, blocks.html, ${blocks.length} block pages, playground.html, presets.html, llms.txt, sitemap.xml, robots.txt, r/*.json`);

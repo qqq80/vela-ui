@@ -93,6 +93,7 @@ node packages/cli/bin/vela.mjs init --preset paper-ink --accent ocean --motion c
 <html data-preset="paper-ink" data-accent="ocean" data-motion-preset="crisp">
 ```
 
+- 在线画廊：[presets.html](https://qqq80.github.io/vela-ui/presets.html) —— 点选 3 × 7 × 3 组合实时预览色板、强调色与动效节奏，一键复制接入代码与 CLI 命令
 - 颜色预设：`electrolime` / `paper-ink` / `noir-neon`
 - 强调色预设：`theme`（默认，跟随颜色预设）/ `lime` / `ocean` / `rose` / `amber` / `violet` / `teal` —— 只覆盖 `--v-accent`、`--v-accent-ink`、`--v-accent-2`，可叠加到任意颜色预设上
 - 动效预设：`signature` / `crisp` / `ceremonial`
@@ -300,7 +301,7 @@ skills/vela-ui/  可被 AI 编程助手加载的 SKILL.md
 tests/
   frameworks/    React / Vue / Svelte 真实交互测试页（Vite 构建）
   visual/        219 张视觉基线（67 组件 + 6 blocks × light / dark / reduced-motion）
-apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
+apps/docs/       构建产物：index / 67 个组件页 / blocks 画廊与详情 / presets 预设画廊 / playground / r/*.json / llms.txt / sitemap.xml / robots.txt / assets/og.png
 .github/         CI（verify + frameworks + visual）与 Pages 部署、issue/PR 模板
 ```
 

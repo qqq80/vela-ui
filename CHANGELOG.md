@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2027-01-02
+
+### Added
+
+- Preset gallery page `presets.html` (linked from the site nav, home page band and footer): 3 color palettes × 7 accent presets × 3 motion presets, presented as clickable cards and chips. Selecting any option re-themes the whole page live (`data-preset` / `data-accent` / `data-motion-preset` on `<html>`), updates live token readouts (`--v-bg`, `--v-surface`, `--v-border`, `--v-text`, `--v-accent`, `--v-accent-2`), a motion replay track driven by `--v-dur-4`, and a copy-ready `@import` snippet + CLI command. Supports `?color=&accent=&motion=` deep links and light/dark themes.
+- Home page preset band linking to the gallery, plus `/presets.html` in `sitemap.xml` and `llms.txt`.
+
 ## [0.7.0] - 2027-01-01
 
 ### Added
